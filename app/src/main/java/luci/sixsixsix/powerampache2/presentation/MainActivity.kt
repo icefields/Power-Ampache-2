@@ -59,7 +59,6 @@ import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainView
 import luci.sixsixsix.powerampache2.presentation.screens.settings.SettingsViewModel
 import luci.sixsixsix.powerampache2.presentation.widget.SpinItWidgetProvider
 import luci.sixsixsix.powerampache2.ui.theme.PowerAmpache2Theme
-import luci.sixsixsix.powerampache2.ui.theme.surfaceDark
 
 @AndroidEntryPoint
 @OptIn(UnstableApi::class)
@@ -115,7 +114,7 @@ class MainActivity : ComponentActivity() {
             val view = LocalView.current
             val currentActivity = LocalActivity.current
 
-            LaunchedEffect(Unit) {
+            LaunchedEffect(isDarkTheme) {
                 currentActivity?.let { activity ->
                     WindowCompat.getInsetsController(activity.window, view).apply {
                         isAppearanceLightStatusBars = !isDarkTheme
@@ -131,7 +130,7 @@ class MainActivity : ComponentActivity() {
                 // A surface container using the 'background' color from the theme
                 Surface(
                     modifier = Modifier.fillMaxSize()
-                        .background(surfaceDark)
+                        .background(MaterialTheme.colorScheme.background)
                         .systemBarsPadding(),
                     color = MaterialTheme.colorScheme.background
                 ) {
