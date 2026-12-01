@@ -128,8 +128,8 @@ class SongDownloadWorker @AssistedInject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(
-                workDataOf(KEY_RESULT_ERROR to "cannot download/save episode: ${e.localizedMessage}"))
+            Result.retry()
+            // Result.failure(workDataOf(KEY_RESULT_ERROR to "cannot download/save episode: ${e.localizedMessage}"))
         }
     }
 
