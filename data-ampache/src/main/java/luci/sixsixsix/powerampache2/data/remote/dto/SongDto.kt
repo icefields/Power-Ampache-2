@@ -3,6 +3,7 @@ package luci.sixsixsix.powerampache2.data.remote.dto
 import com.google.gson.annotations.SerializedName
 import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_FLOAT
 import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_INT
+import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_LONG
 import luci.sixsixsix.powerampache2.domain.common.processArtUrl
 import luci.sixsixsix.powerampache2.domain.common.processFlag
 import luci.sixsixsix.powerampache2.domain.common.processNumberToFloat
@@ -123,7 +124,7 @@ data class SongDto(
     val replaygainTrackPeak: Any? = null,
 
     @SerializedName("size")
-    val size: Int?,
+    val size: Long?,
 
     @SerializedName("time")
     val time: Int?,
@@ -187,7 +188,7 @@ fun SongDto.toSong() = Song(
     playCount = playcount ?: ERROR_INT,
     playlistTrackNumber = playlisttrack ?: ERROR_INT,
     rateHz = processNumberToInt(rate),
-    size = size ?: ERROR_INT,
+    size = size ?: ERROR_LONG,
     time = time ?: ERROR_INT,
     trackNumber = track ?: ERROR_INT,
     year = year ?: ERROR_INT,

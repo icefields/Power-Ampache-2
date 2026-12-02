@@ -30,7 +30,7 @@ data class SongUI(
     val playCount: Int,
     val playlistTrackNumber: Int,
     val rateHz: Int,
-    val size: Int,
+    val size: Long,
     val time: Int,
     val trackNumber: Int,
     val year: Int,

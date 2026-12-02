@@ -46,7 +46,7 @@ data class Song(
     val playCount: Int = Constants.ERROR_INT,
     val playlistTrackNumber: Int = Constants.ERROR_INT,
     val rateHz: Int = Constants.ERROR_INT,
-    val size: Int = Constants.ERROR_INT,
+    val size: Long = Constants.ERROR_LONG,
     val time: Int = Constants.ERROR_INT,
     val trackNumber: Int = Constants.ERROR_INT,
     val year: Int = Constants.ERROR_INT,
