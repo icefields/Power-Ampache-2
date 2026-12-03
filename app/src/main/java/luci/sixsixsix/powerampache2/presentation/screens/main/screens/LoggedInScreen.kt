@@ -156,10 +156,7 @@ fun LoggedInScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        top = it.calculateTopPadding(),
-                        bottom = it.calculateBottomPadding()
-                    )
+                    .padding(it)
             )
         }
     }

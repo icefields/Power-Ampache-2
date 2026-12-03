@@ -287,10 +287,7 @@ fun MainContentScreen(
             }
         ) {
             Surface(
-               modifier = Modifier.padding(
-                   top = it.calculateTopPadding(),
-                   bottom = it.calculateBottomPadding()
-               )
+               modifier = Modifier.padding(it)
            ) {
                Column {
                    AnimatedVisibility(mainViewModel.state.isDownloading,

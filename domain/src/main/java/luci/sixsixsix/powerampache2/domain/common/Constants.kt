@@ -62,6 +62,7 @@ object Constants {
     // ERROR CONSTANTS
     const val NOT_IMPLEMENTED_USER_ID = "666"
     const val ERROR_INT = -1
+    const val ERROR_LONG = -1L
     const val ERROR_FLOAT = ERROR_INT.toFloat()
     const val ERROR_STRING = "ERROR"
     const val LOADING_STRING = "LOADING"

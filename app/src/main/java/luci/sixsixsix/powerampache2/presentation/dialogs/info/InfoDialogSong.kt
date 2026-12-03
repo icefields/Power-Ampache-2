@@ -44,6 +44,7 @@ import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.common.capitalizeWords
 import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_FLOAT
 import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_INT
+import luci.sixsixsix.powerampache2.domain.common.Constants.ERROR_LONG
 import luci.sixsixsix.powerampache2.presentation.models.totalTime
 import luci.sixsixsix.powerampache2.domain.plugin.info.PluginSongData
 import luci.sixsixsix.powerampache2.domain.plugin.info.totalTime
@@ -166,7 +167,7 @@ fun InfoDialogSong(song: SongUI, songPlugin: PluginSongData?, onDismissRequest: 
         HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.dialogInfo_padding_divider_vertical)))
 
         for (entry in songKeys) {
-            if (entry.value != null && entry.value != "" && entry.value != ERROR_FLOAT && entry.value != ERROR_INT) { // album already included earlier
+            if (entry.value != null && entry.value != "" && entry.value != ERROR_FLOAT && entry.value != ERROR_INT && entry.value != ERROR_LONG) { // album already included earlier
                 if (entry.key != "filename" && entry.key != "songUrl")
                     InfoDialogTextHorizontal(entry.key, entry.value.toString())
                 else
