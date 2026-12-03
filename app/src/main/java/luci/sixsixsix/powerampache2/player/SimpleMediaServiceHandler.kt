@@ -192,7 +192,9 @@ class SimpleMediaServiceHandler @Inject constructor(
                     val media = player().getMediaItemAt(indexToSeekTo)
                     if (media.localConfiguration?.uri != playerEvent.mediaItem.localConfiguration?.uri) {
                         L("not equals!! ${media.localConfiguration?.uri} ${playerEvent.mediaItem.localConfiguration?.uri}")
-                        player().replaceMediaItem(indexToSeekTo, media)
+                        player().replaceMediaItem(indexToSeekTo, playerEvent.mediaItem)
+                        // if testing breaks behaviour, replace with following line
+                        // player().replaceMediaItem(indexToSeekTo, media)
                     }
 
                     player().seekTo(indexToSeekTo, playerEvent.startPositionMs)
