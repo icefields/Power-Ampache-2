@@ -212,7 +212,10 @@ Power Ampache app is completely free of ads and does not request unnecessary per
 * * *
 
 ## Contributing
-This project does not accept contributions or bug reports produced, in part or in full, with assistance of large language models (LLMs)/generative AI. Maintainers might close issues or delete comments without further explanation if they suspect that any part of the issue is generated. Incomplete or automatically translated issue reports are still welcomed and encouraged over LLM-assisted ones.
+> **⚠️ Notice on AI usage:** <br>
+All code in my repositories is human-written. **AI tools are never used to generate code.** <br>
+AI assistance is permitted for supporting tasks: code reviews, reports, and documentation. Provided the output is reviewed and approved by a human before it lands here.<br>
+**Contributors:** AI-generated code _contributions_ are acceptable (but heavily scrutinized) only if the contributor follows the project’s architecture and guidelines and can explain and understand ALL of the submitted code. AI code will be rejected in any other case.<br>
 <br>
 
 Power Ampache 2 is developed using Clean Architecture on top of MVVM, following SOLID principles.<br>
