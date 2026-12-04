@@ -56,9 +56,9 @@ android {
         applicationId = "luci.sixsixsix.powerampache2"
         minSdk = 28
         targetSdk = 37
-        versionCode = 95
-        versionName = "1.01-89"
-        val versionQuote = "This version is powered by the elliptical galaxy in the Virgo Cluster"
+        versionCode = 96
+        versionName = "1.01-90"
+        val versionQuote = "This version is powered by Toto Schillaci"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
