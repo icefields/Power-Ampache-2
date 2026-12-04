@@ -212,6 +212,12 @@ Power Ampache app is completely free of ads and does not request unnecessary per
 * * *
 
 ## Contributing
+> **⚠️ Notice on AI usage:** <br>
+All code in my repositories is human-written. **AI tools are never used to generate code.** <br>
+AI assistance is permitted for supporting tasks: code reviews, reports, and documentation. Provided the output is reviewed and approved by a human before it lands here.<br>
+**Contributors:** AI-generated code _contributions_ are acceptable (but heavily scrutinized) only if the contributor follows the project’s architecture and guidelines and can explain and understand ALL of the submitted code. AI code will be rejected in any other case.<br>
+<br>
+
 Power Ampache 2 is developed using Clean Architecture on top of MVVM, following SOLID principles.<br>
 Contribution guidelines here: 
 https://power.ampache.dev/contributing.html

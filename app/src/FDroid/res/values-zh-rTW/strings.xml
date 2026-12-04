@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_enableDebugLogging_title">記錄除錯資訊</string>
+    <string name="settings_enableDebugLogging_subtitle">會將除錯記錄儲存在除錯畫面中，可從「設定 -> 除錯記錄」開啟。\n回報錯誤時很有幫助</string>
+</resources>

@@ -1,0 +1,8 @@
+— [NEW] Podcasts feature.
+— [NEW] Download reliance greatly improved.
+— [NEW] Edge to Edge UI.
+— [NEW] Total time in playlists.
+— [NEW] German, Bulgarian, Taiwan-Chinese, translations.
+— (contd) Improved other translations.
+— (contd) Code refactoring and cleanup.
+— various bug fixes and improvements.

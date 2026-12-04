@@ -7,8 +7,10 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+.aider*
 .DS_Store
 /build
+/docs/
 /captures
 .externalNativeBuild
 .cxx

@@ -56,7 +56,7 @@ class SimpleMediaService: MediaSessionService() {
         L("SERVICE- DESTROY")
         mediaSession.run {
             if (player.playbackState != Player.STATE_IDLE) {
-                player.seekTo(0)
+                //player.seekTo(0)
                 player.playWhenReady = false
                 player.stop()
             }
