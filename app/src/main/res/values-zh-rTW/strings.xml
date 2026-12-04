@@ -1,0 +1,316 @@
+<resources>
+    <string name="notification_channel_description">顯示目前正在播放的音樂</string>
+    <string name="coming_soon">即將推出</string>
+
+    <string name="albumDetailScreen_infoSection_year">年份</string>
+    <string name="albumDetailScreen_infoSection_songs">歌曲</string>
+    <string name="albumDetailScreen_infoSection_time">總長度</string>
+    <string name="playlistDetailScreen_infoSection_avgRating">平均評分</string>
+    <string name="playlistItem_songCount">%s 首歌曲</string>
+    <string name="topBar_search_hint">搜尋歌曲、專輯、演出者、播放清單</string>
+    <string name="main_tab_title_albums">專輯</string>
+    <string name="main_tab_title_home">首頁</string>
+    <string name="main_tab_title_songs">歌曲</string>
+    <string name="main_tab_title_artists">演出者</string>
+    <string name="main_tab_title_playlists">播放清單</string>
+    <string name="loginScreen_username">使用者名稱</string>
+    <string name="loginScreen_signUp_email">電子郵件</string>
+    <string name="loginScreen_fullname">全名（選填）</string>
+    <string name="loginScreen_password">密碼</string>
+    <string name="loginScreen_password_repeat">確認密碼</string>
+    <string name="loginScreen_register_success">使用者註冊成功\n您現在可以使用您的帳號密碼登入\n如果伺服器有要求，請確認您的電子郵件</string>
+    <string name="loginScreen_server_url">伺服器網址</string>
+    <string name="loginScreen_signUp_requiredField">此欄位為必填</string>
+    <string name="loginScreen_auth_token">驗證權杖</string>
+    <string name="loginScreen_auth_token_warning">驗證權杖登入適用於 6.4 以上版本的伺服器</string>
+    <string name="loginScreen_login">登入</string>
+    <string name="loginScreen_signup">註冊</string>
+    <string name="loginScreen_demo_server">展示</string>
+    <string name="loginScreen_loading_authenticating">連線中……</string>
+    <string name="loginScreen_dogmazic_server">Dogmazic 音樂伺服器展示版</string>
+    <string name="loginScreen_textFields_warning">相容於 4 以上版本的伺服器。\n已在 6 版伺服器上測試</string>
+    <string name="loginScreen_warning">若要連線到您自己的伺服器，請下載完整版的 Power Ampache 2</string>
+
+    <string name="home_section_title_recent">最近播放</string>
+    <string name="home_section_title_recommended">推薦</string>
+    <string name="home_section_title_flagged">我的最愛</string>
+    <string name="home_section_title_frequent">最常播放</string>
+    <string name="home_section_title_highest">最高評分</string>
+    <string name="home_section_title_newest">最新加入</string>
+    <string name="home_section_title_playlists">播放清單</string>
+    <string name="home_section_title_moreAlbums">更多專輯</string>
+    <string name="home_section_title_loading">載入中</string>
+    <string name="home_artist_subtitle_item">演出者</string>
+
+    <!-- content description strings-->
+    <string name="back_content_description">返回</string>
+    <string name="search_content_description">搜尋</string>
+    <string name="menu_content_description">下拉式選單</string>
+
+    <!-- ERROR messages-->
+    <string name="error_io_exception">無法載入資料，您是否已連上網際網路？\n如果問題持續發生，請嘗試強制關閉並重新開啟應用程式</string>
+    <string name="error_cannotEditPreference">無法編輯偏好設定</string>
+    <string name="error_http_exception">無法載入資料，您是否已連上網際網路？\n如果問題持續發生，請嘗試強制關閉並重新開啟應用程式</string>
+    <string name="error_empty_result">沒有可顯示的結果，或您正在嘗試新增或移除伺服器上找不到的項目</string>
+    <string name="error_duplicate">重複的項目</string>
+    <string name="error_user_fetch">從伺服器取得您的使用者資料時發生問題</string>
+
+    <string name="error_playback_exception">播放此曲目時發生問題。</string>
+    <string name="share_song_cannot_find">找不到分享的歌曲</string>
+
+
+    <string name="crash_mail_subject">當機報告</string>
+    <string name="crash_mail_body">當機報告資料。謝謝</string>
+
+    <string name="error_offline">無法連線到您的伺服器</string>
+
+
+    <string name="offlineMode">離線模式</string>
+    <string name="offlineMode_switch_title">離線模式</string>
+
+    <!-- SETTINGS -->
+    <string name="quality_veryHigh_title">極高音質</string>
+    <string name="quality_veryHigh_subtitle">320kbps 或 flac（不轉碼）</string>
+    <string name="quality_high_title">高音質</string>
+    <string name="quality_high_subtitle">256kbps</string>
+    <string name="quality_medium_title">中等音質</string>
+    <string name="quality_medium_subtitle">192kbps</string>
+    <string name="quality_mediumLow_title">中低音質</string>
+    <string name="quality_mediumLow_subtitle">128kbps</string>
+    <string name="quality_low_title">低音質</string>
+    <string name="quality_low_subtitle">96kbps</string>
+    <string name="theme_system_title">系統主題</string>
+    <string name="theme_dark_title">深色</string>
+    <string name="theme_light_title">淺色</string>
+    <string name="theme_system_materialYou_title">MaterialYou 系統</string>
+    <string name="theme_dark_materialYou_title">MaterialYou 深色</string>
+    <string name="theme_light_materialYou_title">MaterialYou 淺色</string>
+    <string name="settings_equalizer">等化器</string>
+    <string name="settings_normalizeVolume_title">音量標準化</string>
+    <string name="settings_offlineMode_title">離線模式</string>
+    <string name="settings_downloadAfterPlay_title">播放後下載歌曲</string>
+    <string name="settings_downloadAfterPlay_onlyFavourites_title">播放後只下載我的最愛歌曲</string>
+    <string name="settings_offlineMode_subtitle">啟用離線模式</string>
+    <string name="settings_downloadAfterPlay_subtitle">歌曲播放完畢後會儲存到裝置中。</string>
+    <string name="settings_downloadsSdCard_title">下載到 SD 卡</string>
+    <string name="settings_downloadsSdCard_subtitle">在 SD 卡掛載為系統儲存空間時才有作用</string>
+    <string name="settings_normalizeVolume_subtitle">讓所有曲目使用相同的音量</string>
+    <string name="settings_monoAudio_title">單聲道音訊</string>
+    <string name="settings_monoAudio_subtitle">左右聲道會播放相同的音訊</string>
+    <string name="settings_smartDownloads_title">智慧下載</string>
+    <string name="settings_smartDownloads_subtitle">在手機閒置時自動下載最常播放的歌曲</string>
+    <string name="settings_checkUpdatesNow_title">立即檢查更新</string>
+    <string name="settings_autoCheckUpdates_title">自動檢查更新</string>
+    <string name="settings_debugLogs_title">除錯記錄</string>
+    <string name="settings_enableDebugLogging_title">啟用匿名除錯記錄</string>
+    <string name="settings_enableDebugLogging_subtitle">會將當機與錯誤的堆疊追蹤傳送給開發者，以協助修正應用程式的問題</string>
+    <string name="settings_deleteDownloads_title">刪除所有下載內容</string>
+    <string name="settings_deleteDownloads_subtitle">這會刪除您下載的所有歌曲</string>
+    <string name="settings_deleteDownloads_success">您所有的離線音樂都已刪除</string>
+    <string name="settings_deleteDownloads_fail">刪除離線音樂時發生問題，如果問題持續發生，請聯絡開發者修正這個錯誤</string>
+    <string name="settings_hideDonationButtonsMenu_title">隱藏選單中的贊助按鈕</string>
+    <string name="settings_ampachePreferences_title">Ampache 偏好設定</string>
+    <string name="settings_ampachePreferences_subtitle">您的 Ampache 伺服器偏好設定</string>
+
+    <string name="settings_serverInfo_title">伺服器</string>
+    <string name="settings_serverInfo_version">版本</string>
+    <string name="settings_serverInfo_compatible">相容</string>
+    <string name="settings_userInfo_username">使用者名稱</string>
+    <string name="settings_userInfo_fullName">全名</string>
+    <string name="settings_userInfo_email">電子郵件</string>
+    <string name="settings_userInfo_website">網站</string>
+    <string name="settings_userInfo_state">州／省</string>
+    <string name="settings_userInfo_city">城市</string>
+    <string name="settings_userInfo_id">ID</string>
+    <string name="player_buttonText_artist">演出者</string>
+    <string name="player_buttonText_album">專輯</string>
+    <string name="player_buttonText_add">新增</string>
+    <string name="download">下載</string>
+    <string name="player_buttonText_download">@string/download</string>
+    <string name="player_buttonText_share">分享</string>
+    <string name="player_buttonText_info">資訊</string>
+    <string name="player_queue_upNext">即將播放</string>
+    <string name="player_queue_lyrics">歌詞</string>
+    <string name="logout_offline_warning">登出前請先關閉離線模式</string>
+    <string name="offline_noData_warning">您還沒有下載任何歌曲</string>
+    <string name="sleepTimer_title">睡眠定時器</string>
+    <string name="sleepTimer_subtitle">設定睡眠定時器，在指定的時間後停止播放音樂。</string>
+    <string name="sleepTimer_time_set">將在 %s 左右停止播放音樂</string>
+    <string name="sleepTimer_time_unset">未設定定時器</string>
+    <string name="sleepTimer_waitEnd">播完目前的歌曲後再停止播放。</string>
+    <string name="settings_player_unit_seconds">秒</string>
+    <string name="settings_player_unit_minutes">分鐘</string>
+    <string name="settings_storagePermission_dialog_title">選擇下載資料夾</string>
+    <string name="settings_storagePermission_dialog_text">應用程式已無法存取您先前選擇的資料夾。\n如果系統權限被重設，或在裝置設定中被變更，就可能發生這種情況。\n\n請重新選擇資料夾，讓應用程式可以繼續儲存音樂。</string>
+    <string name="settings_storagePermission_dialog_confirm">選擇資料夾</string>
+    <string name="settings_customFolder_title">選擇離線音樂的自訂資料夾</string>
+    <string name="settings_customFolder_subtitle">目前選擇的資料夾：%s</string>
+    <string name="settings_customFolder_warning_title">警告：請詳閱</string>
+    <string name="settings_customFolder_warning_descr">選擇自訂資料夾後，您和您的檔案管理應用程式都能看到應用程式的檔案。如果您移動、修改或重新命名這些檔案，或進行任何可能讓應用程式無法正常運作的動作（包括卸載 SD 卡），您必須自行負責管理這些檔案。\n\n您可以隨時變更儲存位置，應用程式仍可正常使用先前所選位置中的檔案；但從應用程式內刪除檔案時，磁碟上的資料可能不會被刪除。請務必使用檔案管理程式確認檔案已成功刪除。</string>
+    <string name="settings_customFolder_reset">重設</string>
+
+
+    <!-- SETTINGS PLAYER -->
+    <string name="settings_playerAdvancedSettings_title">播放器進階設定（需要重新啟動應用程式）</string>
+    <string name="settings_playerAdvancedSettings_subtitle">如果您遇到播放問題，例如斷斷續續、歌曲中斷、曲目延遲開始播放等，請調整這些設定</string>
+    <string name="settings_playerAdvancedSettings_warning">若要套用緩衝設定，請強制關閉並重新啟動應用程式。</string>
+    <string name="settings_backBuffer_title">回溯緩衝</string>
+    <string name="settings_backBuffer_subtitle">調整在播放位置之前預先緩衝的內容量，以避免播放中斷，特別是在網路延遲時。單位為秒。</string>
+    <string name="settings_minBuffer_title">最小緩衝</string>
+    <string name="settings_minBuffer_subtitle">播放器會盡量隨時保持緩衝的最短媒體長度，單位為秒。</string>
+    <string name="settings_bufferForPlayback_title">開始播放所需緩衝</string>
+    <string name="settings_bufferForPlayback_subtitle">在使用者操作（例如拖曳進度）後，開始或繼續播放前必須緩衝的媒體長度，單位為秒。</string>
+    <string name="settings_maxBuffer_title">最大緩衝</string>
+    <string name="settings_maxBuffer_subtitle">播放器會嘗試緩衝的最長媒體長度，單位為秒。</string>
+    <string name="settings_bufferForPlaybackAfterRebuffer_title">重新緩衝後繼續播放所需緩衝</string>
+    <string name="settings_bufferForPlaybackAfterRebuffer_subtitle">重新緩衝後，繼續播放前必須緩衝的預設媒體長度，單位為秒。重新緩衝是指因緩衝耗盡而非使用者操作所造成的緩衝</string>
+    <string name="settings_playerCache_title">播放器快取（MB）</string>
+    <string name="settings_playerCache_subtitle">播放器使用的磁碟快取大小，單位為 MB</string>
+    <string name="settings_player_unit_mb">MB</string>
+    <string name="settings_player_unit_bytes">位元組</string>
+    <string name="settings_playerBufferSizeBytes_title">目標緩衝大小</string>
+    <string name="settings_playerBufferSizeBytes_subtitle">設定目標緩衝大小（如果發生記憶體不足的問題，請調低此數值）</string>
+
+    <string name="settings_player_button_resetDefaults">還原預設值</string>
+    <string name="settings_player_button_killApp">按此強制關閉應用程式\n（套用播放器設定）</string>
+    <string name="settings_player_killDialog_title">要立即強制關閉應用程式以套用設定嗎？</string>
+
+    <!--- DIALOGS -->
+    <string name="miniPlayer_reset_alert_message">長按以停止播放音樂並重設待播清單</string>
+    <string name="miniPlayer_reset_alert_title">停止／重設</string>
+    <string name="dialog_create">建立</string>
+    <string name="warning_playlist_download">請等待播放清單完全載入後再下載</string>
+    <string name="warning_playlist_server">正在新增歌曲，如果您的伺服器版本低於 6.3，此操作可能需要一分鐘左右</string>
+    <string name="warning_playlist_adding">正在將歌曲新增到您的播放清單。\n現在離開此畫面會中斷操作</string>
+    <string name="warning_playlist_adding_title">要離開此畫面嗎？</string>
+    <string name="warning_playlist_adding_stay">留下</string>
+    <string name="warning_playlist_adding_leave">仍要離開</string>
+    <string name="warning_song_remove_title">移除歌曲</string>
+    <string name="warning_song_delete_downloaded_title">刪除已下載的歌曲</string>
+    <string name="warning_album_songList_remove_title">刪除已下載的歌曲</string>
+    <string name="warning_album_songList_remove_subtitle">這會刪除此專輯中所有已下載的歌曲。確定要繼續嗎？</string>
+
+    <!-- Song Dropdown Menu -->
+    <string name="dropdownMenu_item_download">下載</string>
+    <string name="dropdownMenu_item_deleteDownloaded">刪除歌曲</string>
+    <string name="dropdownMenu_item_export">匯出歌曲</string>
+    <string name="dropdownMenu_item_playNext">下一首播放</string>
+    <string name="dropdownMenu_item_addToQueue">加入待播清單</string>
+    <string name="dropdownMenu_item_addToPlaylist">加入播放清單</string>
+    <string name="dropdownMenu_item_goToAlbum">前往專輯</string>
+    <string name="dropdownMenu_item_goToArtist">前往演出者</string>
+    <string name="dropdownMenu_item_share">分享</string>
+    <string name="dropdownMenu_item_song_info">顯示資訊</string>
+
+    <!---...-->
+    <string name="about_flavour">版本類型</string>
+    <string name="version_quote_title">本版語錄</string>
+    <string name="about_appVersion_title">應用程式版本</string>
+    <string name="about_license_title">授權條款</string>
+    <string name="about_contact_title">在 Telegram 和 Mastodon 上聯絡我</string>
+    <string name="about_sourceCode_title">原始碼</string>
+    <string name="about_considerDonating">歡迎贊助支持這個專案！\n網站上的連結：</string>
+
+    <!---Main Menu Items-->
+    <string name="menu_drawer_settings">設定</string>
+    <string name="menu_drawer_library">音樂庫</string>
+    <string name="menu_drawer_genres">曲風</string>
+    <string name="menu_drawer_home">首頁</string>
+    <string name="menu_drawer_about">關於</string>
+    <string name="menu_drawer_plugins">外掛程式</string>
+    <string name="menu_drawer_logout">登出</string>
+    <string name="menu_drawer_offline">離線歌曲</string>
+
+    <string name="settings_theme_title">選擇主題</string>
+    <string name="settings_quality_title">串流音質</string>
+    <string name="loginScreen_useAuthToken">使用驗證權杖</string>
+    <string name="queue">待播清單</string>
+    <!-- the following Playlist title has to be all caps -->
+    <string name="addToPlaylistOrQueueDialog_playlists">播放清單</string>
+    <string name="addToPlaylistOrQueueDialog_createNew">新建</string>
+    <string name="addToPlaylistOrQueueDialog_addQueue">加入目前的待播清單</string>
+    <string name="downloaded_snackbar_title">已下載 %s</string>
+    <string name="podcast_episode_downloaded_snackbar">已下載 %1$s</string>
+
+    <string name="downloaded_delete_snackbar_songs">已刪除 %d 首歌曲。</string>
+    <string name="downloaded_delete_snackbar_song">已從下載內容中刪除 %s</string>
+    <string name="downloaded_delete_snackbar_song_error">刪除 %s 時發生錯誤</string>
+
+    <string name="home_playlist_highest_title">最高評分歌曲</string>
+    <string name="home_playlist_frequent_title">最常播放歌曲</string>
+    <string name="home_playlist_recent_title">最近播放歌曲</string>
+    <string name="home_playlist_favourites_title">我的最愛歌曲</string>
+
+    <string name="dialog_deletePlaylist_title">刪除播放清單</string>
+    <string name="dialog_deletePlaylist_text">要刪除 %s 嗎？</string>
+
+    <!-- NEW STRINGS -->
+    <string name="item_title_album">專輯</string>
+    <string name="item_title_playlist">播放清單</string>
+    <string name="item_title_artist">演出者</string>
+
+    <string name="loginScreen_acceptAllCertificates">接受所有憑證（包括自我簽署憑證）</string>
+    <string name="loginScreen_killDialog_title">請重新啟動應用程式以套用此選項</string>
+    <string name="loginScreen_killDialog_subtitle">要立即強制關閉應用程式以套用嗎？</string>
+
+    <string name="settings_player_useOkHttp_title">使用進階播放器串流音樂（使用 OkHttp）</string>
+    <string name="settings_player_useOkHttp_subtitle">在播放時遇到連線錯誤或 302 網路回應時使用。此選項需要重新啟動應用程式。</string>
+
+    <string name="settings_player_prioritizeTimeOverSizeThresholds_title">時間門檻優先於大小門檻</string>
+    <string name="settings_player_prioritizeTimeOverSizeThresholds_subtitle">設定載入控制是否優先遵守緩衝時間限制，而非緩衝大小限制。關閉時，會以最先達到的門檻（時間或空間）為準</string>
+    <string name="playlist_dialog_add_large">您正在將大量歌曲新增到此播放清單，伺服器可能需要一些時間處理。</string>
+
+    <!-- %s represents the title of the song -->
+    <string name="warning_song_remove_subtitle">"要從已下載的歌曲中刪除 %s 嗎？"</string>
+
+    <string name="error_user_notEnabled">使用者尚未啟用，請到您的電子郵件中查看帳號確認連結，或從伺服器端啟用此使用者</string>
+    <string name="error_cannotConnect">連線到伺服器或資料來源時發生問題。\n請播放其他曲目，或檢查您的網路連線</string>
+
+    <string name="nextcloud_not_implemented">Nextcloud Music 尚未支援此功能</string>
+    <string name="share_export_song">匯出歌曲</string>
+    <string name="share_open_link_browser">在瀏覽器中開啟連結</string>
+    <string name="share_link_pa2">分享到 Power Ampache 2</string>
+    <string name="share_link_web">分享網址</string>
+    <string name="about_support_title">支援</string>
+    <string name="about_links_title">連結</string>
+
+    <!-- "Donate" will be followed by Paypal or Bitcoin. ie "Donate Bitcoin" -->
+    <string name="donate_btn_text">贊助</string>
+
+    <string name="bitcoin_btn_contentDescription">以比特幣贊助</string>
+    <string name="paypal_btn_contentDescription">以 PayPal 贊助</string>
+    <string name="bmac_btn_text">請我喝杯咖啡</string>
+
+    <string name="ampachePreferences_screen_title">Ampache 偏好設定</string>
+    <string name="ampachePreferences_screen_undo_btn_title">復原</string>
+    <string name="ampachePreferences_systemPreferences_title">系統</string>
+    <string name="ampachePreferences_userPreferences_title">使用者</string>
+    <string name="ampachePreferences_updated_toast">已更新偏好設定</string>
+
+    <string name="albums_sortOrder_name">名稱</string>
+    <string name="albums_sortOrder_year">年份</string>
+    <string name="albums_sortOrder_artist">演出者</string>
+    <string name="albums_sortOrder_rating">評分</string>
+    <string name="albums_sortOrder_averageRating">平均評分</string>
+
+    <string name="albums_emptyView_warning">沒有可顯示的專輯</string>
+
+    <!-- PLUGINS -->
+    <string name="plugin_cast_queueEmpty_warning">您的待播清單是空的</string>
+    <string name="plugin_cast_queueTooLarge_error">待播清單太大，無法傳送到投放外掛程式</string>
+    <string name="podcast_episode_play_next">下一個播放</string>
+    <string name="podcast_episode_add_to_queue">加入待播清單</string>
+    <string name="podcast_episode_download">下載</string>
+    <string name="podcast_episode_delete_download">刪除下載內容</string>
+    <string name="podcast_episode_remove_from_queue">從待播清單移除</string>
+    <string name="podcast_episode_go_to_podcast">前往 Podcast</string>
+    <string name="podcast_episode_downloaded">已下載</string>
+    <string name="podcast_episode_unavailable">伺服器上尚無法取得</string>
+    <string name="podcast_episode_more_actions">更多操作</string>
+    <string name="menu_drawer_podcasts">Podcast</string>
+    <string name="podcasts_empty">此伺服器上沒有 Podcast</string>
+    <string name="podcasts_disabled_on_server">此伺服器已停用 Podcast</string>
+    <string name="offline_downloaded_episodes">已下載的單集（%1$d）</string>
+    <string name="downloaded_episodes_title">已下載的單集</string>
+    <string name="podcast_episodes_empty">沒有單集</string>
+</resources>
