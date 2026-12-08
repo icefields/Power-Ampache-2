@@ -94,10 +94,16 @@ fun MainViewModel.handleEvent(event: MainEvent, context: Context) {
         is MainEvent.OnAddSongToPlaylist -> {}
         is MainEvent.OnDownloadSong ->
             downloadSong(event.song)
-        is MainEvent.OnDownloadEpisode -> viewModelScope.launch {
+        is MainEvent.OnDownloadEpisode -> viewModelScope.launchEpisodeAction(
+            errorHandler,
+            context.getString(R.string.podcast_episode_download_error, event.episode.title)
+        ) {
             podcastRepository.downloadEpisode(event.episode.episode)
         }
-        is MainEvent.OnDeleteDownloadedEpisode -> viewModelScope.launch {
+        is MainEvent.OnDeleteDownloadedEpisode -> viewModelScope.launchEpisodeAction(
+            errorHandler,
+            context.getString(R.string.podcast_episode_delete_error, event.episode.title)
+        ) {
             podcastRepository.deleteDownloadedEpisode(event.episode.episode)
         }
         is MainEvent.OnShareSong -> viewModelScope.launch {

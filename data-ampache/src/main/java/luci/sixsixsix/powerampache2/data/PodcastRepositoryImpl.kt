@@ -46,6 +46,7 @@ import luci.sixsixsix.powerampache2.data.remote.dto.toEpisodeList
 import luci.sixsixsix.powerampache2.data.remote.dto.toPodcastEpisode
 import luci.sixsixsix.powerampache2.data.remote.dto.toPodcastList
 import luci.sixsixsix.powerampache2.data.remote.dto.withPodcastIfMissing
+import luci.sixsixsix.powerampache2.data.utils.PlayUri
 import luci.sixsixsix.powerampache2.domain.PodcastRepository
 import luci.sixsixsix.powerampache2.domain.errors.AccountChangedException
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
@@ -162,7 +163,7 @@ class PodcastRepositoryImpl @Inject constructor(
     }.catch { e -> errorHandler("getPodcastEpisodes()", e, this) }
 
     override suspend fun getEpisodeUri(episode: PodcastEpisode): String {
-        downloadedEpisodeWithFile(episode.id)?.let { return it.localPath }
+        downloadedEpisodeWithFile(episode.id)?.let { return PlayUri.fromLocalPath(it.localPath) }
         return dao.getSongUrlData().first()?.getEpisodeUrl(episode.id)
             ?: SongUrl(authToken = authToken(), serverUrl = getCredentials()!!.serverUrl)
                 .getEpisodeUrl(episode.id)
