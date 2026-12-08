@@ -374,6 +374,8 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.work.testing)
+    androidTestImplementation(libs.mockk.android)
 
     debugImplementation(libs.androidx.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)

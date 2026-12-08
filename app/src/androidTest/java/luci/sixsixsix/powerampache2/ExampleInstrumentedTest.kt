@@ -19,6 +19,8 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("luci.sixsixsix.powerampache2", appContext.packageName)
+        // flavor-safe: every build variant carries the base package in its applicationId
+        assertTrue("unexpected package under test: ${appContext.packageName}",
+            appContext.packageName.contains("powerampache2"))
     }
 }
