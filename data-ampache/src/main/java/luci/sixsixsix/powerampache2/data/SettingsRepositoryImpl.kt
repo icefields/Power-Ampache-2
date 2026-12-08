@@ -78,10 +78,11 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun deleteAllDownloadedSongs() = flow {
         L("deleteAllDownloadedSongs")
         emit(Resource.Loading(true))
-        dao.deleteAllDownloadedSong()
-        // deleteAll() only removes the app folders, episodes saved in a custom folder (SAF) are deleted one by one
+
+        // delete every recorded episode file first, on all storage backends (app folders
+        // and SAF): a row may only go when its file is verifiably gone, and every path
+        // that survives deletion keeps its record for another try
         val failedEpisodePaths = db.podcastDao.getAllDownloadedEpisodePaths()
-            .filter { it.startsWith("content://") }
             .filterNot { path ->
                 try {
                     storageManager.deleteEpisodeFile(path)
@@ -92,11 +93,26 @@ class SettingsRepositoryImpl @Inject constructor(
                     false
                 }
             }
+        // the folder wipe removes song files, artwork and leftovers. Its result decides
+        // whether the song rows may go: a failed wipe keeps the records for a retry.
+        val wipedAllStorage = storageManager.deleteAll()
+        if (wipedAllStorage) {
+            dao.deleteAllDownloadedSong()
+        }
         db.podcastDao.deleteAllDownloadedEpisodes(keepPaths = failedEpisodePaths)
         L("after deleteAllDownloadedSongs db")
 
-        storageManager.deleteAll()
-        emit(Resource.Success(data = Any(), networkData = Any()))
+        if (failedEpisodePaths.isNotEmpty() || !wipedAllStorage) {
+            // rows of surviving files stay: the settings screen reports the failure
+            val reason = buildString {
+                append("deleteAllDownloadedSongs incomplete: ")
+                if (failedEpisodePaths.isNotEmpty()) append("${failedEpisodePaths.size} episode file(s) kept, ")
+                if (!wipedAllStorage) append("folder wipe failed")
+            }.trimEnd(',', ' ')
+            emit(Resource.Error(data = Any(), exception = Exception(reason)))
+        } else {
+            emit(Resource.Success(data = Any(), networkData = Any()))
+        }
         emit(Resource.Loading(false))
     }.catch { e -> errorHandler("deleteAllDownloadedSongs()", e, this) }
 }

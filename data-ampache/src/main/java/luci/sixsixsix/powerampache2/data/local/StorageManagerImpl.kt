@@ -308,9 +308,10 @@ class StorageManagerImpl @Inject constructor(
      * @throws Exception when other types of exceptions are thrown
      */
     @Throws(Exception::class)
-    override suspend fun deleteAll() = withContext(Dispatchers.IO) {
-        deleteAllFromStorage(getFilesDir())
-        deleteAllFromStorage(getExternalFilesDir())
+    override suspend fun deleteAll(): Boolean = withContext(Dispatchers.IO) {
+        // both storages must report deletion: the caller keeps the song records
+        // when this returns false, so the user can retry
+        deleteAllFromStorage(getFilesDir()) && deleteAllFromStorage(getExternalFilesDir())
     }
 
     @Throws(Exception::class)
