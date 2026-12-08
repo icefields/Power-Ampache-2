@@ -89,8 +89,13 @@ fun PodcastDetailScreen(
             lastVisible >= listState.layoutInfo.totalItemsCount - 3
         }
     }
-    LaunchedEffect(isAtBottom, episodes.size) {
-        if (isAtBottom && episodes.isNotEmpty()) viewModel.onBottomReached()
+    // also keyed on the loading flags: finishing a load while still at the bottom
+    // re-fires the trigger even when the page brought no new rows, so paging cannot
+    // stall until the user scrolls away and back (review issue 2.6)
+    LaunchedEffect(isAtBottom, episodes.size, state.isLoading, state.isFetchingMore) {
+        if (isAtBottom && episodes.isNotEmpty() && !state.isLoading && !state.isFetchingMore) {
+            viewModel.onBottomReached()
+        }
     }
 
     val headerPodcast = state.podcast ?: podcast
