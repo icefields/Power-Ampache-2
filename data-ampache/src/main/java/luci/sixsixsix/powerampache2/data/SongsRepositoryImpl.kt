@@ -63,6 +63,7 @@ import luci.sixsixsix.powerampache2.data.remote.OfflineData.songsToScrobble
 import luci.sixsixsix.powerampache2.data.remote.ScrobbleData
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
+import luci.sixsixsix.powerampache2.data.utils.PlayUri
 import luci.sixsixsix.powerampache2.di.LocalDataSource
 import luci.sixsixsix.powerampache2.di.OfflineModeDataSource
 import luci.sixsixsix.powerampache2.di.PluginDataSource
@@ -595,7 +596,7 @@ class SongsRepositoryImpl @Inject constructor(
      * Attempts to get the song URI from downloaded songs first, if not present, build a remote Url.
      */
     override suspend fun getSongUri(song: Song) =
-        getOfflineSongList().firstOrNull { it.mediaId == song.mediaId }?.songUrl //dao.getDownloadedSong(song.mediaId, song.artist.id, song.album.id)?.songUri
+        getOfflineSongList().firstOrNull { it.mediaId == song.mediaId }?.songUrl?.let { PlayUri.fromLocalPath(it) } //dao.getDownloadedSong(song.mediaId, song.artist.id, song.album.id)?.songUri
             ?: buildSongUrl(song)
 
     /**
