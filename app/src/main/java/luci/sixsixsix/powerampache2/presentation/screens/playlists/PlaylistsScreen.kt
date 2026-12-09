@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,8 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
@@ -58,7 +57,6 @@ fun PlaylistsScreen(
     val playlistsState by viewModel.playlistsStateFlow.collectAsState()
     val state = viewModel.state
 
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     var showDeletePlaylistDialogData by remember { mutableStateOf<Playlist?>(null) }
 
     showDeletePlaylistDialogData?.let { playlistToRemove ->
@@ -85,8 +83,8 @@ fun PlaylistsScreen(
             LoadingScreen()
         } else {
             Column {
-                SwipeRefresh(
-                    state = swipeRefreshState,
+                PullToRefreshBox(
+                    isRefreshing = viewModel.state.isRefreshing,
                     onRefresh = { viewModel.onEvent(PlaylistEvent.Refresh) }
                 ) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {

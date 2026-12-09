@@ -57,8 +57,8 @@ android {
         applicationId = "luci.sixsixsix.powerampache2"
         minSdk = 28
         targetSdk = 37
-        versionCode = 96
-        versionName = "1.01-90"
+        versionCode = 97
+        versionName = "1.01-91"
         val versionQuote = "This version is powered by Toto Schillaci"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -300,9 +300,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.lifecycle.viewmodel)
-    implementation(libs.accompanist.flowlayout)
     implementation(libs.compose.paging)
-    implementation(libs.accompanist.swiperefresh)
     implementation(libs.androidx.lifecycle.runtime.compose)
     // DO NOT INCLUDE implementation("androidx.compose.material:material:$composeVersion")
 

@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,8 +61,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
@@ -107,7 +106,6 @@ fun AlbumDetailScreen(
     val currentSongState by mainViewModel.currentSongStateFlow().collectAsState()
     val isOffline by viewModel.offlineModeStateFlow.collectAsStateWithLifecycle()
 
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     var infoVisibility by remember { mutableStateOf(false) }
     var playlistsDialogOpen by remember { mutableStateOf(AddToPlaylistOrQueueDialogOpen(false)) }
@@ -360,8 +358,8 @@ fun AlbumDetailScreen(
                         }
                     )
 
-                    SwipeRefresh(
-                        state = swipeRefreshState,
+                    PullToRefreshBox(
+                        isRefreshing = viewModel.state.isRefreshing,
                         onRefresh = { viewModel.onEvent(AlbumDetailEvent.Fetch(album.id)) }
                     ) {
                         LazyColumn(

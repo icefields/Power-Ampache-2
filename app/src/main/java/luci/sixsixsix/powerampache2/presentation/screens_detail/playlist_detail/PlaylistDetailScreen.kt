@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,8 +67,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
 import coil.compose.AsyncImage
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
@@ -114,7 +113,6 @@ fun PlaylistDetailScreen(
     val currentSongState by mainViewModel.currentSongStateFlow().collectAsState()
     val currentPlaylistState by viewModel.playlistStateFlow.collectAsState()
 
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     var infoVisibility by remember { mutableStateOf(true) }
     var isEditMode by remember { mutableStateOf(false) }
@@ -388,8 +386,8 @@ fun PlaylistDetailScreen(
 
                     ShowHideEmptyPlaylistView(playlist = currentPlaylistState, state = state)
 
-                    SwipeRefresh(
-                        state = swipeRefreshState,
+                    PullToRefreshBox(
+                        isRefreshing = viewModel.state.isRefreshing,
                         onRefresh = { viewModel.onEvent(PlaylistDetailEvent.Fetch(currentPlaylistState)) }
                     ) {
                         LazyColumn(

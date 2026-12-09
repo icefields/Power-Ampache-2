@@ -1,5 +1,4 @@
 [versions]
-accompanistFlowlayout = "0.36.0"
 acraMail = "5.14.2"
 activityCompose = "1.13.0"
 coilCompose = "2.7.0"
@@ -63,8 +62,6 @@ compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics", version.ref 
 compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 compose-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleVersion" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
-accompanist-flowlayout = { module = "com.google.accompanist:accompanist-flowlayout", version.ref = "accompanistFlowlayout" }
-accompanist-swiperefresh = { module = "com.google.accompanist:accompanist-swiperefresh", version.ref = "accompanistFlowlayout" }
 compose-paging = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
 
 # --- Dagger-Hilt --- #

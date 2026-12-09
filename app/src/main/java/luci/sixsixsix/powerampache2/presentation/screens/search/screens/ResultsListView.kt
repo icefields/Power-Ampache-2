@@ -23,16 +23,17 @@ package luci.sixsixsix.powerampache2.presentation.screens.search.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.ramcosta.composedestinations.annotation.Destination
 import luci.sixsixsix.powerampache2.domain.models.Album
 import luci.sixsixsix.powerampache2.domain.models.AmpacheModel
@@ -65,7 +66,6 @@ fun ResultsListView(
     onShowDeleteFromDownloadsDialog: (SongUI) -> Unit,
     onShowSongInfoDialog: (SongUI) -> Unit
 ) {
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = isRefreshing)
 
     val megaList = ArrayList<AmpacheModel>(playlists).apply {
         addAll(artists)
@@ -76,11 +76,9 @@ fun ResultsListView(
     Column(
         modifier = modifier.background(MaterialTheme.colorScheme.background)
     ) {
-        SwipeRefresh(
-            swipeEnabled = swipeToRefreshEnabled,
-            state = swipeRefreshState,
-            onRefresh = { onEvent(SearchViewEvent.Refresh) }
-        ) {
+        // material3 1.5 has no enabled flag on PullToRefreshBox and no public indicator
+        // composable: share the content and skip the pull wrapper when disabled
+        val list: @Composable BoxScope.() -> Unit = {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -115,6 +113,16 @@ fun ResultsListView(
                     )
                 }
             }
+        }
+        if (swipeToRefreshEnabled) {
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { onEvent(SearchViewEvent.Refresh) }
+            ) {
+                list()
+            }
+        } else {
+            Box { list() }
         }
     }
 }
