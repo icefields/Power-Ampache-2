@@ -138,6 +138,8 @@ class DeleteAllDownloadedSongsTest {
         }
 
         override suspend fun saveSong(song: Song, inputStream: InputStream): String = "/saved/${song.mediaId}"
+        override suspend fun existingSongPath(song: Song): String? = null // no skip-download behaviour in these tests
+        override suspend fun existingSongArtPath(song: Song): String? = null
         override suspend fun saveImage(song: Song, inputStream: InputStream): String = "/image"
         override suspend fun saveEpisode(episode: PodcastEpisode, inputStream: InputStream): String = "/episode"
         override suspend fun saveEpisodeImage(episode: PodcastEpisode, inputStream: InputStream): String = "/episode-image"

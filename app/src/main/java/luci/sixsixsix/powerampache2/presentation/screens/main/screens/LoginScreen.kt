@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.common.Constants
@@ -88,7 +89,7 @@ import luci.sixsixsix.powerampache2.ui.theme.surfaceDark
 import kotlin.system.exitProcess
 
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun LoginScreen(
     viewModel: AuthViewModel,
     settingsViewModel: SettingsViewModel,

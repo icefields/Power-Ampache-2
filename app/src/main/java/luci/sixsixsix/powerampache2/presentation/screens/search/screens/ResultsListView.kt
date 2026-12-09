@@ -34,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.ramcosta.composedestinations.annotation.Destination
 import luci.sixsixsix.powerampache2.domain.models.Album
 import luci.sixsixsix.powerampache2.domain.models.AmpacheModel
 import luci.sixsixsix.powerampache2.domain.models.Artist
@@ -46,7 +45,6 @@ import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainEven
 import luci.sixsixsix.powerampache2.presentation.screens.search.SearchViewEvent
 
 @Composable
-@Destination
 fun ResultsListView(
     songs: List<SongUI>,
     albums: List<Album>,

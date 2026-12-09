@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.delay
 import luci.sixsixsix.powerampache2.R
@@ -71,7 +70,6 @@ sealed class HomeScreenRowItems(@StringRes val title: Int, val items: List<Ampac
 
 
 @Composable
-@Destination(start = false)
 fun HomeScreen(
     navigator: DestinationsNavigator,
     viewModel: HomeScreenViewModel,

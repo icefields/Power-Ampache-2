@@ -42,6 +42,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.presentation.common.CircleBackButton
@@ -49,7 +50,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.settings.SettingsViewMo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun DebugLogsScreen(
     navigator: DestinationsNavigator,
     settingsViewModel: SettingsViewModel,

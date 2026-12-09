@@ -66,8 +66,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.FlaggedPlaylist
@@ -99,7 +100,7 @@ import luci.sixsixsix.powerampache2.presentation.screens_detail.playlist_detail.
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination
+@Destination<RootGraph>
 fun PlaylistDetailScreen(
     navigator: DestinationsNavigator,
     playlist: Playlist,

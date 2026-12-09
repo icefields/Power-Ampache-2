@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.presentation.common.EmptyListView
@@ -67,7 +68,7 @@ const val GRID_ITEMS_ROW_LAND = 5
 const val GRID_ITEMS_ROW_MIN = 2
 const val GRID_ITEMS_ROW_SQUARE = 4
 
-@Destination
+@Destination<RootGraph>
 @Composable
 fun AlbumsScreen(
     navigator: DestinationsNavigator,

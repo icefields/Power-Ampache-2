@@ -1,6 +1,7 @@
 package luci.sixsixsix.powerampache2.data.local
 
 import android.content.Context
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -36,8 +37,8 @@ class StorageManagerExistingSongTest {
     @Before
     fun setup() {
         storageDir = Files.createTempDirectory("pa2-storage").toFile()
-        every { musicRepository.isDownloadsSdCard() } returns false
-        every { musicRepository.getUsername() } returns username
+        coEvery { musicRepository.isDownloadsSdCard() } returns false
+        coEvery { musicRepository.getUsername() } returns username
         every { context.filesDir } returns storageDir
         every { context.getExternalFilesDir(any()) } returns null
         every { sharedPreferencesManager.customDownloadRootUri } returns null
@@ -54,6 +55,7 @@ class StorageManagerExistingSongTest {
         album = MusicAttribute("a1", "Focus"),
         artist = MusicAttribute("ar1", "Cynic"),
         filename = "Cynic/Focus - 01 - Veil of Maya.mp3",
+        averageRating = -1.0f, preciseRating = -1.0f, rating = -1.0f,
         size = size
     )
 

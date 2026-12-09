@@ -24,8 +24,8 @@ package luci.sixsixsix.powerampache2
 import android.app.Application
 import android.content.Context
 import androidx.work.Configuration
-import coil.ImageLoader
-import coil.ImageLoaderFactory
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import luci.sixsixsix.powerampache2.di.ErrorHandlerModule
 import luci.sixsixsix.powerampache2.domain.common.Constants
@@ -33,7 +33,7 @@ import luci.sixsixsix.powerampache2.domain.utils.ConfigProvider
 import javax.inject.Inject
 
 @HiltAndroidApp
-class PowerAmpache2Application : Application(), ImageLoaderFactory, Configuration.Provider {
+class PowerAmpache2Application : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
     @Inject
     lateinit var workerFactoryConfiguration: Configuration
@@ -62,7 +62,7 @@ class PowerAmpache2Application : Application(), ImageLoaderFactory, Configuratio
         crashReportHelper.initialize(this)
     }
 
-    override fun newImageLoader(): ImageLoader = imageLoader
+    override fun newImageLoader(context: Context): ImageLoader = imageLoader
 
     override val workManagerConfiguration: Configuration
         get() = workerFactoryConfiguration

@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.domain.models.Artist
 import luci.sixsixsix.powerampache2.presentation.common.LoadingScreen
@@ -56,7 +57,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.artists.components.Arti
 const val GRID_ITEMS_ROW = 3
 const val GRID_ITEMS_ROW_LAND = 6
 
-@Destination
+@Destination<RootGraph>
 @Composable
 fun ArtistsScreen(
     modifier: Modifier = Modifier,
@@ -75,7 +76,6 @@ fun ArtistsScreen(
     )
 }
 
-@Destination
 @Composable
 fun ArtistsScreenContent(
     modifier: Modifier = Modifier,

@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.common.Constants.AMPACHE_PREFERENCE_UNDO_VISIBLE
@@ -69,7 +70,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.settings.ampache_prefer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun AmpacheUserPreferencesScreen(
     navigator: DestinationsNavigator,
     viewModel: AmpacheUserPreferencesViewModel = hiltViewModel(),

@@ -1,9 +1,9 @@
 [versions]
 acraMail = "5.14.2"
 activityCompose = "1.13.0"
-coilCompose = "2.7.0"
+coil3 = "3.7.0"
 composeBom = "2026.12.00"
-composeNavVersion = "1.11.9"
+composeNavVersion = "2.3.0"
 composeVersion = "1.13.1"
 coroutinesVersion = "1.11.0"
 desugar_jdk_libs = "2.1.5"
@@ -47,9 +47,11 @@ work-testing = { module = "androidx.work:work-testing", version.ref = "workRunti
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutinesVersion" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutinesVersion" }
-navigationcompose-destinations-animations-core = { module = "io.github.raamcosta.compose-destinations:animations-core", version.ref = "composeNavVersion" }
+navigationcompose-destinations-core = { module = "io.github.raamcosta.compose-destinations:core", version.ref = "composeNavVersion" }
 navigationcompose-destinations-ksp = { module = "io.github.raamcosta.compose-destinations:ksp", version.ref = "composeNavVersion" }
-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil3" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil3" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil3" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
