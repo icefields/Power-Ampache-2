@@ -1,0 +1,11 @@
+— [NEW] Massive library modernization: Compose 1.13, Material 3 1.5, Media3 1.11, Kotlin 2.5, Hilt 2.61, Compose Destinations v2, Coil 3.
+— [NEW] Pull-to-refresh rewritten on Material 3 (replaces the deprecated Accompanist implementation).
+— [NEW] Downloading a song that is already on disk now skips the download (matching file check) and still adds it to the offline library.
+— [FIX] Playing downloaded songs or episodes with #, ? or ! in the title failed with a playback error.
+— [FIX] Episode resume position is no longer lost or reset when the player service dies.
+— [FIX] One failed download no longer blocks the rest of the download queue.
+— [FIX] Long podcast episode lists no longer stop loading more episodes when scrolling fast.
+— [FIX] "Delete all downloads" now reliably removes episode files and reports failures honestly.
+— (contd) Album art no longer crossfades in (Coil 3 removed the loader-level crossfade).
+— (contd) New test suites: database migrations, download worker policies, pull-to-refresh, skip-download, image loading.
+— (contd) Code refactoring and cleanup.

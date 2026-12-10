@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.errors.models.LogMessageState
@@ -63,7 +64,7 @@ import luci.sixsixsix.powerampache2.presentation.common.EmptyListView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun NotificationsScreen(
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,

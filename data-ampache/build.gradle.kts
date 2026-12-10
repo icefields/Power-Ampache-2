@@ -77,7 +77,8 @@ dependencies {
     implementation(libs.gson)
 
 //    // --- Coil, image-loader --- //
-    implementation(libs.coil.compose)
+    implementation(libs.coil)
+    implementation(libs.coil.network.okhttp)
 
     // --- Room --- //
     implementation(libs.room.runtime)

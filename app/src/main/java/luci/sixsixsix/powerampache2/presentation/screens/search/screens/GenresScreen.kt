@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,8 +49,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import luci.sixsixsix.powerampache2.domain.models.Genre
 import luci.sixsixsix.powerampache2.presentation.common.LoadingScreen
 import luci.sixsixsix.powerampache2.presentation.screens.albums.LoadingView
@@ -89,7 +88,6 @@ fun GenresScreen(
     onEvent: (SearchViewEvent) -> Unit
 ) {
     val localFocusManager = LocalFocusManager.current
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = isFetchingMore)
     var orientation by remember { mutableIntStateOf(Configuration.ORIENTATION_PORTRAIT) }
     val configuration = LocalConfiguration.current
     val controller = LocalSoftwareKeyboardController.current
@@ -118,8 +116,8 @@ fun GenresScreen(
             }
     ) {
         Spacer(modifier = Modifier.height(8.dp))
-        SwipeRefresh(
-            state = swipeRefreshState,
+        PullToRefreshBox(
+            isRefreshing = isFetchingMore,
             onRefresh = {
                 onEvent(SearchViewEvent.Refresh)
             }

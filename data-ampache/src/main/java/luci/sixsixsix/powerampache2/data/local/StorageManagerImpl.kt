@@ -65,7 +65,7 @@ class StorageManagerImpl @Inject constructor(
             try {
                 val safFolderHelper = SafFolderHelper(context)
                 val rootUri = sharedPreferencesManager.customDownloadRootUri
-                return@withContext if (Constants.config.enableExternalDirDownloads
+                return@withContext if (Constants.getConfig().enableExternalDirDownloads
                     && isStorageCustom(rootUri)) {
                     safFolderHelper.writeFile(
                         rootUri = rootUri!!,
@@ -130,6 +130,43 @@ class StorageManagerImpl @Inject constructor(
             }
         }
 
+    /**
+     * The song file at its download location: same directory, identical filename.
+     * When the song size is known, a mismatching file size means an incomplete or
+     * different file (a partial download from an earlier failure): return null so the
+     * caller downloads again instead of trusting a broken file.
+     */
+    @Throws(Exception::class)
+    override suspend fun existingSongPath(song: Song): String? = withContext(Dispatchers.IO) {
+        val expectedSize = song.size.takeIf { it > 0L }
+        val rootUri = sharedPreferencesManager.customDownloadRootUri
+        if (Constants.getConfig().enableExternalDirDownloads && isStorageCustom(rootUri)) {
+            SafFolderHelper(context).getOrCreatePath(rootUri!!, getDirPathFromSong(song))
+                .findFile(getFileNameFromSong(song))?.let { document ->
+                    if (expectedSize == null || document.length() == expectedSize) {
+                        document.uri.toString()
+                    } else {
+                        null // partial or different file: download again
+                    }
+                }
+        } else {
+            val absolutePath = getAbsolutePathFile(song) ?: return@withContext null
+            when {
+                !File(absolutePath).exists() -> null
+                expectedSize == null -> absolutePath
+                File(absolutePath).length() == expectedSize -> absolutePath
+                else -> null // partial or different file: download again
+            }
+        }
+    }
+
+    /** the artwork is saved next to the song files as <album-id>.png in app storage */
+    @Throws(Exception::class)
+    override suspend fun existingSongArtPath(song: Song): String? = withContext(Dispatchers.IO) {
+        val artFile = getAbsolutePathDir(song)?.let { dir -> File(dir, "${song.album.id}.png") }
+        artFile?.takeIf { it.exists() }?.absolutePath
+    }
+
     @Throws(Exception::class)
     override suspend fun saveEpisode(episode: PodcastEpisode, inputStream: InputStream): String =
         withContext(Dispatchers.IO) {
@@ -137,7 +174,7 @@ class StorageManagerImpl @Inject constructor(
                 val relativeDir = episodeRelativeDir(episode)
                 val fileName = episodeFileName(episode)
                 val rootUri = sharedPreferencesManager.customDownloadRootUri
-                if (Constants.config.enableExternalDirDownloads && isStorageCustom(rootUri)) {
+                if (Constants.getConfig().enableExternalDirDownloads && isStorageCustom(rootUri)) {
                     val folder = SafFolderHelper(context).getOrCreatePath(rootUri!!, relativeDir)
                     folder.findFile(fileName)?.delete()
                     val document = folder.createFile(episode.mime.ifBlank { "application/octet-stream" }, fileName)

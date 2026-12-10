@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
@@ -110,7 +111,7 @@ private const val IS_EQUALIZER_BTN_ENABLED = true
 private const val MAX_VISIBLE_COLUMNS_ITEMS = 25
 
 @Composable
-@Destination
+@Destination<RootGraph>
 fun SettingsScreen(
     navigator: DestinationsNavigator,
     settingsViewModel: SettingsViewModel
@@ -301,7 +302,6 @@ fun SettingsDonationButtonView(onClick: () -> Unit) {
 }
 
 @Composable
-@Destination
 fun SettingsScreenContent(
     userState: User?,
     serverInfo: ServerInfo?,

@@ -57,8 +57,8 @@ android {
         applicationId = "luci.sixsixsix.powerampache2"
         minSdk = 28
         targetSdk = 37
-        versionCode = 96
-        versionName = "1.01-90"
+        versionCode = 97
+        versionName = "1.01-91"
         val versionQuote = "This version is powered by Toto Schillaci"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -277,6 +277,13 @@ kotlin {
 //    //stabilityConfigurationFile = rootProject.layout.projectDirectory.file("stability_config.conf")
 //}
 
+// generated destinations live under the app's presentation package (v1 layout),
+// set via the compose-destinations KSP option so generated NavGraphs and
+// XScreenDestination objects resolve at luci.sixsixsix.powerampache2.presentation
+ksp {
+    arg("compose-destinations.codeGenPackageName", "luci.sixsixsix.powerampache2.presentation")
+}
+
 dependencies {
     implementation(project(":PowerAmpache2Theme"))
     implementation(project(":domain"))
@@ -300,17 +307,12 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.lifecycle.viewmodel)
-    implementation(libs.accompanist.flowlayout)
     implementation(libs.compose.paging)
-    implementation(libs.accompanist.swiperefresh)
     implementation(libs.androidx.lifecycle.runtime.compose)
     // DO NOT INCLUDE implementation("androidx.compose.material:material:$composeVersion")
 
     // --- Compose Nav-Destinations --- //
-    // Version with animations
-    implementation(libs.navigationcompose.destinations.animations.core)
-    // version with no animations
-    // implementation("io.github.raamcosta.compose-destinations:core:$composeNavVersion")
+    implementation(libs.navigationcompose.destinations.core)
     ksp(libs.navigationcompose.destinations.ksp)
 
     // COROUTINES
@@ -341,6 +343,8 @@ dependencies {
 
     // --- Coil, image-loader --- //
     implementation(libs.coil.compose)
+    implementation(libs.coil)
+    implementation(libs.coil.network.okhttp)
 
     // --- Dagger Hilt --- //
     implementation(libs.hilt.android)
