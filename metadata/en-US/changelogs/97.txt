@@ -6,6 +6,9 @@
 — [FIX] One failed download no longer blocks the rest of the download queue.
 — [FIX] Long podcast episode lists no longer stop loading more episodes when scrolling fast.
 — [FIX] "Delete all downloads" now reliably removes episode files and reports failures honestly.
+— [FIX] Editing playlists corrupted them: deleted songs reappeared after refresh and duplicates were created (bulk delete, delete-all and reorder now apply correctly).
+— [FIX] Adding a song to a playlist always failed with a "cannot connect to server" error on backends without the direct add action (now falls back to the edit-based add automatically).
+— [FIX] Adding a song to a large playlist could fail when the locally cached song list was incomplete (the full list is now fetched from the server before editing).
 — (contd) Album art no longer crossfades in (Coil 3 removed the loader-level crossfade).
 — (contd) New test suites: database migrations, download worker policies, pull-to-refresh, skip-download, image loading.
 — (contd) Code refactoring and cleanup.

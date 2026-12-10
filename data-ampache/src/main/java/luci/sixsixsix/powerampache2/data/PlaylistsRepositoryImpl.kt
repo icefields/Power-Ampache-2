@@ -33,6 +33,7 @@ import luci.sixsixsix.powerampache2.data.local.MusicDatabase
 import luci.sixsixsix.powerampache2.data.local.entities.PlaylistSongEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toPlaylistEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toSong
+import luci.sixsixsix.powerampache2.data.local.multiuserDbKey
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
 import luci.sixsixsix.powerampache2.data.remote.dto.SongsResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
@@ -57,6 +58,7 @@ import luci.sixsixsix.powerampache2.domain.models.PlaylistType
 import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.utils.ConfigProvider
 import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -404,18 +406,67 @@ class PlaylistsRepositoryImpl @Inject constructor(
         songId: String
     ) = flow {
         emit(Resource.Loading(true))
-        if (addSingleSongToPlaylist(playlistId = playlistId, songId = songId)) {
+        // playlist_add_song is not implemented by every Ampache-compatible
+        // backend (deprecated in Ampache's API8, absent on some servers,
+        // where it fails at the HTTP layer and surfaces as "server
+        // offline"). When the direct action is unavailable, add the song
+        // through the same positional playlist edit the multi-song add uses.
+        val addedDirectly = try {
+            addSingleSongToPlaylist(playlistId = playlistId, songId = songId)
+        } catch (e: HttpException) {
+            false
+        } catch (e: IOException) {
+            false
+        } catch (e: MusicException) {
+            false
+        }
+        if (addedDirectly) {
             val cred = getCurrentCredentials()
             dao.insertPlaylistSongs(
                 PlaylistSongEntity.newEntries(listOf(dao.getSongById(songId)!!.toSong()),
                     playlistId, username = cred.username, serverUrl = cred.serverUrl)
             )
-            emit(Resource.Success(data = Any(), networkData = Any()))
         } else {
-            throw Exception("error getting a response from addSongToPlaylist call")
+            addSongViaPlaylistEdit(playlistId = playlistId, songId = songId)
         }
+        emit(Resource.Success(data = Any(), networkData = Any()))
         emit(Resource.Loading(false))
     }.catch { e -> errorHandler("addSongToPlaylist()", e, this) }
+
+    /**
+     * Adds the song through the positional playlist edit, for backends where
+     * playlist_add_song is not available. Mirrors the multi-song add: the
+     * existing songs plus the new one are written as one full positional
+     * list. A song that is already in the playlist is not appended again
+     * (matching playlist_add_song's check=1 duplicate behaviour).
+     */
+    private suspend fun addSongViaPlaylistEdit(playlistId: String, songId: String) {
+        val song = dao.getSongById(songId)?.toSong()
+            ?: throw Exception("song $songId not found in the local cache")
+        val playlist = api.getPlaylist(authToken(), playlistId).toPlaylist()
+        val cachedSongs = playlistsDbDataSource.getSongsFromPlaylist(playlist)
+        val existingSongs = if (cachedSongs.isEmpty() || cachedSongs.size < playlist.items) {
+            // the cached copy is missing or incomplete (legacy caches dropped
+            // repeated songs): rebuild the full list from the server, since
+            // the positional edit must cover every existing position
+            L.e("addSongViaPlaylistEdit() cached songs (${cachedSongs.size}) do not cover the playlist (${playlist.items}), refetching")
+            val response = api.getSongsFromPlaylist(authToken(), albumId = playlistId)
+            response.error?.let { throw (MusicException(it.toError())) }
+            response.songs!!.map { songDto -> songDto.toSong() }
+        } else {
+            cachedSongs
+        }
+        if (existingSongs.any { it.mediaId == song.mediaId }) {
+            // already in the playlist: nothing to add (matches playlist_add_song's
+            // check=1 duplicate behaviour); the edit-based path would otherwise
+            // trip the grew-count verification with an unchanged list
+            cacheSinglePlaylist(playlist, existingSongs)
+            return
+        }
+        val songsPlusNew = ArrayList(existingSongs).apply { add(song) }.toList()
+        val edited = editPlaylistNewApi(playlist = playlist, songList = songsPlusNew)
+        cacheSinglePlaylist(edited, songsPlusNew)
+    }
 
     private suspend fun addSingleSongToPlaylist(
         playlistId: String,
@@ -486,6 +537,10 @@ class PlaylistsRepositoryImpl @Inject constructor(
     private fun songListToCommaSeparatedIds(items: List<Song>) =
         items.joinToString(separator = ",") { it.mediaId }
 
+    /** the server-reported item count of the playlist */
+    private suspend fun playlistItemCount(playlistId: String): Int =
+        api.getPlaylist(authToken(), playlistId).toPlaylist().items
+
     private fun trackPositionsCommaSeparated(items: List<Song>) =
         ArrayList<Int>().apply {
             for(i in 1..items.size) {
@@ -502,6 +557,48 @@ class PlaylistsRepositoryImpl @Inject constructor(
         playlistType: PlaylistType
     ) = flow {
         emit(Resource.Loading(true))
+
+        // Ampache's playlist_edit writes (song, track) pairs POSITIONALLY
+        // (set_by_track_number): it never removes songs, so anything outside
+        // the written positions survives and reappears. Songs that leave the
+        // playlist are removed explicitly, by song id (same primitive as the
+        // single-song removal), BEFORE the positional write of the new order.
+        // The comparison is multiset-aware: a playlist holding two copies of
+        // a song loses exactly the copies the new list drops.
+        val cred = getCurrentCredentials()
+        val cachedIds = dao.getSongsFromPlaylist(
+            multiUserId = multiuserDbKey(username = cred.username, serverUrl = cred.serverUrl),
+            playlistId = playlistId
+        ).map { it.mediaId }
+        // The joined local read drops entries whose songs are not in the local
+        // song cache and squashes repeated songs: when it does not cover the
+        // whole playlist, compute the removals from the true server-side
+        // list, otherwise leftovers outside the new list would survive the
+        // positional write (and repeated songs are healed on edit).
+        val previousIds = if (cachedIds.size < playlistItemCount(playlistId)) {
+            L.e("editPlaylist() cached songs (${cachedIds.size}) do not cover the playlist, refetching")
+            val response = api.getSongsFromPlaylist(authToken(), albumId = playlistId)
+            response.error?.let { throw (MusicException(it.toError())) }
+            response.songs!!.map { songDto -> songDto.toSong().mediaId }
+        } else {
+            cachedIds
+        }
+        val newCounts = items.groupingBy { it.mediaId }.eachCount()
+        val removals = previousIds.groupingBy { it }.eachCount().flatMap { (songId, previousCount) ->
+            List(maxOf(0, previousCount - (newCounts[songId] ?: 0))) { songId }
+        }
+        for (removedId in removals) {
+            api.removeSongFromPlaylist(
+                authKey = authToken(),
+                playlistId = playlistId,
+                songId = removedId
+            ).apply {
+                error?.let { throw (MusicException(it.toError())) }
+                if (success == null) {
+                    throw Exception("error getting a response from removeSongFromPlaylist call for song $removedId")
+                }
+            }
+        }
 
         val commaSeparatedIds = when(items.size) {
             0 -> null

@@ -37,15 +37,16 @@ import kotlinx.coroutines.launch
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.common.isUserOwner
-import luci.sixsixsix.powerampache2.domain.PlaylistsRepository
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.Playlist
 import luci.sixsixsix.powerampache2.domain.models.PlaylistType
-import luci.sixsixsix.powerampache2.domain.models.USER_SYSTEM
-import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.domain.models.isSmartPlaylist
 import luci.sixsixsix.powerampache2.domain.usecase.UserFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.AddSongToPlaylistUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.AddSongsToPlaylistUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.CreateNewPlaylistAddSongsUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.CreateNewPlaylistUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsFlow
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsUseCase
 import luci.sixsixsix.powerampache2.presentation.models.SongUI
@@ -56,7 +57,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AddToPlaylistOrQueueDialogViewModel @Inject constructor(
-    private val playlistsRepository: PlaylistsRepository,
+    private val createNewPlaylistUseCase: CreateNewPlaylistUseCase,
+    private val createNewPlaylistAddSongsUseCase: CreateNewPlaylistAddSongsUseCase,
+    private val addSongToPlaylistUseCase: AddSongToPlaylistUseCase,
+    private val addSongsToPlaylistUseCase: AddSongsToPlaylistUseCase,
     userFlowUseCase: UserFlowUseCase,
     playlistsFlow: PlaylistsFlow,
     private val playlistsUseCase: PlaylistsUseCase,
@@ -134,8 +138,7 @@ class AddToPlaylistOrQueueDialogViewModel @Inject constructor(
         playlistType: PlaylistType = PlaylistType.private,
         songId: String
     ) = viewModelScope.launch {
-        playlistsRepository
-            .createNewPlaylist(name = playlistName, playlistType = playlistType).collect { result ->
+        createNewPlaylistUseCase(name = playlistName, playlistType = playlistType).collect { result ->
                 when (result) {
                     is Resource.Success -> {
                         result.data?.let {
@@ -153,12 +156,11 @@ class AddToPlaylistOrQueueDialogViewModel @Inject constructor(
         playlistType: PlaylistType,
         songsToAdd: List<SongUI>
     ) = viewModelScope.launch {
-        playlistsRepository
-            .createNewPlaylistAddSongs(
-                name = playlistName,
-                playlistType = playlistType,
-                songsToAdd = songsToAdd.map { it.toSong() },
-            ).collect { result ->
+        createNewPlaylistAddSongsUseCase(
+            name = playlistName,
+            playlistType = playlistType,
+            songsToAdd = songsToAdd.map { it.toSong() }
+        ).collect { result ->
                 when (result) {
                     is Resource.Success -> {
                         result.data?.let {
@@ -175,8 +177,7 @@ class AddToPlaylistOrQueueDialogViewModel @Inject constructor(
     }
 
     private fun addSongToPlaylist(playlistId: String, songId: String) = viewModelScope.launch {
-        playlistsRepository
-            .addSongToPlaylist(playlistId = playlistId, songId = songId).collect { result ->
+        addSongToPlaylistUseCase(playlistId = playlistId, songId = songId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
                         result.data?.let {
@@ -193,9 +194,9 @@ class AddToPlaylistOrQueueDialogViewModel @Inject constructor(
     }
 
     private fun addSongsToPlaylist(playlist: Playlist, songs: List<SongUI>) = viewModelScope.launch {
-        playlistsRepository.addSongsToPlaylist(
+        addSongsToPlaylistUseCase(
             playlist = playlist,
-            songsToAdd = songs.map { it.toSong() },
+            songsToAdd = songs.map { it.toSong() }
         ).collect { result ->
                 when (result) {
                     is Resource.Success -> {
