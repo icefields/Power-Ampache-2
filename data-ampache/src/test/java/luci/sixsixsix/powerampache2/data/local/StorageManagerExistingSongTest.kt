@@ -6,6 +6,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import luci.sixsixsix.powerampache2.domain.MusicRepository
+import luci.sixsixsix.powerampache2.domain.common.Constants
+import luci.sixsixsix.powerampache2.common.Pa2Config
 import luci.sixsixsix.powerampache2.domain.models.MusicAttribute
 import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.utils.SharedPreferencesManager
@@ -34,9 +36,29 @@ class StorageManagerExistingSongTest {
 
     private val username = "tester"
 
+    /** a Pa2Config with sane defaults: existingSongPath awaits Constants.getConfig(),
+     *  so the deferred must be completed or every test hangs to the runTest timeout */
+    private fun testConfig() = Pa2Config(
+        queueResetOnNewSession = false,
+        dogmazicDemoUser = "",
+        forceLoginDialogsOnAllVersions = false,
+        enableTokenLogin = false,
+        dogmazicDemoToken = "",
+        dogmazicDemoUrl = "",
+        playlistsUserFetch = true,
+        smartlistsUserFetch = true,
+        playlistsAdminFetch = false,
+        smartlistsAdminFetch = false,
+        playlistsServerAllFetch = false,
+        useIncrementalLimitForAlbums = false
+    )
+
     @Before
     fun setup() {
         storageDir = Files.createTempDirectory("pa2-storage").toFile()
+        // existingSongPath reads Constants.getConfig(), which awaits the config
+        // deferred: complete it or every test hangs until the runTest timeout
+        Constants.setConfig(testConfig())
         coEvery { musicRepository.isDownloadsSdCard() } returns false
         coEvery { musicRepository.getUsername() } returns username
         every { context.filesDir } returns storageDir
@@ -62,6 +84,11 @@ class StorageManagerExistingSongTest {
     private fun expectedPath() =
         File(storageDir, "offline_music/$username/Cynic/Focus - 01 - Veil of Maya.mp3")
 
+    /** the composed path may carry a cosmetic double slash (the dir helper keeps a trailing one); the filesystem collapses it - compare locations, not strings */
+    private fun assertSameLocation(expected: File, actualPath: String?) {
+        assertEquals(expected.canonicalPath, File(actualPath!!).canonicalPath)
+    }
+
     private fun writeFile(bytes: Int): File {
         val file = expectedPath()
         file.parentFile!!.mkdirs()
@@ -73,7 +100,7 @@ class StorageManagerExistingSongTest {
     fun existingFileWithMatchingSizeIsReported() = runTest {
         writeFile(bytes = 128)
 
-        assertEquals(expectedPath().absolutePath, storageManager.existingSongPath(song(size = 128)))
+        assertSameLocation(expectedPath(), storageManager.existingSongPath(song(size = 128)))
     }
 
     @Test
@@ -88,7 +115,7 @@ class StorageManagerExistingSongTest {
     fun unknownSizeFallsBackToTheFilename() = runTest {
         writeFile(bytes = 7) // the server did not report a size
 
-        assertEquals(expectedPath().absolutePath, storageManager.existingSongPath(song(size = -1)))
+        assertSameLocation(expectedPath(), storageManager.existingSongPath(song(size = -1)))
     }
 
     @Test

@@ -10,8 +10,6 @@ import kotlinx.coroutines.test.runTest
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.data.local.MusicDatabase
 import luci.sixsixsix.powerampache2.data.local.MusicDao
-import luci.sixsixsix.powerampache2.data.local.entities.CredentialsEntity
-import luci.sixsixsix.powerampache2.data.local.entities.SessionEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SongEntity
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
 import luci.sixsixsix.powerampache2.data.remote.dto.PlaylistDto
@@ -39,28 +37,28 @@ class PlaylistsRepositoryAddSongTest {
     private val dao = mockk<MusicDao>(relaxed = true)
     private val db = mockk<MusicDatabase>()
     private val dbDataSource = mockk<PlaylistsDbDataSource>()
-    private val repository = PlaylistsRepositoryImpl(
-        playlistsDbDataSource = dbDataSource,
-        playlistsOfflineDataSource = mockk<PlaylistsOfflineDataSource>(relaxed = true),
-        playlistsRemoteDataSource = mockk<PlaylistsRemoteDataSource>(relaxed = true),
-        api = api,
-        db = db,
-        errorHandler = mockk<ErrorHandler>(relaxed = true),
-        configProvider = mockk<ConfigProvider>(relaxed = true)
-    )
+    private val errorHandler = mockk<ErrorHandler>(relaxed = true)
+    private lateinit var repository: PlaylistsRepositoryImpl
 
     @Before
     fun stubSession() {
         every { db.dao } returns dao
-        coEvery { dao.getSession() } returns mockk<SessionEntity> { every { auth } returns "token1" }
-        coEvery { dao.getCredentials() } returns mockk<CredentialsEntity> {
-            every { username } returns "tester"
-            every { serverUrl } returns "https://ampache.example.com"
-        }
+        coEvery { dao.getSession() } returns ModelFixtures.session()
+        coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
+        // constructed after db.dao is stubbed: BaseAmpacheRepository reads it in init
+        repository = PlaylistsRepositoryImpl(
+            playlistsDbDataSource = dbDataSource,
+            playlistsOfflineDataSource = mockk<PlaylistsOfflineDataSource>(relaxed = true),
+            playlistsRemoteDataSource = mockk<PlaylistsRemoteDataSource>(relaxed = true),
+            api = api,
+            db = db,
+            errorHandler = errorHandler,
+            configProvider = mockk<ConfigProvider>(relaxed = true)
+        )
     }
 
-    private fun songEntity(id: String) = mockk<SongEntity>(relaxed = true) { every { mediaId } returns id }
-    private fun song(id: String) = mockk<Song>(relaxed = true) { every { mediaId } returns id }
+    private fun songEntity(id: String) = ModelFixtures.songEntity(id)
+    private fun song(id: String) = ModelFixtures.song(id)
     private fun playlistDto(itemCount: Int) = PlaylistDto(
         id = "p1", name = "Roadburn setlist", owner = "admin", items = JsonPrimitive(itemCount)
     )
@@ -119,12 +117,7 @@ class PlaylistsRepositoryAddSongTest {
         // cache dropped repeated entries): the full list must come from the server
         coEvery { dbDataSource.getSongsFromPlaylist(any()) } returns listOf(song("s1"), song("s2"))
         coEvery { api.getSongsFromPlaylist(any(), any(), any(), any(), any()) } returns
-            mockk<luci.sixsixsix.powerampache2.data.remote.dto.SongsResponse>(relaxed = true) {
-                every { songs } returns listOf(
-                    songDto("s1"), songDto("s2"), songDto("s3"), songDto("s4"), songDto("s5")
-                )
-                every { error } returns null
-            }
+            ModelFixtures.songsResponse("s1", "s2", "s3", "s4", "s5")
         coEvery { api.getPlaylist(any(), any()) } returnsMany listOf(playlistDto(5), playlistDto(6))
         coEvery { api.editPlaylist(any(), any(), any(), any(), any(), any()) } returns SuccessResponse(success = "ok")
 
@@ -134,9 +127,6 @@ class PlaylistsRepositoryAddSongTest {
         // the positional write must cover the FULL server-side list plus the new song
         coVerify(exactly = 1) { api.editPlaylist("token1", "p1", "admin", "s1,s2,s3,s4,s5,s9", "1,2,3,4,5,6", null) }
     }
-
-    private fun songDto(id: String) =
-        mockk<luci.sixsixsix.powerampache2.data.remote.dto.SongDto>(relaxed = true) { every { id } returns id }
 
     @Test
     fun aSongMissingFromTheLocalCacheFailsHonestly() = runTest {

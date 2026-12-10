@@ -15,7 +15,13 @@ import org.junit.Test
  */
 class PlaylistSongEntityTest {
 
-    private fun song(id: String) = mockk<Song>(relaxed = true) { every { mediaId } returns id }
+    private fun song(id: String) = Song(
+        mediaId = id,
+        title = id,
+        averageRating = -1.0f,
+        preciseRating = -1.0f,
+        rating = -1.0f
+    )
 
     private fun entries(songs: List<Song>) =
         PlaylistSongEntity.newEntries(songs, playlistId = "p1", username = "tester", serverUrl = "https://ampache.example.com")

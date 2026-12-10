@@ -24,11 +24,14 @@ import luci.sixsixsix.powerampache2.domain.models.FrequentPlaylist
 import luci.sixsixsix.powerampache2.domain.models.HighestPlaylist
 import luci.sixsixsix.powerampache2.domain.models.Playlist
 import luci.sixsixsix.powerampache2.domain.models.RecentPlaylist
+import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.models.User
-import luci.sixsixsix.powerampache2.domain.usecase.IsSongAvailableOfflineUseCase
-import luci.sixsixsix.powerampache2.domain.usecase.OfflineSongsFlow
-import luci.sixsixsix.powerampache2.domain.usecase.ToggleGlobalShuffleUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.UserFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.settings.LocalSettingsFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.settings.ToggleGlobalShuffleUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.songs.IsSongAvailableOfflineUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.songs.OfflineSongsFlow
+import kotlinx.coroutines.launch
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.FlaggedSongsUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.FrequentSongsUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.HighestSongsUseCase
@@ -41,8 +44,8 @@ import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistRemoveSongU
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.RecentSongsUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.SongsFromPlaylistUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.settings.ChangeSortModeUseCase
-import luci.sixsixsix.powerampache2.domain.usecase.settings.LocalSettingsFlowUseCase
 import luci.sixsixsix.powerampache2.presentation.models.SongUI
+import luci.sixsixsix.powerampache2.presentation.models.toSongUI
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -216,10 +219,15 @@ class PlaylistDetailViewModelTest {
         coVerify(exactly = 1) { playlistGetShareLinkUseCase("p1") }
     }
 
+    /** a real SongUI (final data class property stubbing is unreliable here) */
+    private suspend fun songUI(id: String) = listOf(
+        Song(mediaId = id, title = id, averageRating = -1.0f, preciseRating = -1.0f, rating = -1.0f)
+    ).toSongUI { false }.first()
+
     @Test
     fun removingASongDelegatesToTheRemoveSongUseCase() = runTest {
         makeViewModelWithPlaylist()
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s42" }
+        val song = songUI("s42")
         coEvery { playlistRemoveSongUseCase(any(), any()) } returns flowOf(Resource.Success(Any()))
 
         vm.onEditEvent(PlaylistDetailsEditEvent.OnRemoveSong(song))
@@ -231,7 +239,7 @@ class PlaylistDetailViewModelTest {
     @Test
     fun deletingSelectedSongsEditsThePlaylistWithoutTheSelection() = runTest {
         makeViewModelWithPlaylist()
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s42" }
+        val song = songUI("s42")
         vm.state = vm.state.copy(songs = listOf(song))
         vm.editState = vm.editState.copy(selectedSongs = listOf(song))
         coEvery { playlistEditUseCase(any(), any()) } returns flowOf(Resource.Success(Any()))

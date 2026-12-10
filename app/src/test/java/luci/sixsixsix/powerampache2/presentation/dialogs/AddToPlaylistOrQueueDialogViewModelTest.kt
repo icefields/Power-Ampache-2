@@ -22,7 +22,10 @@ import luci.sixsixsix.powerampache2.domain.usecase.playlists.CreateNewPlaylistAd
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.CreateNewPlaylistUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsFlow
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsUseCase
+import luci.sixsixsix.powerampache2.domain.models.Playlist
+import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.presentation.models.SongUI
+import luci.sixsixsix.powerampache2.presentation.models.toSongUI
 import luci.sixsixsix.powerampache2.player.MusicPlaylistManager
 import org.junit.After
 import org.junit.Before
@@ -66,9 +69,14 @@ class AddToPlaylistOrQueueDialogViewModelTest {
         Dispatchers.resetMain()
     }
 
+    /** a real SongUI (final data class property stubbing is unreliable here) */
+    private suspend fun songUI(id: String) = listOf(
+        Song(mediaId = id, title = id, averageRating = -1.0f, preciseRating = -1.0f, rating = -1.0f)
+    ).toSongUI { false }.first()
+
     @Test
     fun addSongEventDelegatesToTheAddSongUseCase() = runTest {
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s9" }
+        val song = songUI("s9")
         coEvery { addSongToPlaylistUseCase("p1", "s9") } returns flowOf(Resource.Success(Any()))
 
         vm.onEvent(AddToPlaylistOrQueueDialogEvent.AddSongToPlaylist(playlistId = "p1", song = song))
@@ -79,8 +87,8 @@ class AddToPlaylistOrQueueDialogViewModelTest {
 
     @Test
     fun addSongsEventDelegatesToTheAddSongsUseCase() = runTest {
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s9" }
-        val playlist = mockk<luci.sixsixsix.powerampache2.domain.models.Playlist>(relaxed = true)
+        val song = songUI("s9")
+        val playlist = Playlist(id = "p1", name = "Mixtape")
         coEvery { addSongsToPlaylistUseCase(playlist, any()) } returns flowOf(Resource.Success(playlist))
 
         vm.onEvent(AddToPlaylistOrQueueDialogEvent.AddSongsToPlaylist(songs = listOf(song), playlist = playlist))
@@ -91,10 +99,8 @@ class AddToPlaylistOrQueueDialogViewModelTest {
 
     @Test
     fun createPlaylistAndAddSongEventCreatesThePlaylistThenAddsTheSong() = runTest {
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s9" }
-        val created = mockk<luci.sixsixsix.powerampache2.domain.models.Playlist>(relaxed = true) {
-            every { id } returns "np1"
-        }
+        val song = songUI("s9")
+        val created = Playlist(id = "np1", name = "Mixtape")
         coEvery { createNewPlaylistUseCase("Mixtape", luci.sixsixsix.powerampache2.domain.models.PlaylistType.private) } returns
             flowOf(Resource.Success(created))
         coEvery { addSongToPlaylistUseCase("np1", "s9") } returns flowOf(Resource.Success(Any()))
@@ -115,8 +121,8 @@ class AddToPlaylistOrQueueDialogViewModelTest {
 
     @Test
     fun createPlaylistAndAddSongsEventDelegatesToTheCreateAndAddUseCase() = runTest {
-        val song = mockk<SongUI>(relaxed = true) { every { mediaId } returns "s9" }
-        val created = mockk<luci.sixsixsix.powerampache2.domain.models.Playlist>(relaxed = true)
+        val song = songUI("s9")
+        val created = Playlist(id = "np1", name = "Mixtape")
         coEvery {
             createNewPlaylistAddSongsUseCase("Mixtape", luci.sixsixsix.powerampache2.domain.models.PlaylistType.private, any())
         } returns flowOf(Resource.Success(created))

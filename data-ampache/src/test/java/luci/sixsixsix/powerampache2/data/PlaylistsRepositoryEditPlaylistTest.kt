@@ -10,14 +10,10 @@ import kotlinx.coroutines.test.runTest
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.data.local.MusicDatabase
 import luci.sixsixsix.powerampache2.data.local.MusicDao
-import luci.sixsixsix.powerampache2.data.local.entities.CredentialsEntity
-import luci.sixsixsix.powerampache2.data.local.entities.SessionEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SongEntity
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
 import luci.sixsixsix.powerampache2.data.remote.dto.ErrorDto
 import luci.sixsixsix.powerampache2.data.remote.dto.PlaylistDto
-import luci.sixsixsix.powerampache2.data.remote.dto.SongDto
-import luci.sixsixsix.powerampache2.data.remote.dto.SongsResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.SuccessResponse
 import luci.sixsixsix.powerampache2.domain.datasource.PlaylistsDbDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.PlaylistsOfflineDataSource
@@ -43,24 +39,23 @@ class PlaylistsRepositoryEditPlaylistTest {
     private val dao = mockk<MusicDao>(relaxed = true)
     private val db = mockk<MusicDatabase>()
     private val errorHandler = mockk<ErrorHandler>(relaxed = true)
-    private val repository = PlaylistsRepositoryImpl(
-        playlistsDbDataSource = mockk<PlaylistsDbDataSource>(relaxed = true),
-        playlistsOfflineDataSource = mockk<PlaylistsOfflineDataSource>(relaxed = true),
-        playlistsRemoteDataSource = mockk<PlaylistsRemoteDataSource>(relaxed = true),
-        api = api,
-        db = db,
-        errorHandler = errorHandler,
-        configProvider = mockk<ConfigProvider>(relaxed = true)
-    )
+    private lateinit var repository: PlaylistsRepositoryImpl
 
     @Before
     fun stubSession() {
         every { db.dao } returns dao
-        coEvery { dao.getSession() } returns mockk<SessionEntity> { every { auth } returns "token1" }
-        coEvery { dao.getCredentials() } returns mockk<CredentialsEntity> {
-            every { username } returns "tester"
-            every { serverUrl } returns "https://ampache.example.com"
-        }
+        // constructed after db.dao is stubbed: BaseAmpacheRepository reads it in init
+        repository = PlaylistsRepositoryImpl(
+            playlistsDbDataSource = mockk<PlaylistsDbDataSource>(relaxed = true),
+            playlistsOfflineDataSource = mockk<PlaylistsOfflineDataSource>(relaxed = true),
+            playlistsRemoteDataSource = mockk<PlaylistsRemoteDataSource>(relaxed = true),
+            api = api,
+            db = db,
+            errorHandler = errorHandler,
+            configProvider = mockk<ConfigProvider>(relaxed = true)
+        )
+        coEvery { dao.getSession() } returns ModelFixtures.session()
+        coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
         // by default the server-reported count does not exceed the local read,
         // so the incomplete-cache guard stays off (the healthy path)
         coEvery { api.getPlaylist(any(), any()) } returns playlistDto(itemCount = 0)
@@ -86,9 +81,6 @@ class PlaylistsRepositoryEditPlaylistTest {
     private fun playlistDto(itemCount: Int) = PlaylistDto(
         id = "p1", name = "Roadburn setlist", owner = "admin", items = JsonPrimitive(itemCount)
     )
-
-    private fun songDto(id: String) =
-        mockk<SongDto>(relaxed = true) { every { id } returns id }
 
     private suspend fun edit(items: List<Song>) =
         repository.editPlaylist(
@@ -189,10 +181,7 @@ class PlaylistsRepositoryEditPlaylistTest {
         cachedPlaylist("s1", "s2")
         coEvery { api.getPlaylist(any(), any()) } returns playlistDto(itemCount = 5)
         coEvery { api.getSongsFromPlaylist(any(), any(), any(), any(), any()) } returns
-            mockk<SongsResponse>(relaxed = true) {
-                every { error } returns null
-                every { songs } returns listOf(songDto("s1"), songDto("s2"), songDto("s3"), songDto("s4"), songDto("s5"))
-            }
+            ModelFixtures.songsResponse("s1", "s2", "s3", "s4", "s5")
         stubRemovalSuccess()
         stubEditSuccess()
 
