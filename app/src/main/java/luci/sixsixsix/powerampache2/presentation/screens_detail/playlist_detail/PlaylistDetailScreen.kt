@@ -98,7 +98,6 @@ import luci.sixsixsix.powerampache2.presentation.screens_detail.playlist_detail.
 import luci.sixsixsix.powerampache2.presentation.screens_detail.playlist_detail.components.PlaylistInfoViewEvents
 
 @androidx.annotation.OptIn(UnstableApi::class)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Destination<RootGraph>
 fun PlaylistDetailScreen(
