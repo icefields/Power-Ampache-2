@@ -50,8 +50,10 @@ import luci.sixsixsix.powerampache2.domain.datasource.SongsDbDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.SongsOfflineDataSource
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.Artist
+import luci.sixsixsix.powerampache2.domain.models.ArtistSortOrder
 import luci.sixsixsix.powerampache2.domain.models.Genre
 import luci.sixsixsix.powerampache2.domain.models.Song
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
 import luci.sixsixsix.powerampache2.domain.plugin.info.InfoPluginDataSource
 import luci.sixsixsix.powerampache2.domain.plugin.info.PluginArtistData
 import javax.inject.Inject
@@ -117,20 +119,23 @@ class ArtistsRepositoryImpl @Inject constructor(
     override suspend fun getArtists(
         fetchRemote: Boolean,
         query: String,
-        offset: Int
+        offset: Int,
+        sort: ArtistSortOrder,
+        order: SortOrder
     ): Flow<Resource<List<Artist>>> = flow {
         emit(Resource.Loading(true))
         val cred = getCurrentCredentials()
+        val comparator = sort.comparator(order)
 
         if (isOfflineModeEnabled()) {
             val generatedArtists = artistsOfflineDataSource.getArtists(cred.username, query)
-            emit(Resource.Success(data = generatedArtists))
+            emit(Resource.Success(data = generatedArtists.sortedWith(comparator)))
             emit(Resource.Loading(false))
             return@flow
         }
 
         if (offset == 0) {
-            val localArtists = artistsDbDataSource.getArtists(query)
+            val localArtists = artistsDbDataSource.getArtists(query).sortedWith(comparator)
             val isDbEmpty = localArtists.isEmpty() && query.isEmpty()
             if (!isDbEmpty) {
                 emit(Resource.Success(data = localArtists))
@@ -158,7 +163,7 @@ class ArtistsRepositoryImpl @Inject constructor(
         saveArtistsToDb(remoteArtists)
 
         // stick to the single source of truth pattern despite performance deterioration
-        emit(Resource.Success(data = artistsDbDataSource.getArtists(query), networkData = remoteArtists))
+        emit(Resource.Success(data = artistsDbDataSource.getArtists(query).sortedWith(comparator), networkData = remoteArtists))
         emit(Resource.Loading(false))
     }.catch { e -> errorHandler("getArtists()", e, this) }
 

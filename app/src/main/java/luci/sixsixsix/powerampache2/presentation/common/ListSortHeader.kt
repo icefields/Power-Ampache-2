@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2025  Antonio Tari
+ * Copyright (C) 2026  Antonio Tari
  *
  * This file is a part of Power Ampache 2
  * Ampache Android client application
@@ -19,7 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-package luci.sixsixsix.powerampache2.presentation.screens.albums.components
+package luci.sixsixsix.powerampache2.presentation.common
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -42,19 +42,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import luci.sixsixsix.powerampache2.domain.models.AlbumSortOrder
 import luci.sixsixsix.powerampache2.domain.models.SortOrder
-import luci.sixsixsix.powerampache2.presentation.common.SortDirectionDropdownMenu
 
+/**
+ * Shared sort header (sort option dropdown + loading indicator + direction
+ * dropdown) for the library list screens. Generalizes the former
+ * AlbumsGridHeader so Albums, Artists and Playlists share one implementation.
+ */
 @Composable
-fun AlbumsGridHeader(
+fun <T> ListSortHeader(
     isHeaderVisible: Boolean,
     isLoading: Boolean,
-    currentSortSelection: AlbumSortOrder,
+    currentSortSelection: T,
     currentDirection: SortOrder,
+    options: List<T>,
+    optionLabel: @Composable (T) -> String,
     sortMenuExpanded: Boolean,
     sortDirectionExpanded: Boolean,
-    onSortSelection: (AlbumSortOrder) -> Unit,
+    onSortSelection: (T) -> Unit,
     onDirectionSelection: (SortOrder) -> Unit,
     onSortExpandedChange: (Boolean) -> Unit,
     onDirectionExpandedChange: (Boolean) -> Unit,
@@ -74,6 +79,8 @@ fun AlbumsGridHeader(
             SortDropdownMenu(
                 modifier = Modifier.fillMaxWidth(0.30f),
                 currentSelection = currentSortSelection,
+                options = options,
+                label = optionLabel,
                 expanded = sortMenuExpanded,
                 onExpandedChange = onSortExpandedChange,
                 onDismissMenu = onDismissMenu,
@@ -93,7 +100,6 @@ fun AlbumsGridHeader(
             }
 
             SortDirectionDropdownMenu(
-                //modifier = Modifier.fillMaxWidth(0.30f),
                 currentDirection = currentDirection,
                 expanded = sortDirectionExpanded,
                 onExpandedChange = onDirectionExpandedChange,

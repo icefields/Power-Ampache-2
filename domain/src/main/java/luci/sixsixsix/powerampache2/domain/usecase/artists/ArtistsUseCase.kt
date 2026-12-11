@@ -22,9 +22,16 @@
 package luci.sixsixsix.powerampache2.domain.usecase.artists
 
 import luci.sixsixsix.powerampache2.domain.ArtistsRepository
+import luci.sixsixsix.powerampache2.domain.models.ArtistSortOrder
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
 import javax.inject.Inject
 
 class ArtistsUseCase @Inject constructor(private val artistsRepository: ArtistsRepository) {
-    suspend operator fun invoke(query: String, offset: Int = 0, fetchRemote: Boolean = true) =
-        artistsRepository.getArtists(query = query, fetchRemote = fetchRemote, offset = offset)
+    suspend operator fun invoke(
+        query: String,
+        offset: Int = 0,
+        fetchRemote: Boolean = true,
+        sort: ArtistSortOrder = ArtistSortOrder.NAME,
+        order: SortOrder = SortOrder.ASC
+    ) = artistsRepository.getArtists(query = query, fetchRemote = fetchRemote, offset = offset, sort = sort, order = order)
 }

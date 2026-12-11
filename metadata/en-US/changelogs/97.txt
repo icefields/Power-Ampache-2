@@ -1,0 +1,22 @@
+— [NEW] Massive library modernization: Compose 1.13, Material 3 1.5, Media3 1.11, Kotlin 2.5, Hilt 2.61, Compose Destinations v2, Coil 3.
+— [NEW] Pull-to-refresh rewritten on Material 3 (replaces the deprecated Accompanist implementation).
+— [NEW] Downloading a song that is already on disk now skips the download (matching file check) and still adds it to the offline library.
+— [FIX] Playing downloaded songs or episodes with #, ? or ! in the title failed with a playback error.
+— [FIX] Episode resume position is no longer lost or reset when the player service dies.
+— [FIX] One failed download no longer blocks the rest of the download queue.
+— [FIX] Long podcast episode lists no longer stop loading more episodes when scrolling fast.
+— [FIX] "Delete all downloads" now reliably removes episode files and reports failures honestly.
+— [FIX] Editing playlists corrupted them: deleted songs reappeared after refresh and duplicates were created (bulk delete, delete-all and reorder now apply correctly).
+— [FIX] Adding a song to a playlist always failed with a "cannot connect to server" error on backends without the direct add action (now falls back to the edit-based add automatically).
+— [FIX] Adding a song to a large playlist could fail when the locally cached song list was incomplete (the full list is now fetched from the server before editing).
+— [NEW] Sorting menus on all Library screens: Albums (name, year, artist, rating, average rating, liked, liked+rating), Artists (name, album count, song count, year formed, liked), Playlists (default, name, owner, song amount, public/private, rating, liked, liked+rating, owned). All options support ascending/descending and work in offline mode.
+— [NEW] Playlist "Default" sort (pre-selected) keeps the original order: liked, rating, own playlists first, then name.
+— [NEW] The new sorting options are translated in all 10 app languages.
+— [FIX] Sorting albums by average rating could scramble the list or hide albums.
+— [FIX] On an artist page, albums in offline mode are listed newest first, as online (albums never viewed online have no year and are listed last).
+— [FIX] Searching albums in offline mode did not filter the results.
+— [FIX] Offline mode listed albums and artists that opened empty and showed song counts that did not match their songs (downloads recorded under another account or server address are no longer listed or counted offline).
+— [FIX] Offline playlists listed songs that were not downloaded, and playlists without a downloaded song still appeared in the offline playlist list.
+— (contd) Album art no longer crossfades in (Coil 3 removed the loader-level crossfade).
+— (contd) New test suites: database migrations, download worker policies, pull-to-refresh, skip-download, image loading, sorting comparators, offline search, offline visibility (albums, artists, playlists), playlist editing, view models and use cases.
+— (contd) Code refactoring and cleanup.

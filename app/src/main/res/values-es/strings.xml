@@ -241,6 +241,16 @@
     <string name="albums_sortOrder_artist">Artist</string>
     <string name="albums_sortOrder_rating">Rating</string>
     <string name="albums_sortOrder_averageRating">Average Rating</string>
+    <string name="sortOrder_liked">Me gusta</string>
+    <string name="sortOrder_likedRating">Me gusta + valoración</string>
+    <string name="artists_sortOrder_albumCount">Número de álbumes</string>
+    <string name="artists_sortOrder_songCount">Número de canciones</string>
+    <string name="artists_sortOrder_yearFormed">Año de formación</string>
+    <string name="playlists_sortOrder_owner">Propietario</string>
+    <string name="playlists_sortOrder_items">Número de canciones</string>
+    <string name="playlists_sortOrder_type">Pública / Privada</string>
+    <string name="playlists_sortOrder_owned">Propias</string>
+    <string name="sortOrder_default">Predeterminado</string>
     <string name="ampachePreferences_screen_title">Ampache Preferences</string>
     <string name="ampachePreferences_systemPreferences_title">System</string>
     <string name="ampachePreferences_screen_undo_btn_title">Undo</string>

@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,12 +39,14 @@ import kotlinx.coroutines.launch
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.common.isUserOwner
-import luci.sixsixsix.powerampache2.domain.PlaylistsRepository
 import luci.sixsixsix.powerampache2.domain.common.Constants.ALWAYS_FETCH_ALL_PLAYLISTS
 import luci.sixsixsix.powerampache2.domain.models.Playlist
+import luci.sixsixsix.powerampache2.domain.models.PlaylistSortOrder
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
 import luci.sixsixsix.powerampache2.domain.models.isOwnerAdmin
 import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.domain.usecase.UserFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.DeletePlaylistUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsFlow
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistsUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.settings.OfflineModeFlowUseCase
@@ -51,7 +54,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlaylistsViewModel @Inject constructor(
-    private val repository: PlaylistsRepository,
+    private val deletePlaylistUseCase: DeletePlaylistUseCase,
     private val playlistsUseCase: PlaylistsUseCase,
     offlineModeFlow: OfflineModeFlowUseCase,
     userFlowUseCase: UserFlowUseCase,
@@ -60,6 +63,7 @@ class PlaylistsViewModel @Inject constructor(
     var state by mutableStateOf(PlaylistsState())
     private var isEndOfDataReached: Boolean = false
     private lateinit var currentUser: User
+    private val sortStateFlow = MutableStateFlow(PlaylistSortOrder.DEFAULT to SortOrder.ASC)
 
     val playlistsStateFlow: StateFlow<List<Playlist>> =
         offlineModeFlow()
@@ -69,6 +73,15 @@ class PlaylistsViewModel @Inject constructor(
             .combine(userFlowUseCase().filterNotNull().distinctUntilChanged()) { playlists, user ->
                 currentUser = user
                 playlists
+            }.combine(sortStateFlow) { playlists, selection ->
+                val (sort, order) = selection
+                playlists.sortedWith(
+                    sort.comparator(
+                        order,
+                        username = currentUser.username,
+                        isAdmin = currentUser.isAdmin()
+                    )
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), listOf())
 
     fun isCurrentUserOwner(playlist: Playlist) =
@@ -91,6 +104,14 @@ class PlaylistsViewModel @Inject constructor(
                     getPlaylists(fetchRemote = true, offset = playlistsStateFlow.value.size)
                 }
             is PlaylistEvent.OnPlaylistDelete -> deletePlaylist(event.playlist.id)
+            is PlaylistEvent.OnSortOrder -> {
+                state = state.copy(sort = event.sortOrder)
+                sortStateFlow.value = event.sortOrder to state.order
+            }
+            is PlaylistEvent.OnSortDirection -> {
+                state = state.copy(order = event.sortDirection)
+                sortStateFlow.value = state.sort to event.sortDirection
+            }
             PlaylistEvent.OnRemovePlaylistDismiss -> viewModelScope.launch {
 //                // TODO HACK FORCE refresh of list
 //                val playlists = state.playlists.toMutableList()
@@ -138,8 +159,7 @@ class PlaylistsViewModel @Inject constructor(
 
     private fun deletePlaylist(playlistId: String) {
         viewModelScope.launch {
-            repository
-                .deletePlaylist(playlistId)
+            deletePlaylistUseCase(playlistId)
                 .collect { result ->
                     when (result) {
                         is Resource.Success ->

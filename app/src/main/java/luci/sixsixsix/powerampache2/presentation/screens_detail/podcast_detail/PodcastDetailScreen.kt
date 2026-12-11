@@ -51,8 +51,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.Podcast
@@ -68,7 +69,7 @@ private const val EMPTY_VIEW_HEIGHT_FRACTION = 0.5f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination
+@Destination<RootGraph>
 fun PodcastDetailScreen(
     navigator: DestinationsNavigator,
     podcastId: String,
@@ -89,8 +90,13 @@ fun PodcastDetailScreen(
             lastVisible >= listState.layoutInfo.totalItemsCount - 3
         }
     }
-    LaunchedEffect(isAtBottom, episodes.size) {
-        if (isAtBottom && episodes.isNotEmpty()) viewModel.onBottomReached()
+    // also keyed on the loading flags: finishing a load while still at the bottom
+    // re-fires the trigger even when the page brought no new rows, so paging cannot
+    // stall until the user scrolls away and back (review issue 2.6)
+    LaunchedEffect(isAtBottom, episodes.size, state.isLoading, state.isFetchingMore) {
+        if (isAtBottom && episodes.isNotEmpty() && !state.isLoading && !state.isFetchingMore) {
+            viewModel.onBottomReached()
+        }
     }
 
     val headerPodcast = state.podcast ?: podcast

@@ -43,7 +43,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import luci.sixsixsix.mrlog.L
@@ -74,6 +73,8 @@ class SimpleMediaServiceHandler @Inject constructor(
     val simpleMediaState = _simpleMediaState.asStateFlow()
     private var job: Job? = null
     private var errorCounter = 0
+    // the pending resume-position lookup, cancellable at teardown (review issue 2.2)
+    private var pendingResumeJob: Job? = null
 
     // todo: this is available to inject from data layer
     private var applicationCoroutineScope: CoroutineScope? = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -83,11 +84,19 @@ class SimpleMediaServiceHandler @Inject constructor(
     init {
         L("SERVICE- SimpleMediaServiceHandler init")
         applicationPermanentCoroutineScope.launch {
-            playerManager.playerState.filterNotNull().collectLatest { pl ->
-                errorHandler.updateErrorLogMessage("SimpleMediaServiceHandler.init: (SERVICE-) new player received, adding listener")
-                withContext(Dispatchers.Main) {
-                    pl.removeListener(this@SimpleMediaServiceHandler) // this shouldn't be necessary
-                    pl.addListener(this@SimpleMediaServiceHandler)
+            playerManager.playerState.collectLatest { pl ->
+                if (pl == null) {
+                    // the player was released (service teardown): a pending resume lookup
+                    // must not come back to life on a new player (review issue 2.2)
+                    pendingResumeJob?.cancel()
+                    pendingResumeJob = null
+                    episodeResumeTracker.onItemStarted(null)
+                } else {
+                    errorHandler.updateErrorLogMessage("SimpleMediaServiceHandler.init: (SERVICE-) new player received, adding listener")
+                    withContext(Dispatchers.Main) {
+                        pl.removeListener(this@SimpleMediaServiceHandler) // this shouldn't be necessary
+                        pl.addListener(this@SimpleMediaServiceHandler)
+                    }
                 }
             }
         }
@@ -268,6 +277,10 @@ class SimpleMediaServiceHandler @Inject constructor(
     }
 
     private fun stopCoroutines() {
+        // playback ended: a pending resume lookup is void and the item is final
+        pendingResumeJob?.cancel()
+        pendingResumeJob = null
+        episodeResumeTracker.onItemStarted(null)
         dataSourceErrorCountJob?.cancel()
         dataSourceErrorCountJob = null
         mainCoroutineScope?.cancel()
@@ -289,15 +302,20 @@ class SimpleMediaServiceHandler @Inject constructor(
         val playerId = mediaItem?.mediaId
         val generation = episodeResumeTracker.onItemStarted(playerId)
         if (playerId == null || !episodeResumeTracker.isResumePending(generation)) return
-        applicationPermanentCoroutineScope.launch {
+        pendingResumeJob?.cancel()
+        pendingResumeJob = applicationPermanentCoroutineScope.launch {
             val startPositionMs = episodeResumeTracker.startPositionMs(MediaKey.fromPlayerId(playerId).id)
             withContext(Dispatchers.Main) {
+                // the service may have died while the position was being read: use the
+                // live player, never the recreating player() getter, so a late lookup
+                // cannot conjure a player nobody owns (review issue 2.2)
+                val pl = playerManager.playerState.value ?: return@withContext
                 // a user seek or a newer item makes this lookup stale
                 if (!episodeResumeTracker.isResumePending(generation) ||
-                    player().currentMediaItem?.mediaId != playerId) return@withContext
+                    pl.currentMediaItem?.mediaId != playerId) return@withContext
                 episodeResumeTracker.onResumeApplied(generation, startPositionMs)
-                if (abs(player().currentPosition - startPositionMs) > ResumePolicy.SEEK_TOLERANCE_MS) {
-                    player().seekTo(startPositionMs)
+                if (abs(pl.currentPosition - startPositionMs) > ResumePolicy.SEEK_TOLERANCE_MS) {
+                    pl.seekTo(startPositionMs)
                 }
             }
         }

@@ -51,19 +51,25 @@ import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.common.isUserOwner
 import luci.sixsixsix.powerampache2.common.shareLink
 import luci.sixsixsix.powerampache2.common.toDurationString
-import luci.sixsixsix.powerampache2.domain.PlaylistsRepository
-import luci.sixsixsix.powerampache2.domain.SongsRepository
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.FlaggedPlaylist
 import luci.sixsixsix.powerampache2.domain.models.FrequentPlaylist
 import luci.sixsixsix.powerampache2.domain.models.HighestPlaylist
 import luci.sixsixsix.powerampache2.domain.models.Playlist
-import luci.sixsixsix.powerampache2.domain.models.PlaylistType
 import luci.sixsixsix.powerampache2.domain.models.RecentPlaylist
 import luci.sixsixsix.powerampache2.domain.models.isSmartPlaylist
 import luci.sixsixsix.powerampache2.domain.models.settings.SortMode
 import luci.sixsixsix.powerampache2.domain.usecase.UserFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistEditUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistFlow
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistGetShareLinkUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistLikeUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistRateUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.PlaylistRemoveSongUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.FlaggedSongsUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.FrequentSongsUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.HighestSongsUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.playlists.RecentSongsUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.playlists.SongsFromPlaylistUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.settings.ChangeSortModeUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.settings.LocalSettingsFlowUseCase
@@ -83,8 +89,15 @@ class PlaylistDetailViewModel @Inject constructor(
     localSettingsFlowUseCase: LocalSettingsFlowUseCase,
     playlistFlow: PlaylistFlow,
     private val isSongAvailableOfflineUseCase: IsSongAvailableOfflineUseCase,
-    private val songsRepository: SongsRepository,
-    private val playlistsRepository: PlaylistsRepository,
+    private val playlistGetShareLinkUseCase: PlaylistGetShareLinkUseCase,
+    private val playlistEditUseCase: PlaylistEditUseCase,
+    private val playlistRemoveSongUseCase: PlaylistRemoveSongUseCase,
+    private val playlistRateUseCase: PlaylistRateUseCase,
+    private val playlistLikeUseCase: PlaylistLikeUseCase,
+    private val recentSongsUseCase: RecentSongsUseCase,
+    private val flaggedSongsUseCase: FlaggedSongsUseCase,
+    private val frequentSongsUseCase: FrequentSongsUseCase,
+    private val highestSongsUseCase: HighestSongsUseCase,
     private val songsFromPlaylistUseCase: SongsFromPlaylistUseCase,
     private val changeSortModeUseCase: ChangeSortModeUseCase,
     private val errorHandler: ErrorHandler,
@@ -247,7 +260,7 @@ class PlaylistDetailViewModel @Inject constructor(
     fun isEditSongSelected(song: SongUI): Boolean = editState.selectedSongs.contains(song)
 
     private fun ratePlaylist(playlist: Playlist, rate: Int) = viewModelScope.launch {
-        playlistsRepository.ratePlaylist(playlist.id, rate).collect { result ->
+        playlistRateUseCase(playlist.id, rate).collect { result ->
             when (result) {
                 is Resource.Success -> { }
                 is Resource.Error -> state = state.copy(isLoading = false)
@@ -257,7 +270,7 @@ class PlaylistDetailViewModel @Inject constructor(
     }
 
     private fun likePlaylist(playlistId: String = playlistStateFlow.value.id) = viewModelScope.launch {
-        playlistsRepository.likePlaylist(playlistId, (playlistStateFlow.value.flag != 1))
+        playlistLikeUseCase(playlistId, (playlistStateFlow.value.flag != 1))
             .collect { result ->
                 when (result) {
                     is Resource.Success -> { }
@@ -268,7 +281,7 @@ class PlaylistDetailViewModel @Inject constructor(
     }
 
     private fun sharePlaylist(playlistId: String) = viewModelScope.launch {
-        playlistsRepository.getPlaylistShareLink(playlistId).collect { result ->
+        playlistGetShareLinkUseCase(playlistId).collect { result ->
             when (result) {
                 is Resource.Success -> result.data?.let {
                     application.shareLink(it)
@@ -318,49 +331,41 @@ class PlaylistDetailViewModel @Inject constructor(
         playlist: Playlist = playlistStateFlow.value,
         newList: List<SongUI> = state.getSongList()
     ) = viewModelScope.launch {
-        playlistsRepository
-            .editPlaylist(
-                playlistId = playlist.id,
-                playlistName = playlist.name,
-                items = newList.toSong(),
-                owner = playlist.owner,
-                playlistType = playlist.type ?: PlaylistType.private
-            ).collect { result ->
-                when (result) {
-                    is Resource.Success -> {
-                        result.data?.let {
-                            // fetch songs without network request
-                            getSongsFromPlaylist(playlist, false)
-                        }
+        playlistEditUseCase(playlist = playlist, newList = newList.toSong()).collect { result ->
+            when (result) {
+                is Resource.Success -> {
+                    result.data?.let {
+                        // fetch songs without network request
+                        getSongsFromPlaylist(playlist, false)
                     }
-                    is Resource.Error ->
-                        state = state.copy(isPlaylistRemoveLoading = false)
-                    is Resource.Loading ->
-                        state = state.copy(isPlaylistRemoveLoading = result.isLoading)
                 }
+                is Resource.Error ->
+                    state = state.copy(isPlaylistRemoveLoading = false)
+                is Resource.Loading ->
+                    state = state.copy(isPlaylistRemoveLoading = result.isLoading)
             }
+        }
     }
 
     private fun removeSongFromPlaylist(playlist: Playlist, songId: String) = viewModelScope.launch {
-        playlistsRepository
-            .removeSongFromPlaylist(playlistId = playlist.id, songId = songId).collect { result ->
-                when (result) {
-                    is Resource.Success -> {
-                        result.data?.let {
-                            getSongsFromPlaylist(playlist, true)
-                        }
+        playlistRemoveSongUseCase(playlistId = playlist.id, songId = songId).collect { result ->
+            when (result) {
+                is Resource.Success -> {
+                    result.data?.let {
+                        getSongsFromPlaylist(playlist, true)
                     }
-                    is Resource.Error ->
-                        state = state.copy(isPlaylistRemoveLoading = false)
-                    is Resource.Loading ->
-                        state = state.copy(isPlaylistRemoveLoading = result.isLoading)
                 }
+                is Resource.Error ->
+                    state = state.copy(isPlaylistRemoveLoading = false)
+                is Resource.Loading ->
+                    state = state.copy(isPlaylistRemoveLoading = result.isLoading)
             }
+        }
     }
 
     // TODO: fetchRemote isn't used?
     private fun getRecentSongs(fetchRemote: Boolean = true) = viewModelScope.launch {
-        songsRepository.getRecentSongs().collect { result ->
+        recentSongsUseCase().collect { result ->
             when(result) {
                 is Resource.Success -> {
                     result.data?.toSongUI {
@@ -385,8 +390,7 @@ class PlaylistDetailViewModel @Inject constructor(
     // TODO: fetchRemote isn't used?
     private fun getFlaggedSongs(fetchRemote: Boolean = true) {
         viewModelScope.launch {
-            songsRepository
-                .getFlaggedSongs()
+            flaggedSongsUseCase()
                 .collect { result ->
                     when(result) {
                         is Resource.Success -> {
@@ -413,8 +417,7 @@ class PlaylistDetailViewModel @Inject constructor(
     // TODO: fetchRemote isn't used?
     private fun getFrequentSongs(fetchRemote: Boolean = true) {
         viewModelScope.launch {
-            songsRepository
-                .getFrequentSongs()
+            frequentSongsUseCase()
                 .collect { result ->
                     when(result) {
                         is Resource.Success -> {
@@ -441,8 +444,7 @@ class PlaylistDetailViewModel @Inject constructor(
     // TODO: fetchRemote isn't used?
     private fun getHighestSongs(fetchRemote: Boolean = true) {
         viewModelScope.launch {
-            songsRepository
-                .getHighestSongs()
+            highestSongsUseCase()
                 .collect { result ->
                     when(result) {
                         is Resource.Success -> {

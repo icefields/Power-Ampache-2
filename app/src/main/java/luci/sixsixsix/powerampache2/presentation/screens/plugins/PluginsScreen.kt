@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.common.startCastPluginActivity
@@ -69,7 +70,7 @@ import luci.sixsixsix.powerampache2.presentation.notification.PluginSyncService
 import luci.sixsixsix.powerampache2.presentation.screens.settings.SettingsViewModel
 
 @Composable
-@Destination
+@Destination<RootGraph>
 fun PluginsScreen(
     navigator: DestinationsNavigator,
     settingsViewModel: SettingsViewModel,

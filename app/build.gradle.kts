@@ -1,8 +1,8 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
@@ -19,6 +19,7 @@ localProperties.load(project.rootProject.file("local.properties").inputStream())
 android {
     namespace = "luci.sixsixsix.powerampache2"
     compileSdk = 37
+    compileSdkMinor = 1
 
     val properties = Properties()
     val propertiesFile = project.rootProject.file("secrets.properties")
@@ -55,9 +56,9 @@ android {
     defaultConfig {
         applicationId = "luci.sixsixsix.powerampache2"
         minSdk = 28
-        targetSdk = 37
-        versionCode = 96
-        versionName = "1.01-90"
+        targetSdk = 36
+        versionCode = 97
+        versionName = "1.01-91"
         val versionQuote = "This version is powered by Toto Schillaci"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -242,13 +243,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = "11"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
 //    composeOptions {
@@ -266,11 +264,25 @@ android {
     }
 }
 
+// KGP 2.5: the kotlinOptions DSL is gone; the JVM target lives in the compilerOptions DSL
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
 // TODO: what is this?
 //composeCompiler {
 //    reportsDestination = layout.buildDirectory.dir("compose_compiler")
 //    //stabilityConfigurationFile = rootProject.layout.projectDirectory.file("stability_config.conf")
 //}
+
+// generated destinations live under the app's presentation package (v1 layout),
+// set via the compose-destinations KSP option so generated NavGraphs and
+// XScreenDestination objects resolve at luci.sixsixsix.powerampache2.presentation
+ksp {
+    arg("compose-destinations.codeGenPackageName", "luci.sixsixsix.powerampache2.presentation")
+}
 
 dependencies {
     implementation(project(":PowerAmpache2Theme"))
@@ -295,17 +307,12 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.lifecycle.viewmodel)
-    implementation(libs.accompanist.flowlayout)
     implementation(libs.compose.paging)
-    implementation(libs.accompanist.swiperefresh)
     implementation(libs.androidx.lifecycle.runtime.compose)
     // DO NOT INCLUDE implementation("androidx.compose.material:material:$composeVersion")
 
     // --- Compose Nav-Destinations --- //
-    // Version with animations
-    implementation(libs.navigationcompose.destinations.animations.core)
-    // version with no animations
-    // implementation("io.github.raamcosta.compose-destinations:core:$composeNavVersion")
+    implementation(libs.navigationcompose.destinations.core)
     ksp(libs.navigationcompose.destinations.ksp)
 
     // COROUTINES
@@ -336,6 +343,8 @@ dependencies {
 
     // --- Coil, image-loader --- //
     implementation(libs.coil.compose)
+    implementation(libs.coil)
+    implementation(libs.coil.network.okhttp)
 
     // --- Dagger Hilt --- //
     implementation(libs.hilt.android)
@@ -363,10 +372,17 @@ dependencies {
 
     // --- TESTING --- //
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.compose.ui.test.junit4)
+    // declares the host ComponentActivity in the test APK manifest: without it
+    // no compose test can launch its activity ("No compose hierarchies found")
+    androidTestImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.work.testing)
+    androidTestImplementation(libs.mockk.android)
 
     debugImplementation(libs.androidx.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)

@@ -63,6 +63,7 @@ import luci.sixsixsix.powerampache2.data.remote.OfflineData.songsToScrobble
 import luci.sixsixsix.powerampache2.data.remote.ScrobbleData
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
+import luci.sixsixsix.powerampache2.data.utils.PlayUri
 import luci.sixsixsix.powerampache2.di.LocalDataSource
 import luci.sixsixsix.powerampache2.di.OfflineModeDataSource
 import luci.sixsixsix.powerampache2.di.PluginDataSource
@@ -595,7 +596,7 @@ class SongsRepositoryImpl @Inject constructor(
      * Attempts to get the song URI from downloaded songs first, if not present, build a remote Url.
      */
     override suspend fun getSongUri(song: Song) =
-        getOfflineSongList().firstOrNull { it.mediaId == song.mediaId }?.songUrl //dao.getDownloadedSong(song.mediaId, song.artist.id, song.album.id)?.songUri
+        getOfflineSongList().firstOrNull { it.mediaId == song.mediaId }?.songUrl?.let { PlayUri.fromLocalPath(it) } //dao.getDownloadedSong(song.mediaId, song.artist.id, song.album.id)?.songUri
             ?: buildSongUrl(song)
 
     /**
@@ -674,16 +675,25 @@ class SongsRepositoryImpl @Inject constructor(
     override suspend fun downloadSongAndAddToDb(songId: String): Song? =
         dbDataSource.getSongById(songId)?.let { song ->
             if (!isSongAvailableOffline(song)) {
-                val inputStream = networkDataSource.downloadSong(authKey = authToken(), songId = songId)
-                val filepath = storageManager.saveSong(song, inputStream)
-                val filepathImage = try {
-                    val inputStreamImage = networkDataSource.downloadArt(song.id, authKey = authToken())
-                    storageManager.saveImage(song, inputStreamImage)
-                } catch (e: Exception) {
-                    // in case of error downloading, fallback to song image url
-                    song.imageUrl
+                // the file may already be on disk (identical name in the same location):
+                // skip the download but still record it in the database
+                val existingPath = storageManager.existingSongPath(song)
+                if (existingPath != null) {
+                    L("aaaa Song already exists on disk, adding to db only")
+                    val filepathImage = storageManager.existingSongArtPath(song) ?: song.imageUrl
+                    dbDataSource.addDownloadedSong(song, filepath = existingPath, imageFilePath = filepathImage)
+                } else {
+                    val inputStream = networkDataSource.downloadSong(authKey = authToken(), songId = songId)
+                    val filepath = storageManager.saveSong(song, inputStream)
+                    val filepathImage = try {
+                        val inputStreamImage = networkDataSource.downloadArt(song.id, authKey = authToken())
+                        storageManager.saveImage(song, inputStreamImage)
+                    } catch (e: Exception) {
+                        // in case of error downloading, fallback to song image url
+                        song.imageUrl
+                    }
+                    dbDataSource.addDownloadedSong(song, filepath = filepath, imageFilePath = filepathImage)
                 }
-                dbDataSource.addDownloadedSong(song, filepath = filepath, imageFilePath = filepathImage)
             }
             song
         }

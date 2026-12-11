@@ -24,12 +24,12 @@ package luci.sixsixsix.powerampache2.player
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerNotificationManager
-import coil.imageLoader
-import coil.request.ImageRequest
+import coil3.BitmapImage
+import coil3.imageLoader
+import coil3.request.ImageRequest
 
 @UnstableApi
 class SimpleMediaNotificationAdapter(
@@ -49,7 +49,7 @@ class SimpleMediaNotificationAdapter(
         val req = ImageRequest.Builder(context)
             .data(player.mediaMetadata.artworkUri)
             .target { result ->
-                callback.onBitmap ((result as BitmapDrawable).bitmap)
+                callback.onBitmap((result as BitmapImage).bitmap)
             }
             .build()
 

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,19 +38,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.Playlist
+import luci.sixsixsix.powerampache2.domain.models.PlaylistSortOrder
+import luci.sixsixsix.powerampache2.presentation.common.ListSortHeader
 import luci.sixsixsix.powerampache2.presentation.common.LoadingScreen
 import luci.sixsixsix.powerampache2.presentation.destinations.PlaylistDetailScreenDestination
 import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
 import luci.sixsixsix.powerampache2.presentation.screens.playlists.components.PlaylistItem
 
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun PlaylistsScreen(
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
@@ -58,7 +60,6 @@ fun PlaylistsScreen(
     val playlistsState by viewModel.playlistsStateFlow.collectAsState()
     val state = viewModel.state
 
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     var showDeletePlaylistDialogData by remember { mutableStateOf<Playlist?>(null) }
 
     showDeletePlaylistDialogData?.let { playlistToRemove ->
@@ -85,8 +86,30 @@ fun PlaylistsScreen(
             LoadingScreen()
         } else {
             Column {
-                SwipeRefresh(
-                    state = swipeRefreshState,
+                var sortMenuExpanded by remember { mutableStateOf(false) }
+                var sortDirectionExpanded by remember { mutableStateOf(false) }
+
+                ListSortHeader(
+                    isHeaderVisible = playlistsState.isNotEmpty() || !state.isLoading,
+                    isLoading = state.isLoading,
+                    currentSortSelection = state.sort,
+                    currentDirection = state.order,
+                    options = PlaylistSortOrder.entries,
+                    optionLabel = { playlistSortOrderToLocalizedString(it) },
+                    sortMenuExpanded = sortMenuExpanded,
+                    sortDirectionExpanded = sortDirectionExpanded,
+                    onSortSelection = { viewModel.onEvent(PlaylistEvent.OnSortOrder(it)) },
+                    onDirectionSelection = { viewModel.onEvent(PlaylistEvent.OnSortDirection(it)) },
+                    onSortExpandedChange = { sortMenuExpanded = it },
+                    onDirectionExpandedChange = { sortDirectionExpanded = it },
+                    onDismissMenu = {
+                        sortMenuExpanded = false
+                        sortDirectionExpanded = false
+                    }
+                )
+
+                PullToRefreshBox(
+                    isRefreshing = viewModel.state.isRefreshing,
                     onRefresh = { viewModel.onEvent(PlaylistEvent.Refresh) }
                 ) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -131,4 +154,17 @@ fun PlaylistsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun playlistSortOrderToLocalizedString(selection: PlaylistSortOrder) = when (selection) {
+    PlaylistSortOrder.DEFAULT -> stringResource(R.string.sortOrder_default)
+    PlaylistSortOrder.NAME -> stringResource(R.string.albums_sortOrder_name)
+    PlaylistSortOrder.OWNER -> stringResource(R.string.playlists_sortOrder_owner)
+    PlaylistSortOrder.ITEMS -> stringResource(R.string.playlists_sortOrder_items)
+    PlaylistSortOrder.TYPE -> stringResource(R.string.playlists_sortOrder_type)
+    PlaylistSortOrder.RATING -> stringResource(R.string.albums_sortOrder_rating)
+    PlaylistSortOrder.LIKED -> stringResource(R.string.sortOrder_liked)
+    PlaylistSortOrder.LIKED_RATING -> stringResource(R.string.sortOrder_likedRating)
+    PlaylistSortOrder.OWNED -> stringResource(R.string.playlists_sortOrder_owned)
 }

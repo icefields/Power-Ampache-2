@@ -64,6 +64,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.Song
@@ -90,7 +91,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainView
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun OfflineSongsScreen(
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
@@ -185,7 +186,6 @@ fun OfflineSongsScreen(
 }
 
 @Composable
-@Destination(start = false)
 fun OfflineSongsMainContent(
     modifier: Modifier = Modifier,
     navigator: DestinationsNavigator? = Ampache2NavGraphs.navigator,

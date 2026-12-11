@@ -245,6 +245,16 @@
     <string name="albums_sortOrder_artist">Artist</string>
     <string name="albums_sortOrder_rating">Rating</string>
     <string name="albums_sortOrder_averageRating">Average Rating</string>
+    <string name="sortOrder_liked">Oblíbené</string>
+    <string name="sortOrder_likedRating">Oblíbené + hodnocení</string>
+    <string name="artists_sortOrder_albumCount">Počet alb</string>
+    <string name="artists_sortOrder_songCount">Počet skladeb</string>
+    <string name="artists_sortOrder_yearFormed">Rok založení</string>
+    <string name="playlists_sortOrder_owner">Vlastník</string>
+    <string name="playlists_sortOrder_items">Počet skladeb</string>
+    <string name="playlists_sortOrder_type">Veřejný / soukromý</string>
+    <string name="playlists_sortOrder_owned">Moje</string>
+    <string name="sortOrder_default">Výchozí</string>
     <string name="ampachePreferences_screen_undo_btn_title">Undo</string>
     <string name="albums_emptyView_warning">No Albums to Show</string>
     <string name="settings_playerCache_title">Player Cache (in MB)</string>

@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.presentation.common.ButtonWithLoadingIndicator
@@ -67,7 +68,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.queue.components.QueueS
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination(start = false)
+@Destination<RootGraph>(start = false)
 fun QueueScreen(
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,

@@ -207,12 +207,4 @@ suspend fun List<Song>.toSongUI(isAvailableOfflineCallback: suspend (Song) -> Bo
 }
 
 /** Returns a list of domain level Song models, mapped from the list of SongUI **/
-fun List<SongUI>.toSong(): List<Song> {
-    val songList = mutableListOf<Song>()
-    this.forEach {
-        songList.add(
-            it.toSong()
-        )
-    }
-    return songList
-}
+fun List<SongUI>.toSong(): List<Song> = map(SongUI::toSong)

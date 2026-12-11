@@ -24,8 +24,10 @@ package luci.sixsixsix.powerampache2.domain
 import kotlinx.coroutines.flow.Flow
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.domain.models.Artist
+import luci.sixsixsix.powerampache2.domain.models.ArtistSortOrder
 import luci.sixsixsix.powerampache2.domain.models.Genre
 import luci.sixsixsix.powerampache2.domain.models.Song
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
 import luci.sixsixsix.powerampache2.domain.plugin.info.PluginAlbumData
 import luci.sixsixsix.powerampache2.domain.plugin.info.PluginArtistData
 
@@ -33,7 +35,7 @@ interface ArtistsRepository {
     val recommendedFlow: Flow<List<Artist>>
 
     suspend fun getArtist(artistId: String, fetchRemote: Boolean = true): Flow<Resource<Artist>>
-    suspend fun getArtists(fetchRemote: Boolean = true, query: String = "", offset: Int = 0): Flow<Resource<List<Artist>>>
+    suspend fun getArtists(fetchRemote: Boolean = true, query: String = "", offset: Int = 0, sort: ArtistSortOrder = ArtistSortOrder.NAME, order: SortOrder = SortOrder.ASC): Flow<Resource<List<Artist>>>
     suspend fun getArtistsByGenre(genreId: Genre, fetchRemote: Boolean = true, offset: Int = 0): Flow<Resource<List<Artist>>>
     suspend fun likeArtist(id: String, like: Boolean): Flow<Resource<Any>>
     suspend fun getMostPlayedArtists(): List<Artist>

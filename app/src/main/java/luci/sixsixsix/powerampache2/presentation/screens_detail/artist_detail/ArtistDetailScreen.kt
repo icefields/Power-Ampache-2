@@ -40,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,10 +62,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
-import coil.compose.AsyncImage
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import coil3.compose.AsyncImage
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.Album
@@ -88,7 +88,7 @@ private const val GRID_ITEMS_ROW_LAND = 5
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Destination
+@Destination<RootGraph>
 fun ArtistDetailScreen(
     modifier: Modifier = Modifier,
     navigator: DestinationsNavigator,
@@ -100,7 +100,6 @@ fun ArtistDetailScreen(
 ) {
     val state = viewModel.state
     val infoPluginArtistState = state.infoPluginArtist
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     var summaryOpen by remember { mutableStateOf(false) }
     var playlistsDialogOpen by remember { mutableStateOf(AddToPlaylistOrQueueDialogOpen(false)) }
@@ -296,8 +295,8 @@ fun ArtistDetailScreen(
                         }
                     )
 
-                    SwipeRefresh(
-                        state = swipeRefreshState,
+                    PullToRefreshBox(
+                        isRefreshing = viewModel.state.isRefreshing,
                         onRefresh = { viewModel.onEvent(ArtistDetailEvent.Fetch(state.artist.id)) }
                     ) {
                         LazyVerticalGrid(
@@ -370,7 +369,7 @@ private val screenBackgroundGradient
         )
 
 
-@Destination
+@Destination<RootGraph>
 @Composable
 fun ArtistDetailScreen2(
     modifier: Modifier = Modifier,
@@ -378,14 +377,13 @@ fun ArtistDetailScreen2(
     artistId: String,
     viewModel: ArtistDetailViewModel = hiltViewModel(),
 ) {
-    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = viewModel.state.isRefreshing)
     val state = viewModel.state
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        SwipeRefresh(
-            state = swipeRefreshState,
+        PullToRefreshBox(
+            isRefreshing = viewModel.state.isRefreshing,
             onRefresh = { viewModel.onEvent(ArtistDetailEvent.Refresh) }
         ) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {

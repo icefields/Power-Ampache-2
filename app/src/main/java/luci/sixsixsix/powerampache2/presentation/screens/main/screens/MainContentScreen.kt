@@ -82,7 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
 import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootNavGraph
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import luci.sixsixsix.powerampache2.BuildConfig
@@ -124,8 +124,7 @@ import luci.sixsixsix.powerampache2.ui.theme.additionalColours
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-@RootNavGraph(start = true) // sets this as the start destination of the default nav graph
-@Destination(start = true)
+@Destination<RootGraph>(start = true) // sets this as the start destination of the default nav graph
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 fun MainContentScreen(
     navigator: DestinationsNavigator,

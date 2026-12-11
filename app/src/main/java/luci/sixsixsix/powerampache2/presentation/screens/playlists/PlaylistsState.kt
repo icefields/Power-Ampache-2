@@ -21,11 +21,16 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.playlists
 
+import luci.sixsixsix.powerampache2.domain.models.PlaylistSortOrder
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
+
 data class PlaylistsState (
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isCurrentUserOwner: Boolean = false,
     val isDeletePlaylistLoading: Boolean = false,
     val searchQuery: String = "",
-    val isFetchingMore: Boolean = false
+    val isFetchingMore: Boolean = false,
+    val sort: PlaylistSortOrder = PlaylistSortOrder.DEFAULT,
+    val order: SortOrder = SortOrder.ASC
 )

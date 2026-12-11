@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
@@ -59,7 +60,7 @@ import luci.sixsixsix.powerampache2.presentation.screens.settings.subscreens.com
 import luci.sixsixsix.powerampache2.presentation.screens.settings.subscreens.components.ServerInfoSection
 
 @Composable
-@Destination
+@Destination<RootGraph>
 fun AboutScreen(
     navigator: DestinationsNavigator,
     settingsViewModel: SettingsViewModel
@@ -80,7 +81,6 @@ fun AboutScreen(
 }
 
 @Composable
-@Destination
 fun AboutScreenContent(
     userState: User?,
     serverInfo: ServerInfo?,

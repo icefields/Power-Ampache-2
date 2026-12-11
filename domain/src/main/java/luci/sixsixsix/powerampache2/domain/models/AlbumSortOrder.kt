@@ -21,10 +21,31 @@
  */
 package luci.sixsixsix.powerampache2.domain.models
 
+import luci.sixsixsix.powerampache2.domain.common.sanitizeSortTerm
+
 enum class AlbumSortOrder(val columnName: String) {
     NAME("name"),
     YEAR("year"),
     ARTIST("artist"),
     RATING("rating"),
-    AVERAGE_RATING("averagerating")
+    AVERAGE_RATING("averagerating"),
+    LIKED("flag"),
+    LIKED_RATING("flag");
+
+    /**
+     * Single source of truth for album ordering (online TreeSet, offline
+     * in-memory sort). LIKED variants keep liked albums on top regardless of
+     * direction; the direction applies to the secondary key. Ties break on id.
+     */
+    fun comparator(order: SortOrder): Comparator<Album> = when (this) {
+        NAME -> order.directed<Album, String> { sanitizeSortTerm(it.name) }
+        YEAR -> order.directed { it.year }
+        ARTIST -> order.directed { sanitizeSortTerm(it.artist.name.lowercase()) }
+        RATING -> order.directed { it.rating }
+        AVERAGE_RATING -> order.directed { it.averageRating }
+        LIKED -> compareByDescending<Album> { it.flag > 0 }
+            .then(order.directed { sanitizeSortTerm(it.name) })
+        LIKED_RATING -> compareByDescending<Album> { it.flag > 0 }
+            .then(order.directed { it.rating })
+    }.thenBy { it.id }
 }

@@ -24,6 +24,7 @@ package luci.sixsixsix.powerampache2.di
 import android.content.Context
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
@@ -31,7 +32,8 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.work.Configuration
-import coil.ImageLoader
+import coil3.ImageLoader
+import coil3.asImage
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -95,9 +97,12 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideImageLoader(imageLoaderProvider: ImageLoader.Builder) = imageLoaderProvider
+    fun provideImageLoader(
+        @ApplicationContext context: Context,
+        imageLoaderProvider: ImageLoader.Builder
+    ) = imageLoaderProvider
         //.placeholder(R.drawable.placeholder_album_transp)
-        .fallback(R.drawable.placeholder_album_transp)
+        .fallback(context.getDrawable(R.drawable.placeholder_album_transp)?.toBitmap()?.asImage(shareable = true))
         //.error(R.drawable.placeholder_album)
         .build()
 
