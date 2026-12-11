@@ -2,6 +2,7 @@ package luci.sixsixsix.powerampache2.data.utils
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -53,5 +54,30 @@ class PlayUriTest {
     fun fileUriPassesThrough() {
         val file = "file:///storage/emulated/0/Music/x.mp3"
         assertEquals(file, PlayUri.fromLocalPath(file))
+    }
+
+    @Test
+    fun playerUriOfADownloadResolvesBackToTheFile() {
+        val path = "/storage/emulated/0/Android/data/app/files/offline_music/100%_mix (feat. X?).mp3"
+        val file = PlayUri.toFileOrNull(PlayUri.fromLocalPath(path))
+        assertEquals(File(path).absolutePath, file?.absolutePath)
+    }
+
+    @Test
+    fun rawPathResolvesToItsFile() {
+        assertEquals(File("/a/b c.mp3").absolutePath, PlayUri.toFileOrNull("/a/b c.mp3")?.absolutePath)
+    }
+
+    @Test
+    fun singleSlashFileUriResolvesToItsFile() {
+        assertEquals(File("/a/b.mp3").absolutePath, PlayUri.toFileOrNull("file:/a/b.mp3")?.absolutePath)
+    }
+
+    @Test
+    fun anythingThatIsNotALocalFileResolvesToNothing() {
+        val content = "content://com.android.externalstorage.documents/document/primary%3AMusic%2Fx.mp3"
+        assertNull(PlayUri.toFileOrNull(content))
+        assertNull(PlayUri.toFileOrNull("https://music.example.com/play/index.php?ssid=1"))
+        assertNull(PlayUri.toFileOrNull("file:"))
     }
 }

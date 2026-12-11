@@ -110,18 +110,22 @@ class PlaylistsRepositoryEditPlaylistTest {
     }
 
     @Test
-    fun deletingAllSongsRemovesEverySongAndOnlyTheMetadataEditFollows() = runTest {
+    fun deletingAllSongsRemovesEverySongAndNeedsNoEditCall() = runTest {
         cachedPlaylist("s1", "s2", "s3")
         stubRemovalSuccess()
         stubEditSuccess()
 
-        edit(emptyList())
+        val results = edit(emptyList())
 
         coVerify(exactly = 1) { api.removeSongFromPlaylist("token1", "p1", "s1") }
         coVerify(exactly = 1) { api.removeSongFromPlaylist("token1", "p1", "s2") }
         coVerify(exactly = 1) { api.removeSongFromPlaylist("token1", "p1", "s3") }
-        // no items to write: the edit call must not carry positional pairs
-        coVerify(exactly = 1) { api.editPlaylist("token1", "p1", null, null, null, "Roadburn setlist") }
+        // the playlist is empty after the removals: nothing is left to write, and an edit
+        // call without (song, track) pairs is refused by current Ampache versions
+        coVerify(exactly = 0) { api.editPlaylist(any(), any(), any(), any(), any(), any()) }
+        // the emptied playlist is a successful edit: the local cache follows the server
+        coVerify(exactly = 1) { dao.clearPlaylistSongs("p1") }
+        assertTrue(results.any { it is Resource.Success })
     }
 
     @Test

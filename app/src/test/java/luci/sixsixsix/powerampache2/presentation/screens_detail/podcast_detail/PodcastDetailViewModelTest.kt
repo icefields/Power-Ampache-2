@@ -18,8 +18,10 @@ import luci.sixsixsix.powerampache2.domain.models.Podcast
 import luci.sixsixsix.powerampache2.domain.models.PodcastEpisode
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 /**
  * Regression tests for review issue 2.6: "Pagination can remain idle after loading
@@ -110,6 +112,42 @@ class PodcastDetailViewModelTest {
         gate.complete(episodeList())
         viewModel.onBottomReached()
         assertEquals(listOf(0, 2), repository.requestedOffsets)
+    }
+
+    /** a failed page load must not be repeated by the bottom event until a refresh */
+    @Test
+    fun failedLoadIsNotRetriedByTheBottomEventUntilRefresh() {
+        val page = episodeList()
+        repository.script = { offset ->
+            when (offset) {
+                0 -> flowOf(
+                    Resource.Loading<List<PodcastEpisode>>(true),
+                    Resource.Success(page, networkData = page),
+                    Resource.Loading(false)
+                )
+                // every later page fails, as with no connection
+                else -> flowOf(
+                    Resource.Loading<List<PodcastEpisode>>(true),
+                    Resource.Error<List<PodcastEpisode>>(exception = IOException("offline")),
+                    Resource.Loading(false)
+                )
+            }
+        }
+        viewModel = PodcastDetailViewModel(SavedStateHandle(mapOf("podcastId" to "p1")), repository)
+        assertEquals(listOf(0), repository.requestedOffsets)
+
+        // the page load fails and resets the loading flags: the bottom event goes through once
+        viewModel.onBottomReached()
+        assertEquals(listOf(0, 2), repository.requestedOffsets)
+        assertFalse(viewModel.state.isFetchingMore)
+
+        // it must not go through again: the failed request would repeat without end
+        viewModel.onBottomReached()
+        assertEquals(listOf(0, 2), repository.requestedOffsets)
+
+        // a refresh starts the paging again
+        viewModel.refresh()
+        assertEquals(listOf(0, 2, 0), repository.requestedOffsets)
     }
 
     private fun episodeList() = listOf(

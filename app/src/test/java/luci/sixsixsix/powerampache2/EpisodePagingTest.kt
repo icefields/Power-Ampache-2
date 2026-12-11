@@ -69,6 +69,16 @@ class EpisodePagingTest {
     }
 
     @Test
+    fun aFailedLoadStopsPagingUntilReset() {
+        val paging = EpisodePaging()
+        paging.onResult(offset = 0, networkData = page, cachedCount = 50)
+        paging.onLoadFailed()
+        assertTrue(paging.isEndReached)
+        paging.reset()
+        assertFalse(paging.isEndReached)
+    }
+
+    @Test
     fun resetStartsAgainFromTheFirstPage() {
         val paging = EpisodePaging()
         paging.onResult(offset = 0, networkData = listOf<Any>(), cachedCount = 0)

@@ -98,6 +98,16 @@ class EpisodeResumeTracker internal constructor(
     /** true while the resume lookup started by [onItemStarted] for [generation] is still valid */
     fun isResumePending(generation: Int) = resumePending && generation == this.generation
 
+    /**
+     * Playback of the current item reached its end. A pending resume lookup is void, but the
+     * item stays the current one: it can be rewound or replayed and those positions must
+     * still be saved, which [onItemStarted] with a null id would prevent.
+     */
+    fun onPlaybackEnded() {
+        generation++
+        resumePending = false
+    }
+
     /** the resume lookup finished and the player is at [positionMs] */
     fun onResumeApplied(generation: Int, positionMs: Long) {
         if (!isResumePending(generation)) return
