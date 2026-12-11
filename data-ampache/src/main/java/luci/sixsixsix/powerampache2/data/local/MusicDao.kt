@@ -377,6 +377,7 @@ interface MusicDao {
             SELECT 1 FROM playlistsongentity ps
             INNER JOIN downloadedsongentity ds ON ds.mediaid = ps.songId
             WHERE ps.playlistId = playlistentity.id
+            AND LOWER(ds.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY'))
         )
     GROUP BY id
     ORDER BY 
@@ -392,6 +393,7 @@ interface MusicDao {
             SELECT 1 FROM playlistsongentity ps
             INNER JOIN downloadedsongentity ds ON ds.mediaid = ps.songId
             WHERE ps.playlistId = playlistentity.id
+            AND LOWER(ds.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY'))
         )
     GROUP BY id
     ORDER BY 
@@ -469,6 +471,7 @@ interface MusicDao {
     @Query("""SELECT song.*, ps.position FROM downloadedsongentity AS song
     INNER JOIN playlistsongentity AS ps ON song.mediaId = ps.songId
     WHERE ps.playlistId = :playlistId
+    AND LOWER(song.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY'))
     ORDER BY ps.position""")
     suspend fun getOfflineSongsFromPlaylist(playlistId: String): List<DownloadedSongEntity>
 
@@ -518,7 +521,8 @@ interface MusicDao {
     suspend fun getOfflineArtists(): List<ArtistEntity>
 
     /**
-     * generates artist entities using only the info available in DownloadedSongEntity
+     * generates artist entities using only the info available in DownloadedSongEntity.
+     * Only songs the artist page can open are counted, so an artist without them is not listed
      */
     @Query("""SELECT count(artistId) as songCount, artistId as id, artistName as name, genre, imageUrl as artUrl, searchArtist as searchName, -1 as 'time', 0 as flag, -1 as albumCount, -1 as yearFormed, multiUserId 
             FROM DownloadedSongEntity as song 
@@ -526,6 +530,7 @@ interface MusicDao {
             AND (LOWER(:query) LIKE '%' || LOWER(searchArtist) || '%'
                 OR LOWER(searchArtist) LIKE '%' || LOWER(:query) || '%'
                 )
+            AND $multiUserCondition
             GROUP BY artistId ORDER BY artistName""")
     suspend fun generateOfflineArtists(owner: String, query: String): List<ArtistEntity>
 
@@ -535,10 +540,11 @@ interface MusicDao {
     @Query("""SELECT count(albumId) as songCount, albumId as id, multiUserId, albumName as name, albumName as basename, artistId, '{"attr":[' || albumArtist ||']}' as artists, artistName, genre, imageUrl as artUrl, -1 as 'time', searchAlbum as searchName, 0 as flag, -1 as albumCount, -1 as year, -1 as diskCount, 0 as rating, 0 as averageRating 
                 FROM DownloadedSongEntity as song 
                 WHERE LOWER(owner) == LOWER(:owner) 
+                AND $multiUserCondition
                 GROUP BY albumId ORDER BY albumName""")
     suspend fun generateOfflineAlbums(owner: String): List<AlbumEntity>
 
-    @Query("""SELECT count(albumId) as songCount, albumId as id, albumName as name, multiUserId, albumName as basename, artistId, '{"attr":[' || albumArtist ||']}' as artists, artistName, searchAlbum as searchName, genre, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, -1 as year, -1 as diskCount, 0 as rating, 0 as averageRating FROM DownloadedSongEntity as song WHERE artistId = LOWER(:artistId) GROUP BY albumId ORDER BY albumName""")
+    @Query("""SELECT count(albumId) as songCount, albumId as id, albumName as name, multiUserId, albumName as basename, artistId, '{"attr":[' || albumArtist ||']}' as artists, artistName, searchAlbum as searchName, genre, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, COALESCE((SELECT album.year FROM AlbumEntity as album WHERE album.id = song.albumId LIMIT 1), -1) as year, -1 as diskCount, 0 as rating, 0 as averageRating FROM DownloadedSongEntity as song WHERE artistId = LOWER(:artistId) AND $multiUserCondition GROUP BY albumId ORDER BY year DESC, albumName""")
     suspend fun getOfflineAlbumsByArtist(artistId: String): List<AlbumEntity>
 
     @Query("""SELECT count(albumId) as songCount, albumId as id, albumName as name, multiUserId, albumName as basename, artistId, artistName, '{"attr":[' || albumArtist ||']}' as artists, genre, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, searchAlbum as searchName, -1 as year, -1 as diskCount, 0 as rating, 0 as averageRating FROM DownloadedSongEntity as song WHERE :albumId == id GROUP BY albumId""")
@@ -547,7 +553,7 @@ interface MusicDao {
     @Query("""SELECT count(albumId) as songCount, albumId as id, albumName as name, searchAlbum as searchName, multiUserId, albumName as basename, artistId, artistName, '{"attr":[' || albumArtist ||']}' as artists, genre, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, -1 as year, -1 as diskCount, 0 as rating, 0 as averageRating FROM DownloadedSongEntity as song WHERE :albumId == id GROUP BY albumId""")
     fun generateOfflineAlbumFlow(albumId: String): Flow<AlbumEntity?>
 
-    @Query("""SELECT count(artistId) as songCount, artistId as id, artistName as name, multiUserId, genre, searchArtist as searchName, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, -1 as yearFormed FROM DownloadedSongEntity as song WHERE LOWER(id) == LOWER(:artistId) GROUP BY artistId""")
+    @Query("""SELECT count(artistId) as songCount, artistId as id, artistName as name, multiUserId, genre, searchArtist as searchName, imageUrl as artUrl, -1 as 'time', 0 as flag, -1 as albumCount, -1 as yearFormed FROM DownloadedSongEntity as song WHERE LOWER(id) == LOWER(:artistId) AND $multiUserCondition GROUP BY artistId""")
     suspend fun generateOfflineArtist(artistId: String): ArtistEntity?
 
     @Query("""SELECT SUM(playCount) AS acount, artist.* FROM songentity AS song, 

@@ -77,6 +77,14 @@ class ArtistsViewModel @Inject constructor(
                     getArtists(fetchRemote = true, offset = state.artists.size)
                 }
             }
+            is ArtistEvent.OnSortOrder -> {
+                state = state.copy(sort = event.sortOrder, isLoading = false)
+                getArtists()
+            }
+            is ArtistEvent.OnSortDirection -> {
+                state = state.copy(order = event.sortDirection, isLoading = false)
+                getArtists()
+            }
         }
     }
 
@@ -85,7 +93,13 @@ class ArtistsViewModel @Inject constructor(
         fetchRemote: Boolean = true,
         offset: Int = 0
     ) = viewModelScope.launch {
-        artistsUseCase(fetchRemote = fetchRemote, query = query, offset = offset).collect { result ->
+        artistsUseCase(
+            fetchRemote = fetchRemote,
+            query = query,
+            offset = offset,
+            sort = state.sort,
+            order = state.order
+        ).collect { result ->
             when(result) {
                 is Resource.Success -> {
                     result.data?.let { artists ->

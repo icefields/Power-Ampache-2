@@ -1,6 +1,5 @@
 package luci.sixsixsix.powerampache2.presentation
 
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -41,7 +40,7 @@ import org.junit.runner.RunWith
 class PullToRefreshPatternTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<ComponentActivity>()
+    val composeRule = createComposeRule()
 
     @Composable
     private fun BoxScope.sharedContent(tag: String) {
@@ -50,6 +49,17 @@ class PullToRefreshPatternTest {
                 Text("row $i", modifier = Modifier.fillMaxWidth().height(48.dp))
             }
         }
+    }
+
+    @Test
+    fun sanityCheckPlainComposeContentRenders() {
+        // discriminating experiment: if THIS fails too, the host activity never
+        // launches (environment/runner problem - logcat required). If it passes,
+        // the failure is specific to the PullToRefreshBox content below.
+        composeRule.setContent {
+            Text("sanity", modifier = Modifier.testTag("sanity"))
+        }
+        composeRule.onNodeWithTag("sanity").assertExists()
     }
 
     @Test

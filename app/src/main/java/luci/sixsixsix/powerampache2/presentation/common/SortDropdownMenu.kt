@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2025  Antonio Tari
+ * Copyright (C) 2026  Antonio Tari
  *
  * This file is a part of Power Ampache 2
  * Ampache Android client application
@@ -19,7 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-package luci.sixsixsix.powerampache2.presentation.screens.albums.components
+package luci.sixsixsix.powerampache2.presentation.common
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -34,17 +34,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import luci.sixsixsix.powerampache2.R
-import luci.sixsixsix.powerampache2.domain.models.AlbumSortOrder
 
+/**
+ * Generic sort-option dropdown, shared by Albums, Artists and Playlists.
+ * The label lambda localizes each option; the options list is usually the
+ * enum's entries.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SortDropdownMenu(
+fun <T> SortDropdownMenu(
     modifier: Modifier = Modifier,
-    currentSelection: AlbumSortOrder,
+    currentSelection: T,
+    options: List<T>,
+    label: @Composable (T) -> String,
     expanded: Boolean,
-    onSelection: (AlbumSortOrder) -> Unit,
+    onSelection: (T) -> Unit,
     onDismissMenu: () -> Unit,
     onExpandedChange: (Boolean) -> Unit
 ) {
@@ -53,24 +57,24 @@ fun SortDropdownMenu(
     ExposedDropdownMenuBox(
         modifier = modifier,
         expanded = expanded,
-        onExpandedChange = { onExpandedChange(!expanded) } //{ expanded = !expanded }
+        onExpandedChange = { onExpandedChange(!expanded) }
     ) {
         DropdownMenuItem(
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            text = { Text(albumSortOrderToLocalizedString(currentSelection), maxLines = 1) },
+            text = { Text(label(currentSelection), maxLines = 1) },
             onClick = {
                 if (expanded) onDismissMenu() else onExpandedChange(true)
             },
-            trailingIcon = { Icon( icon, contentDescription = "", tint = MaterialTheme.colorScheme.primary) }
+            trailingIcon = { Icon(icon, contentDescription = "", tint = MaterialTheme.colorScheme.primary) }
         )
 
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissMenu
         ) {
-            AlbumSortOrder.entries.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(albumSortOrderToLocalizedString(option)) },
+                    text = { Text(label(option)) },
                     onClick = {
                         if (option != currentSelection) onSelection(option)
                         onDismissMenu()
@@ -79,13 +83,4 @@ fun SortDropdownMenu(
             }
         }
     }
-}
-
-@Composable
-private fun albumSortOrderToLocalizedString(currentSelection: AlbumSortOrder) = when(currentSelection) {
-    AlbumSortOrder.NAME -> stringResource(R.string.albums_sortOrder_name)
-    AlbumSortOrder.YEAR -> stringResource(R.string.albums_sortOrder_year)
-    AlbumSortOrder.ARTIST -> stringResource(R.string.albums_sortOrder_artist)
-    AlbumSortOrder.RATING -> stringResource(R.string.albums_sortOrder_rating)
-    AlbumSortOrder.AVERAGE_RATING -> stringResource(R.string.albums_sortOrder_averageRating)
 }

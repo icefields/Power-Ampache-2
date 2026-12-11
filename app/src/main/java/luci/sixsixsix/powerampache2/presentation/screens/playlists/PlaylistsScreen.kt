@@ -43,6 +43,8 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.Playlist
+import luci.sixsixsix.powerampache2.domain.models.PlaylistSortOrder
+import luci.sixsixsix.powerampache2.presentation.common.ListSortHeader
 import luci.sixsixsix.powerampache2.presentation.common.LoadingScreen
 import luci.sixsixsix.powerampache2.presentation.destinations.PlaylistDetailScreenDestination
 import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
@@ -84,6 +86,28 @@ fun PlaylistsScreen(
             LoadingScreen()
         } else {
             Column {
+                var sortMenuExpanded by remember { mutableStateOf(false) }
+                var sortDirectionExpanded by remember { mutableStateOf(false) }
+
+                ListSortHeader(
+                    isHeaderVisible = playlistsState.isNotEmpty() || !state.isLoading,
+                    isLoading = state.isLoading,
+                    currentSortSelection = state.sort,
+                    currentDirection = state.order,
+                    options = PlaylistSortOrder.entries,
+                    optionLabel = { playlistSortOrderToLocalizedString(it) },
+                    sortMenuExpanded = sortMenuExpanded,
+                    sortDirectionExpanded = sortDirectionExpanded,
+                    onSortSelection = { viewModel.onEvent(PlaylistEvent.OnSortOrder(it)) },
+                    onDirectionSelection = { viewModel.onEvent(PlaylistEvent.OnSortDirection(it)) },
+                    onSortExpandedChange = { sortMenuExpanded = it },
+                    onDirectionExpandedChange = { sortDirectionExpanded = it },
+                    onDismissMenu = {
+                        sortMenuExpanded = false
+                        sortDirectionExpanded = false
+                    }
+                )
+
                 PullToRefreshBox(
                     isRefreshing = viewModel.state.isRefreshing,
                     onRefresh = { viewModel.onEvent(PlaylistEvent.Refresh) }
@@ -130,4 +154,17 @@ fun PlaylistsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun playlistSortOrderToLocalizedString(selection: PlaylistSortOrder) = when (selection) {
+    PlaylistSortOrder.DEFAULT -> stringResource(R.string.sortOrder_default)
+    PlaylistSortOrder.NAME -> stringResource(R.string.albums_sortOrder_name)
+    PlaylistSortOrder.OWNER -> stringResource(R.string.playlists_sortOrder_owner)
+    PlaylistSortOrder.ITEMS -> stringResource(R.string.playlists_sortOrder_items)
+    PlaylistSortOrder.TYPE -> stringResource(R.string.playlists_sortOrder_type)
+    PlaylistSortOrder.RATING -> stringResource(R.string.albums_sortOrder_rating)
+    PlaylistSortOrder.LIKED -> stringResource(R.string.sortOrder_liked)
+    PlaylistSortOrder.LIKED_RATING -> stringResource(R.string.sortOrder_likedRating)
+    PlaylistSortOrder.OWNED -> stringResource(R.string.playlists_sortOrder_owned)
 }

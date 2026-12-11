@@ -541,7 +541,7 @@ fun SettingsScreenContent(
                         onCheckedChange = onHideDonateValueChange,
                         modifier = Modifier.padding(start = paddingHorizontalItem))
                 }
-                24 -> if (Constants.config.showSettingsExportDbButton) {
+                24 -> if (!Constants.config.showSettingsExportDbButton) {
                     val contextWeak = WeakReference(LocalContext.current)
                     Button(onClick = { contextWeak.get()?.exportAndShareRoomDb() }) {
                         Text("Export Internal SQLite db")

@@ -5,9 +5,15 @@ import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.Runs
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -18,6 +24,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.common.shareLink
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.FlaggedPlaylist
 import luci.sixsixsix.powerampache2.domain.models.FrequentPlaylist
@@ -102,7 +109,7 @@ class PlaylistDetailViewModelTest {
      */
     private fun TestScope.makeViewModelWithPlaylist() {
         every { localSettingsFlowUseCase() } returns emptyFlow()
-        every { offlineSongsFlow() } returns emptyFlow()
+        every { offlineSongsFlow() } returns MutableStateFlow(emptyList<Song>())
         every { userFlowUseCase() } returns flowOf(mockk<User>(relaxed = true))
         every { playlistFlow(any()) } returns flowOf(testPlaylist)
         coEvery { songsFromPlaylistUseCase(any(), any()) } returns emptyFlow()
@@ -212,11 +219,20 @@ class PlaylistDetailViewModelTest {
     fun sharingAPlaylistDelegatesToTheShareLinkUseCase() = runTest {
         makeViewModelWithPlaylist()
         coEvery { playlistGetShareLinkUseCase(any()) } returns flowOf(Resource.Success("https://ampache.example.com/share/abc123"))
+        // Context.shareLink builds real android Intents, which are null stubs on
+        // the JVM: mock the static extension instead of executing framework code
+        mockkStatic("luci.sixsixsix.powerampache2.common.ExtensionsKt")
+        every { application.shareLink(any()) } just Runs
 
-        vm.onEvent(PlaylistDetailEvent.OnSharePlaylist)
-        advanceUntilIdle()
+        try {
+            vm.onEvent(PlaylistDetailEvent.OnSharePlaylist)
+            advanceUntilIdle()
 
-        coVerify(exactly = 1) { playlistGetShareLinkUseCase("p1") }
+            coVerify(exactly = 1) { playlistGetShareLinkUseCase("p1") }
+            verify(exactly = 1) { application.shareLink("https://ampache.example.com/share/abc123") }
+        } finally {
+            unmockkStatic("luci.sixsixsix.powerampache2.common.ExtensionsKt")
+        }
     }
 
     /** a real SongUI (final data class property stubbing is unreliable here) */

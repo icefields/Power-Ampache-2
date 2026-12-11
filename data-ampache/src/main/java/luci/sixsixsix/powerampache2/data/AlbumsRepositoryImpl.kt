@@ -45,7 +45,6 @@ import luci.sixsixsix.powerampache2.di.RemoteDataSource
 import luci.sixsixsix.powerampache2.domain.AlbumsRepository
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.common.removeAlbumDuplicates
-import luci.sixsixsix.powerampache2.domain.common.sanitizeSortTerm
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsDbDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsOfflineDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsRemoteDataSource
@@ -151,37 +150,10 @@ class AlbumsRepositoryImpl @Inject constructor(
 
     /**
      * Generates a tree set where the order and sort is determined by the arguments passed.
+     * The comparator lives in AlbumSortOrder so online and offline sorting always agree.
      */
     private fun orderedAlbumSet(sort: AlbumSortOrder, order: SortOrder) =
-        TreeSet<Album> { a1, a2 ->
-            val comparison = if (order == SortOrder.DESC) {
-                when(sort) {
-                    AlbumSortOrder.NAME -> sanitizeSortTerm(a2.name).compareTo(sanitizeSortTerm(a1.name))
-                    AlbumSortOrder.YEAR -> a2.year.compareTo(a1.year)
-                    AlbumSortOrder.ARTIST -> a2.artist.name.lowercase().compareTo(a1.artist.name.lowercase())
-                    AlbumSortOrder.RATING -> a2.rating.compareTo(a1.rating)
-                    AlbumSortOrder.AVERAGE_RATING -> a2.rating.compareTo(a1.averageRating)
-                }
-            } else {
-                when(sort) {
-                    AlbumSortOrder.NAME -> sanitizeSortTerm(a1.name).compareTo(sanitizeSortTerm(a2.name))
-                    AlbumSortOrder.YEAR -> a1.year.compareTo(a2.year)
-                    AlbumSortOrder.ARTIST -> a1.artist.name.lowercase().compareTo(a2.artist.name.lowercase())
-                    AlbumSortOrder.RATING -> a1.rating.compareTo(a2.rating)
-                    AlbumSortOrder.AVERAGE_RATING -> a1.rating.compareTo(a2.averageRating)
-                }
-            }
-
-            if (comparison != 0) {
-                comparison
-            } else {
-                if (order == SortOrder.DESC) {
-                    a2.id.compareTo(a1.id)
-                } else {
-                    a1.id.compareTo(a2.id)
-                }
-            }
-        }
+        TreeSet<Album>(sort.comparator(order))
 
     override suspend fun getAlbumsFromArtist(
         artistId: String,

@@ -25,3 +25,10 @@ enum class SortOrder(val order: String) {
     ASC("ASC"),
     DESC("DESC")
 }
+
+/**
+ * Builds a comparator that honours this direction. Shared by every sortable
+ * model so online, offline and in-memory sorting always agree.
+ */
+internal fun <T, R : Comparable<R>> SortOrder.directed(selector: (T) -> R): Comparator<T> =
+    if (this == SortOrder.DESC) compareByDescending(selector) else compareBy(selector)

@@ -57,10 +57,11 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.presentation.common.EmptyListView
+import luci.sixsixsix.powerampache2.presentation.common.ListSortHeader
 import luci.sixsixsix.powerampache2.presentation.common.LoadingScreen
 import luci.sixsixsix.powerampache2.presentation.destinations.AlbumDetailScreenDestination
 import luci.sixsixsix.powerampache2.presentation.screens.albums.components.AlbumItem
-import luci.sixsixsix.powerampache2.presentation.screens.albums.components.AlbumsGridHeader
+import luci.sixsixsix.powerampache2.domain.models.AlbumSortOrder
 import kotlin.math.abs
 
 const val GRID_ITEMS_ROW = 2
@@ -108,11 +109,13 @@ fun AlbumsScreen(
     }
 
     Column(modifier = modifier) {
-        AlbumsGridHeader(
+        ListSortHeader(
             isHeaderVisible = (isHeaderVisible) || (state.isLoading.not() && state.albums.isEmpty()),
             isLoading = state.isLoading,
             currentSortSelection = state.sort,
             currentDirection = state.order,
+            options = AlbumSortOrder.entries,
+            optionLabel = { albumSortOrderToLocalizedString(it) },
             sortMenuExpanded = sortMenuExpanded,
             sortDirectionExpanded = sortDirectionExpanded,
             onSortSelection = { newSortOrder ->
@@ -174,6 +177,17 @@ fun AlbumsScreen(
             LoadingView(modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
+}
+
+@Composable
+private fun albumSortOrderToLocalizedString(selection: AlbumSortOrder) = when (selection) {
+    AlbumSortOrder.NAME -> stringResource(R.string.albums_sortOrder_name)
+    AlbumSortOrder.YEAR -> stringResource(R.string.albums_sortOrder_year)
+    AlbumSortOrder.ARTIST -> stringResource(R.string.albums_sortOrder_artist)
+    AlbumSortOrder.RATING -> stringResource(R.string.albums_sortOrder_rating)
+    AlbumSortOrder.AVERAGE_RATING -> stringResource(R.string.albums_sortOrder_averageRating)
+    AlbumSortOrder.LIKED -> stringResource(R.string.sortOrder_liked)
+    AlbumSortOrder.LIKED_RATING -> stringResource(R.string.sortOrder_likedRating)
 }
 
 @Composable

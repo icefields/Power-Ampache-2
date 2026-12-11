@@ -22,14 +22,11 @@
 package luci.sixsixsix.powerampache2.data.offlinemode
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
-import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.data.local.MusicDatabase
 import luci.sixsixsix.powerampache2.data.local.entities.AlbumEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toAlbum
 import luci.sixsixsix.powerampache2.di.OfflineModeDataSource
-import luci.sixsixsix.powerampache2.domain.common.sanitizeSortTerm
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsOfflineDataSource
 import luci.sixsixsix.powerampache2.domain.errors.NullDataException
 import luci.sixsixsix.powerampache2.domain.models.Album
@@ -67,9 +64,19 @@ class AlbumsOfflineDataSourceImpl @Inject constructor(db: MusicDatabase): Albums
             )
         }
 
-        sortAlbums(albumsList, sort, order)
+        // the query was accepted but never applied: offline search must filter too
+        val result = if (query.isBlank()) {
+            albumsList
+        } else {
+            albumsList.filter {
+                it.name.contains(query, ignoreCase = true) ||
+                    it.artist.name.contains(query, ignoreCase = true)
+            }.toMutableList()
+        }
 
-        return albumsList.toList()
+        sortAlbums(result, sort, order)
+
+        return result.toList()
     }
 
     @Throws(NullDataException::class)
@@ -77,14 +84,7 @@ class AlbumsOfflineDataSourceImpl @Inject constructor(db: MusicDatabase): Albums
         ?: throw NullDataException("getAlbumFromId OFFLINE DATA, cannot find album data in internal db")
 
     private fun sortAlbums(albumsList: MutableList<Album>, sort: AlbumSortOrder, order: SortOrder) {
-        when(sort) {
-            AlbumSortOrder.NAME -> albumsList.sortBy { sanitizeSortTerm(it.name) }
-            AlbumSortOrder.YEAR -> albumsList.sortBy { it.year }
-            AlbumSortOrder.ARTIST -> albumsList.sortBy { sanitizeSortTerm(it.artist.name.lowercase()) }
-            AlbumSortOrder.RATING -> albumsList.sortBy { it.rating }
-            AlbumSortOrder.AVERAGE_RATING -> albumsList.sortBy { it.averageRating }
-        }
-
-        if (order == SortOrder.DESC) { albumsList.reverse() }
+        // shared domain comparator: same ordering as online mode, LIKED variants included
+        albumsList.sortWith(sort.comparator(order))
     }
 }

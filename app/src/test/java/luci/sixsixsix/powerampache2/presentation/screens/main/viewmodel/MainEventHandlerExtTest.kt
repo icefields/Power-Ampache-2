@@ -25,6 +25,7 @@ import android.app.Application
 import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -227,6 +228,13 @@ class MainEventHandlerExtTest {
 
     @After
     fun tearDown() {
+        // cancel the view model's scope BEFORE resetting Main: a pending
+        // search/delay job would otherwise resume after resetMain and crash
+        // the NEXT test with "uncaught exceptions before test started"
+        if (::viewModel.isInitialized) {
+            viewModel.viewModelScope.cancel()
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
         trackerScope.cancel()
         Dispatchers.resetMain()
         unmockkAll()

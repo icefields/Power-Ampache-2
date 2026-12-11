@@ -292,6 +292,16 @@
     <string name="albums_sortOrder_artist">演出者</string>
     <string name="albums_sortOrder_rating">評分</string>
     <string name="albums_sortOrder_averageRating">平均評分</string>
+    <string name="sortOrder_liked">喜歡</string>
+    <string name="sortOrder_likedRating">喜歡 + 評分</string>
+    <string name="artists_sortOrder_albumCount">專輯數量</string>
+    <string name="artists_sortOrder_songCount">歌曲數量</string>
+    <string name="artists_sortOrder_yearFormed">成立年份</string>
+    <string name="playlists_sortOrder_owner">擁有者</string>
+    <string name="playlists_sortOrder_items">歌曲數量</string>
+    <string name="playlists_sortOrder_type">公開 / 私密</string>
+    <string name="playlists_sortOrder_owned">我的</string>
+    <string name="sortOrder_default">預設</string>
 
     <string name="albums_emptyView_warning">沒有可顯示的專輯</string>
 

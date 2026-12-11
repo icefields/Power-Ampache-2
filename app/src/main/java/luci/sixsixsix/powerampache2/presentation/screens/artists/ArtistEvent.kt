@@ -21,8 +21,13 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.artists
 
+import luci.sixsixsix.powerampache2.domain.models.ArtistSortOrder
+import luci.sixsixsix.powerampache2.domain.models.SortOrder
+
 sealed class ArtistEvent {
     data object Refresh: ArtistEvent()
     data class OnSearchQueryChange(val query: String): ArtistEvent()
     data class OnBottomListReached(val currentIndex: Int): ArtistEvent()
+    data class OnSortOrder(val sortOrder: ArtistSortOrder): ArtistEvent()
+    data class OnSortDirection(val sortDirection: SortOrder): ArtistEvent()
 }
