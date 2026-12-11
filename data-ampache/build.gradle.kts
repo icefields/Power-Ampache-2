@@ -35,6 +35,10 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+    // the exported Room schemas are the assets MigrationTestHelper reads a database version from
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -108,4 +112,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.room.testing)
+    // the device tests run suspend calls inside kotlinx.coroutines.test.runTest
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    // the test app carries the WorkManager that hilt-work pulls in, too old for a
+    // target SDK of 31 or higher (it crashes at start while checking for a force stop)
+    androidTestImplementation(libs.androidx.work.runtime.ktx)
 }

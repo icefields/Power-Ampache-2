@@ -22,6 +22,7 @@
 package luci.sixsixsix.powerampache2.data.utils
 
 import java.io.File
+import java.net.URI
 
 /**
  * Turns a stored local path into a URI the player can open.
@@ -43,5 +44,22 @@ object PlayUri {
             // File.toURI() emits the RFC-legal single-slash "file:/" form;
             // normalize to the canonical "file:///" of Uri.fromFile.
             .replaceFirst(Regex("^file:/"), "file:///")
+    }
+
+    /**
+     * The file a stored local path or the `file://` URI [fromLocalPath] built from it points to,
+     * or null when the value is anything else (a `content://` URI of a custom download folder, a
+     * remote address).
+     */
+    fun toFileOrNull(storedPathOrUri: String): File? = when {
+        storedPathOrUri.startsWith("content://") -> null
+        storedPathOrUri.startsWith("http://") || storedPathOrUri.startsWith("https://") -> null
+        storedPathOrUri.startsWith("file:") -> try {
+            File(URI(storedPathOrUri))
+        } catch (e: Exception) {
+            // not a well-formed file URI
+            null
+        }
+        else -> File(storedPathOrUri)
     }
 }

@@ -1,3 +1,6 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+# Local device and test-result state of Android Studio, never version them
+/deploymentTargetSelector.xml
+/androidTestResultsUserPreferences.xml

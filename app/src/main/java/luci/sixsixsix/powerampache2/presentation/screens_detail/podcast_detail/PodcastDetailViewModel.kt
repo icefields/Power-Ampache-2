@@ -101,7 +101,12 @@ class PodcastDetailViewModel @Inject constructor(
                     result.data?.let { episodes.value = it }
                     paging.onResult(offset, result.networkData, cachedCount = result.data?.size ?: 0)
                 }
-                is Resource.Error -> state = state.copy(isLoading = false, isFetchingMore = false)
+                is Resource.Error -> {
+                    // stop paging: the bottom trigger restarts whenever the loading flags
+                    // reset, so a failed request would be repeated without end otherwise
+                    paging.onLoadFailed()
+                    state = state.copy(isLoading = false, isFetchingMore = false)
+                }
                 is Resource.Loading -> {
                     state = state.copy(isLoading = result.isLoading)
                     if (!result.isLoading) state = state.copy(isFetchingMore = false)

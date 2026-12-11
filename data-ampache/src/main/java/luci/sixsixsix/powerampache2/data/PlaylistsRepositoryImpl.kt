@@ -611,32 +611,38 @@ class PlaylistsRepositoryImpl @Inject constructor(
             }
         } else tracks
 
-        api.editPlaylist(
-            authKey = authToken(),
-            playlistId = playlistId,
-            items = commaSeparatedIds,
-            tracks = commaSeparatedTracks,
-            name = playlistName
-        ).apply {
-            error?.let { throw(MusicException(it.toError())) }
-            if (success != null) {
-
-                // insert changes into database
-                dao.clearPlaylistSongs(playlistId)
-                getCurrentCredentials().let { cred ->
-                    dao.insertPlaylistSongs(PlaylistSongEntity.newEntries(
-                        songs = items,
-                        playlistId = playlistId,
-                        username = cred.username,
-                        serverUrl = cred.serverUrl
-                    ))
+        // Every song that left the playlist was removed above, by song id: a playlist
+        // without songs has nothing left to write. The edit call would carry no
+        // (song, track) pair and the unchanged name only. Current Ampache versions answer
+        // that with an error although the playlist is already empty, and the user would
+        // see a failure for a playlist that was emptied.
+        if (items.isNotEmpty()) {
+            api.editPlaylist(
+                authKey = authToken(),
+                playlistId = playlistId,
+                items = commaSeparatedIds,
+                tracks = commaSeparatedTracks,
+                name = playlistName
+            ).apply {
+                error?.let { throw(MusicException(it.toError())) }
+                if (success == null) {
+                    throw Exception("error getting a response from editPlaylist call")
                 }
-
-                emit(Resource.Success(data = Any(), networkData = Any()))
-            } else {
-                throw Exception("error getting a response from editPlaylist call")
             }
         }
+
+        // insert changes into database
+        dao.clearPlaylistSongs(playlistId)
+        getCurrentCredentials().let { cred ->
+            dao.insertPlaylistSongs(PlaylistSongEntity.newEntries(
+                songs = items,
+                playlistId = playlistId,
+                username = cred.username,
+                serverUrl = cred.serverUrl
+            ))
+        }
+
+        emit(Resource.Success(data = Any(), networkData = Any()))
 
         emit(Resource.Loading(false))
     }.catch { e -> errorHandler("editPlaylist()", e, this) }

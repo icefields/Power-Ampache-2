@@ -38,6 +38,15 @@ internal class EpisodePaging {
     }
 
     /**
+     * A load failed: paging stops until [reset]. The bottom trigger of the screen restarts
+     * whenever the loading flags reset, so an accepted trigger would repeat the failing
+     * request without end. A refresh, or opening the page again, starts the paging again.
+     */
+    fun onLoadFailed() {
+        isEndReached = true
+    }
+
+    /**
      * A result for the page at [offset]. [networkData] is null for a cached or an offline result,
      * and [cachedCount] is the number of episodes that result shows.
      */

@@ -277,10 +277,11 @@ class SimpleMediaServiceHandler @Inject constructor(
     }
 
     private fun stopCoroutines() {
-        // playback ended: a pending resume lookup is void and the item is final
+        // playback ended: a pending resume lookup is void, but the ended item stays the
+        // current one - rewinding or replaying it must keep saving its position
         pendingResumeJob?.cancel()
         pendingResumeJob = null
-        episodeResumeTracker.onItemStarted(null)
+        episodeResumeTracker.onPlaybackEnded()
         dataSourceErrorCountJob?.cancel()
         dataSourceErrorCountJob = null
         mainCoroutineScope?.cancel()

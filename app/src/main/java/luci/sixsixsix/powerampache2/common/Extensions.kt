@@ -60,16 +60,15 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.common.Constants.PLAY_STORE_URL
+import luci.sixsixsix.powerampache2.data.utils.PlayUri
 import luci.sixsixsix.powerampache2.domain.common.Constants.PLUGIN_CHROMECAST_ACTIVITY_ID
 import luci.sixsixsix.powerampache2.domain.common.Constants.PLUGIN_CHROMECAST_ID
 import luci.sixsixsix.powerampache2.domain.models.Playlist
-import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.models.User
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
-import kotlin.collections.sumOf
 import kotlin.math.absoluteValue
 
 val Int.dpTextUnit: TextUnit
@@ -107,7 +106,10 @@ fun Context.openLinkInBrowser(link: String) =
     )
 
 fun Context.exportSong(mimeType: String?, offlineUri: String) {
-    val fileWithinAppDir = File(offlineUri)
+    // the repository returns the URI the player opens, a file:// one for songs
+    // downloaded to the app storage: export needs the file behind it
+    val fileWithinAppDir = PlayUri.toFileOrNull(offlineUri)
+        ?: throw IllegalArgumentException("exported song is not a file in the app storage")
     val fileUri = FileProvider.getUriForFile(this,
         getString(R.string.sharing_provider_authority),
         fileWithinAppDir
