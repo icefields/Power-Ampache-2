@@ -86,6 +86,7 @@ import luci.sixsixsix.powerampache2.presentation.common.TextWithOverline
 val drawerItems = listOf(
     MainContentMenuItem.Home,
     MainContentMenuItem.Library,
+    MainContentMenuItem.Timeline,
     MainContentMenuItem.Offline,
     MainContentMenuItem.Genres,
     MainContentMenuItem.Plugins,
@@ -95,11 +96,14 @@ val drawerItems = listOf(
 )
 
 /** the podcasts entry shows only if the server reports at least one podcast */
-fun drawerItemsFor(podcastCount: Int): List<MainContentMenuItem> =
-    if (podcastCount <= 0) drawerItems
-    else drawerItems.toMutableList().apply {
-        add(indexOf(MainContentMenuItem.Offline) + 1, MainContentMenuItem.Podcasts)
+fun drawerItemsFor(podcastCount: Int, showTimeline: Boolean = true): List<MainContentMenuItem> {
+    // the timeline is an Ampache feature: Nextcloud has no social wall
+    val items = drawerItems.filter { showTimeline || it != MainContentMenuItem.Timeline }.toMutableList()
+    if (podcastCount > 0) {
+        items.add(items.indexOf(MainContentMenuItem.Offline) + 1, MainContentMenuItem.Podcasts)
     }
+    return items
+}
 
 @Composable
 fun MainDrawer(

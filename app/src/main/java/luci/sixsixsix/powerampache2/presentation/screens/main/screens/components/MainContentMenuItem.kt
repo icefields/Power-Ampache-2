@@ -22,6 +22,7 @@
 package luci.sixsixsix.powerampache2.presentation.screens.main.screens.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LibraryMusic
@@ -50,6 +51,7 @@ sealed class MainContentMenuItem(
                 "home" -> Home
                 "settings" -> Settings
                 "library" -> Library
+                "timeline" -> Timeline
                 "genres" -> Genres
                 "logout" -> Logout
                 "about" -> About
@@ -64,6 +66,7 @@ sealed class MainContentMenuItem(
     data object Home: MainContentMenuItem(id = "home", title = R.string.menu_drawer_home, icon = Icons.Outlined.Home, contentDescription = "home")
     data object Settings: MainContentMenuItem(id = "settings", title = R.string.menu_drawer_settings, icon = Icons.Outlined.Settings, contentDescription = "Settings")
     data object Library: MainContentMenuItem(id = "library", title = R.string.menu_drawer_library, icon = Icons.Outlined.LibraryMusic, contentDescription = "Library")
+    data object Timeline: MainContentMenuItem(id = "timeline", title = R.string.menu_drawer_timeline, icon = Icons.Outlined.Forum, contentDescription = "timeline")
     data object Genres: MainContentMenuItem(id = "genres", title = R.string.menu_drawer_genres, icon = Icons.Outlined.MusicNote, contentDescription = "Genres")
     data object Offline: MainContentMenuItem(id = "offline", title = R.string.menu_drawer_offline, icon = Icons.Outlined.OfflineBolt, contentDescription = "Offline Songs")
     data object Podcasts: MainContentMenuItem(id = "podcasts", title = R.string.menu_drawer_podcasts, icon = Icons.Outlined.Podcasts, contentDescription = "Podcasts")

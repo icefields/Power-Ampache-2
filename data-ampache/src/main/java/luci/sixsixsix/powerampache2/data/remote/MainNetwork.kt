@@ -35,6 +35,7 @@ import luci.sixsixsix.powerampache2.data.remote.dto.AmpachePreferenceResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.ArtistDto
 import luci.sixsixsix.powerampache2.data.remote.dto.ArtistsResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.AuthDto
+import luci.sixsixsix.powerampache2.data.remote.dto.FollowResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.GenresResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.GoodbyeDto
 import luci.sixsixsix.powerampache2.data.remote.dto.Pa2ConfigDto
@@ -47,6 +48,7 @@ import luci.sixsixsix.powerampache2.data.remote.dto.ShareDto
 import luci.sixsixsix.powerampache2.data.remote.dto.SongDto
 import luci.sixsixsix.powerampache2.data.remote.dto.SongsResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.SuccessResponse
+import luci.sixsixsix.powerampache2.data.remote.dto.TimelineResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.UserDto
 import luci.sixsixsix.powerampache2.domain.models.PlaylistType
 import okhttp3.ResponseBody
@@ -107,6 +109,57 @@ interface MainNetwork {
         @Query("username") username: String? = null
     ): UserDto
 
+    // ---- TIMELINE ----
+    // 'filter' and 'username' are both sent: servers before 7.9.0 read the user name from
+    // 'username', newer ones read 'filter' first
+    @GET("json.server.php?action=timeline")
+    suspend fun getTimeline(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+        @Query("username") username: String? = null,
+        @Query("limit") limit: Int = 0,
+        @Query("since") since: Int = 0
+    ): TimelineResponse
+
+    @GET("json.server.php?action=friends_timeline")
+    suspend fun getFriendsTimeline(
+        @Query("auth") authKey: String,
+        @Query("limit") limit: Int = 0,
+        @Query("since") since: Int = 0
+    ): TimelineResponse
+
+    @GET("json.server.php?action=users")
+    suspend fun getUsers(
+        @Query("auth") authKey: String,
+        @Query("offset") offset: Int = 0,
+        @Query("limit") limit: Int = 0
+    ): FollowResponse
+
+    @GET("json.server.php?action=followers")
+    suspend fun getFollowers(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+        @Query("username") username: String? = null,
+        @Query("offset") offset: Int = 0,
+        @Query("limit") limit: Int = 0
+    ): FollowResponse
+
+    @GET("json.server.php?action=following")
+    suspend fun getFollowing(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+        @Query("username") username: String? = null,
+        @Query("offset") offset: Int = 0,
+        @Query("limit") limit: Int = 0
+    ): FollowResponse
+
+    @GET("json.server.php?action=toggle_follow")
+    suspend fun toggleFollow(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+        @Query("username") username: String? = null
+    ): SuccessResponse
+
     @GET("json.server.php?action=search_songs")
     suspend fun getSongs(
         @Query("auth") authKey: String,
@@ -121,6 +174,12 @@ interface MainNetwork {
         @Query("auth") authKey: String,
         @Query("filter") filter: String? = null,
     ): SongDto
+
+    @GET("json.server.php?action=album")
+    suspend fun getAlbum(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+    ): AlbumDto
 
     @GET("json.server.php?action=albums")
     suspend fun getAlbums(
