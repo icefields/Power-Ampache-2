@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,7 @@ fun TimelineUserListScreen(
     viewModel: TimelineUserListViewModel = hiltViewModel()
 ) {
     val users by viewModel.users.collectAsStateWithLifecycle()
+    val pictures by viewModel.pictures.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -87,7 +89,16 @@ fun TimelineUserListScreen(
                         .clickable { navigator.navigate(TimelineUserScreenDestination(username = user.username)) }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    InitialAvatar(name = user.username, imageUrl = null, size = 40.dp)
+                    LaunchedEffect(user.id) {
+                        if (user.id !in pictures && user.username.isNotBlank()) {
+                            viewModel.loadPicture(user.id, user.username)
+                        }
+                    }
+                    InitialAvatar(
+                        name = user.username,
+                        imageUrl = pictures[user.id]?.takeIf { it.isNotBlank() },
+                        size = 40.dp
+                    )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(text = user.username, style = MaterialTheme.typography.bodyLarge)
                 }

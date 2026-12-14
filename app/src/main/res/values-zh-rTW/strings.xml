@@ -323,4 +323,50 @@
     <string name="offline_downloaded_episodes">已下載的單集（%1$d）</string>
     <string name="downloaded_episodes_title">已下載的單集</string>
     <string name="podcast_episodes_empty">沒有單集</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="about_github">Github</string>
+    <string name="about_mastodon">Mastodon</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="patreon_contentDescription">Patreon</string>
+    <string name="bmac_contentDescription">@string/bmac_btn_text</string>
+    <string name="telegram_contentDescription">@string/about_telegram</string>
+    <string name="mastodon_contentDescription">@string/about_mastodon</string>
+    <string name="about_matrix">Matrix 空間</string>
+    <string name="about_telegram_chat">Telegram 聊天室</string>
+    <string name="podcast_episode_download_error">下載 %1$s 時發生錯誤</string>
+    <string name="podcast_episode_delete_error">刪除 %1$s 時發生錯誤</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">時間軸</string>
+    <string name="timeline_following">追蹤中 (%1$d)</string>
+    <string name="timeline_followers">粉絲 (%1$d)</string>
+    <string name="timeline_follow">追蹤</string>
+    <string name="timeline_unfollow">取消追蹤</string>
+    <string name="timeline_load_more">載入更多</string>
+    <string name="timeline_loading_more">載入中…</string>
+    <string name="timeline_empty">這裡還沒有內容。收聽音樂並追蹤其他人，動態就會出現在這裡。</string>
+    <string name="timeline_private">該使用者沒有公開的動態。</string>
+    <string name="timeline_action_play">%1$s 聽了 %2$s</string>
+    <string name="timeline_action_rating">%1$s 評價了 %2$s</string>
+    <string name="timeline_action_like">%1$s 喜歡了 %2$s</string>
+    <string name="timeline_action_follow">%1$s 開始追蹤 %2$s</string>
+    <string name="timeline_action_shout">%1$s 評論了 %2$s</string>
+    <string name="timeline_action_upload">%1$s 上傳了 %2$s</string>
+    <string name="timeline_action_unknown">%1$s 對 %2$s 執行了 %3$s</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">歌曲</string>
+    <string name="timeline_type_album">專輯</string>
+    <string name="timeline_type_artist">演出者</string>
+    <string name="timeline_type_video">影片</string>
+    <string name="timeline_type_podcast_episode">單集</string>
+    <string name="timeline_type_user">使用者</string>
+    <string name="timeline_type_object">項目</string>
+    <string name="timeline_last_seen">最後上線：%1$s</string>
+    <string name="timeline_member_since">註冊時間：%1$s</string>
+    <string name="timeline_website">網站：%1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">動態</string>
+    <string name="timeline_tab_users">使用者</string>
+    <string name="timeline_users_hint">尋找想追蹤的人。他們的動態會顯示在這裡。</string>
+    <string name="timeline_users_empty">此伺服器上沒有其他使用者。</string>
 </resources>

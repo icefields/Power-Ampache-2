@@ -342,7 +342,7 @@
     <string name="timeline_following">Following (%1$d)</string>
     <string name="timeline_followers">Followers (%1$d)</string>
     <string name="timeline_follow">Follow</string>
-    <string name="timeline_unfollow">Stop following</string>
+    <string name="timeline_unfollow">Unfollow</string>
     <string name="timeline_load_more">Load more</string>
     <string name="timeline_loading_more">Loading…</string>
     <string name="timeline_empty">Nothing here yet. Listen to music and follow people to fill this wall.</string>

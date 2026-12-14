@@ -31,16 +31,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
@@ -57,6 +67,8 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineObjectType
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemEvent
 import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemMain
+import luci.sixsixsix.powerampache2.presentation.models.TimelineActionIcon
+import luci.sixsixsix.powerampache2.presentation.models.actionIcon
 import luci.sixsixsix.powerampache2.presentation.models.openTarget
 import luci.sixsixsix.powerampache2.presentation.models.toSongUI
 import luci.sixsixsix.powerampache2.ui.theme.additionalColours
@@ -117,12 +129,21 @@ fun TimelineActivityItem(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                // the kind of action at a glance: a note, a heart, a star, a person with a plus, a speech bubble
+                Icon(
+                    imageVector = actionImage(activity.actionIcon()),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
             }
             if (song != null) {
                 SongItemMain(
                     song = song,
                     songItemEventListener = onSongEvent,
-                    modifier = Modifier.padding(horizontal = 6.dp).clickable { onObjectClick(activity) },
+                    modifier = Modifier.padding(start = 6.dp).clickable { onObjectClick(activity) },
                     isLandscape = isLandscape,
                     showDownloadedSongMarker = false
                 )
@@ -188,6 +209,17 @@ fun TimelineActivityItem(
             //HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
+}
+
+/** the picture of each kind of action */
+private fun actionImage(icon: TimelineActionIcon): ImageVector = when (icon) {
+    TimelineActionIcon.NOTE -> Icons.Filled.MusicNote
+    TimelineActionIcon.HEART -> Icons.Filled.Favorite
+    TimelineActionIcon.STAR -> Icons.Filled.Star
+    TimelineActionIcon.FOLLOW -> Icons.Filled.PersonAdd
+    TimelineActionIcon.COMMENT -> Icons.AutoMirrored.Filled.Comment
+    TimelineActionIcon.UPLOAD -> Icons.Filled.FileUpload
+    TimelineActionIcon.OTHER -> Icons.Outlined.HelpOutline
 }
 
 /** the sentence of an entry: the user, what they did, and the object of the action */
