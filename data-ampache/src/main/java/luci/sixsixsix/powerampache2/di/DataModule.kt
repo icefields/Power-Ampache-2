@@ -3,7 +3,9 @@ package luci.sixsixsix.powerampache2.di
 import android.app.Application
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.room.Room
 import coil3.ImageLoader
@@ -26,6 +28,7 @@ import luci.sixsixsix.powerampache2.data.local.MusicDatabase
 import luci.sixsixsix.powerampache2.data.mapping.AmpacheDateMapper
 import luci.sixsixsix.powerampache2.data.remote.AmpacheOkHttpClientBuilder
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
+import luci.sixsixsix.powerampache2.data.remote.StreamAuthResolver
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork.Companion.BASE_URL
 import luci.sixsixsix.powerampache2.domain.SleepTimerEventBus
 import luci.sixsixsix.powerampache2.domain.common.Constants.TIMEOUT_CONNECTION_S
@@ -116,6 +119,18 @@ object DataModule {
     @Provides
     fun provideDataSourceFactory(
         @ApplicationContext context: Context,
+        sharedPreferencesManager: SharedPreferencesManager,
+        ampacheOkHttpClientBuilder: AmpacheOkHttpClientBuilder,
+        musicDatabase: MusicDatabase
+    ): DataSource.Factory = ResolvingDataSource.Factory(
+        upstreamDataSourceFactory(context, sharedPreferencesManager, ampacheOkHttpClientBuilder),
+        // a queued stream link can outlive its session: its token is renewed when it is opened
+        StreamAuthResolver(musicDatabase)
+    )
+
+    /** the data source of the player, before the session token renewal */
+    private fun upstreamDataSourceFactory(
+        context: Context,
         sharedPreferencesManager: SharedPreferencesManager,
         ampacheOkHttpClientBuilder: AmpacheOkHttpClientBuilder
     ) = if (sharedPreferencesManager.useOkHttpForExoPlayer) {

@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -25,7 +25,7 @@ class PlayerManager @OptIn(UnstableApi::class)
     @ApplicationContext val context: Context,
     private val audioAttributes: AudioAttributes,
     private val sharedPreferencesManager: SharedPreferencesManager,
-    private val dataSourceFactory: DefaultDataSource.Factory,
+    private val dataSourceFactory: DataSource.Factory,
     private val cache: SimpleCache
 ) {
     private var _player: ExoPlayer? = null
