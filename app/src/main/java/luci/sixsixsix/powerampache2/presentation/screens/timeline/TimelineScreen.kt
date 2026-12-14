@@ -23,6 +23,7 @@ package luci.sixsixsix.powerampache2.presentation.screens.timeline
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
+import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.presentation.screens.timeline.components.TimelineUserRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -161,7 +162,12 @@ private fun TimelineWall(
             items(state.activities, key = { it.id }) { activity ->
                 TimelineActivityItem(
                     activity = activity,
-                    avatarUrl = state.user?.art?.takeIf { activity.user.id == state.user?.id },
+                    avatarUrl = state.pictureOf(activity.user),
+                    pictureKnown = activity.user.id in state.userPictures || activity.user.id == state.user?.id,
+                    onLoadPicture = { onEvent(TimelineEvent.LoadPicture(activity.user.id, activity.user.username)) },
+                    objectPictureUrl = state.pictureOf(TimelineUser(activity.objectId, activity.objectTitle)),
+                    objectPictureKnown = activity.objectId in state.userPictures || activity.objectId == state.user?.id,
+                    onLoadObjectPicture = { onEvent(TimelineEvent.LoadPicture(activity.objectId, activity.objectTitle)) },
                     isLandscape = isLandscape,
                     onUserClick = { user -> userPage(user.username, navigator) },
                     onObjectClick = { entry -> openObject(entry, state, navigator, mainViewModel) },
@@ -221,6 +227,9 @@ private fun TimelineUsers(
                 user = user,
                 isFollowed = state.isFollowed(user),
                 isLoading = state.userFollowLoading == user.username,
+                pictureUrl = state.userPictures[user.id]?.takeIf { it.isNotBlank() },
+                pictureKnown = user.id in state.userPictures,
+                onLoadPicture = { onEvent(TimelineEvent.LoadPicture(user.id, user.username)) },
                 onToggleFollow = { onEvent(TimelineEvent.ToggleFollowFor(user.username)) },
                 onOpen = { userPage(user.username, navigator) }
             )

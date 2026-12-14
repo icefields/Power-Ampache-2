@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -55,8 +56,14 @@ fun TimelineUserRow(
     isLoading: Boolean,
     onToggleFollow: () -> Unit,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pictureUrl: String? = null,
+    pictureKnown: Boolean = true,
+    onLoadPicture: () -> Unit = {}
 ) {
+    LaunchedEffect(user.id) {
+        if (!pictureKnown && user.username.isNotBlank()) onLoadPicture()
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -65,7 +72,7 @@ fun TimelineUserRow(
                 .clickable(onClick = onOpen)
                 .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            InitialAvatar(name = user.username, imageUrl = null, size = 40.dp)
+            InitialAvatar(name = user.username, imageUrl = pictureUrl, size = 40.dp)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = user.username,
@@ -83,6 +90,9 @@ fun TimelineUserRow(
                 }
             }
         }
-        HorizontalDivider(modifier = Modifier.padding(start = 68.dp))
+        if (SHOW_SEPARATOR) HorizontalDivider(modifier = Modifier.padding(start = 68.dp))
     }
 }
+
+/** draw a line between two users: off for now, set it to true to have the lines back */
+private const val SHOW_SEPARATOR = false

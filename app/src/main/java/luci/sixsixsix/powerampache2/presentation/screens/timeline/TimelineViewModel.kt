@@ -37,6 +37,7 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineFeed
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineActivitiesUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.timeline.TimelineActivitiesFlowUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowersUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowingUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineUserProfileUseCase
@@ -53,6 +54,7 @@ import javax.inject.Inject
 class TimelineViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getActivities: GetTimelineActivitiesUseCase,
+    private val getActivitiesFlow: TimelineActivitiesFlowUseCase,
     private val getUserProfile: GetTimelineUserProfileUseCase,
     private val getFollowing: GetTimelineFollowingUseCase,
     private val getFollowers: GetTimelineFollowersUseCase,
@@ -71,6 +73,7 @@ class TimelineViewModel @Inject constructor(
     init {
         loadProfile()
         loadLists()
+        observeWall()
         loadWall(since = 0L)
         loadUsers(offset = 0)
     }
@@ -88,6 +91,7 @@ class TimelineViewModel @Inject constructor(
             loadUsers(offset = state.users.size)
         }
         is TimelineEvent.ToggleFollowFor -> followOrUnfollow(event.username)
+        is TimelineEvent.LoadPicture -> loadPicture(event.userId, event.username)
         }
     }
 
@@ -101,40 +105,59 @@ class TimelineViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The lists of the page: who the user follows and who follows them. The list of
-     * who the current user follows also says whether the user of this page is followed.
-     */
-    private fun loadLists() = viewModelScope.launch {
-        launch {
-            getFollowing(username).collect { result ->
-                if (result is Resource.Success) {
-                    val following = result.data.orEmpty()
-                    state = state.copy(
-                        following = following,
-                        myFollowing = if (isOwnPage) following else state.myFollowing
-                    )
-                    nameFollowedUsers()
-                }
-            }
-        }
-        launch {
-            getFollowers(username).collect { result ->
-                if (result is Resource.Success) {
-                    state = state.copy(followers = result.data.orEmpty())
-                    nameFollowedUsers()
-                }
-            }
-        }
+    /** the lists of the page: who the user of the page follows and who follows them */
+    private fun loadLists() {
+        loadMyFollowing()
+        loadPageLists()
+    }
+
+    private fun loadPageLists() {
+        // on the page of the current user, who they follow is the list below
         if (!isOwnPage) {
-            launch {
-                getFollowing("").collect { result ->
+            viewModelScope.launch {
+                getFollowing(username).collect { result ->
                     if (result is Resource.Success) {
-                        state = state.copy(myFollowing = result.data.orEmpty())
+                        state = state.copy(following = result.data.orEmpty())
                         nameFollowedUsers()
                     }
                 }
             }
+        }
+        loadPageFollowers()
+    }
+
+    private fun loadPageFollowers() = viewModelScope.launch {
+        getFollowers(username).collect { result ->
+            if (result is Resource.Success) {
+                state = state.copy(followers = result.data.orEmpty())
+                nameFollowedUsers()
+            }
+        }
+    }
+
+    /**
+     * Who the current user follows. On their own page it is also the list of the page, and
+     * it says whether the user of another page is followed.
+     */
+    private fun loadMyFollowing() = viewModelScope.launch {
+        getFollowing("").collect { result ->
+            if (result is Resource.Success) {
+                val following = result.data.orEmpty()
+                state = state.copy(myFollowing = following, following = if (isOwnPage) following else state.following)
+                nameFollowedUsers()
+            }
+        }
+    }
+
+    /**
+     * The wall is the cache of the phone, read live. Every change of the cache shows at
+     * once: a refresh, an older page, the name or the image of an object, and the activity
+     * of a user who was just followed.
+     */
+    private fun observeWall() = viewModelScope.launch {
+        getActivitiesFlow(state.scope).collect { wall ->
+            state = state.copy(activities = wall)
+            nameFollowedUsers()
         }
     }
 
@@ -156,16 +179,14 @@ class TimelineViewModel @Inject constructor(
         if (since > 0L) state = state.copy(isFetchingMore = true)
         getActivities(state.scope, username, fetchRemote = true, since = since).collect { result ->
             when (result) {
-                is Resource.Success -> result.data?.let { wall ->
+                is Resource.Success -> {
                     // a page that adds nothing is the end of the wall
                     state = state.copy(
-                        activities = wall,
                         isLoading = false,
                         isFetchingMore = false,
-                        isEndReached = since > 0L && wall.size == sizeBefore,
+                        isEndReached = since > 0L && (result.data?.size ?: 0) == sizeBefore,
                         errorMessage = ""
                     )
-                    nameFollowedUsers()
                 }
                 is Resource.Error -> state = state.copy(
                     isLoading = false, isFetchingMore = false, errorMessage = result.message.orEmpty()
@@ -181,23 +202,18 @@ class TimelineViewModel @Inject constructor(
         toggleFollow(username).collect { result ->
             when (result) {
                 is Resource.Success -> {
-                    // the server only confirms the switch, so the current state comes from the list
+                    // the server only confirms the switch, so the current state comes from the lists
                     state = state.copy(isFollowLoading = false, userFollowLoading = "")
                     loadMyFollowing()
+                    // the user of the page gains a follower, or loses one
+                    loadPageFollowers()
+                    // the wall of the current user is made of the activity of the followed users
+                    if (isOwnPage) loadWall(since = 0L)
                 }
                 is Resource.Error -> state = state.copy(
                     isFollowLoading = false, userFollowLoading = "", errorMessage = result.message.orEmpty()
                 )
                 is Resource.Loading -> Unit
-            }
-        }
-    }
-
-    private fun loadMyFollowing() = viewModelScope.launch {
-        getFollowing("").collect { result ->
-            if (result is Resource.Success) {
-                state = state.copy(myFollowing = result.data.orEmpty())
-                nameFollowedUsers()
             }
         }
     }
@@ -218,6 +234,27 @@ class TimelineViewModel @Inject constructor(
                     )
                 }
                 is Resource.Error -> state = state.copy(isUsersLoading = false, errorMessage = result.message.orEmpty())
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+    private val picturesAsked = mutableSetOf<String>()
+
+    /**
+     * The picture of a user. The server sends the picture with the profile only, not with
+     * the entries of the wall or the lists, so every user on screen is asked for once.
+     */
+    private fun loadPicture(userId: String, username: String) = viewModelScope.launch {
+        if (userId.isBlank() || username.isBlank()) return@launch
+        if (state.userPictures.containsKey(userId) || !picturesAsked.add(userId)) return@launch
+        getUserProfile(username).collect { result ->
+            when (result) {
+                is Resource.Success -> result.data?.let { user ->
+                    state = state.copy(userPictures = state.userPictures + (userId to user.art))
+                }
+                // a failed request may be asked for again
+                is Resource.Error -> picturesAsked.remove(userId)
                 is Resource.Loading -> Unit
             }
         }

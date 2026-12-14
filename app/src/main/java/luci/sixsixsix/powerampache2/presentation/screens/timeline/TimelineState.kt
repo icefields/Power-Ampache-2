@@ -46,6 +46,8 @@ data class TimelineState(
     val isUsersEndReached: Boolean = false,
     /** the name of the user whose follow switch is running on the Users tab, blank for none */
     val userFollowLoading: String = "",
+    /** the picture of a user by their id: the wall and the lists only carry the name. Blank = no picture */
+    val userPictures: Map<String, String> = emptyMap(),
     val errorMessage: String = "",
 ) {
     /** whether the current user follows the user of this page; not asked on the page of the current user */
@@ -53,7 +55,16 @@ data class TimelineState(
         get() = if (isOwnPage || user == null) null else
             myFollowing.any { it.id == user.id || it.username.equals(user.username, ignoreCase = true) }
 
-    /** whether the current user follows [user]: the list of followed users says so */
+    /**
+     * The picture of a user: the one learned for them, or the picture of the profile when
+     * the user is the one of this page. Null when there is no picture.
+     */
+    fun pictureOf(who: TimelineUser): String? {
+        val learned = userPictures[who.id]?.takeIf { it.isNotBlank() }
+        val own = this.user
+        return learned ?: own?.art?.takeIf { it.isNotBlank() && own.id == who.id }
+    }
+
     fun isFollowed(user: TimelineUser): Boolean = myFollowing.any {
         it.id == user.id || it.username.equals(user.username, ignoreCase = true)
     }

@@ -23,19 +23,33 @@ package luci.sixsixsix.powerampache2.presentation.screens.timeline.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.TimelineAction
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
@@ -45,6 +59,7 @@ import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemEvent
 import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemMain
 import luci.sixsixsix.powerampache2.presentation.models.openTarget
 import luci.sixsixsix.powerampache2.presentation.models.toSongUI
+import luci.sixsixsix.powerampache2.ui.theme.additionalColours
 
 /**
  * One entry of the wall: who did what, and the object of the action. A song is shown as
@@ -57,46 +72,121 @@ fun TimelineActivityItem(
     isLandscape: Boolean,
     onUserClick: (TimelineUser) -> Unit,
     onObjectClick: (TimelineActivity) -> Unit,
-    onSongEvent: (SongItemEvent) -> Unit
+    onSongEvent: (SongItemEvent) -> Unit,
+    pictureKnown: Boolean = true,
+    onLoadPicture: () -> Unit = {},
+    /** the picture of the followed user of a follow entry */
+    objectPictureUrl: String? = null,
+    objectPictureKnown: Boolean = true,
+    onLoadObjectPicture: () -> Unit = {}
 ) {
     val song = activity.toSongUI()
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onUserClick(activity.user) }
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            InitialAvatar(name = activity.user.username, imageUrl = avatarUrl, size = 28.dp)
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = sentence(activity),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
-            )
+    val type = TimelineObjectType.fromRaw(activity.objectType)
+    val canOpen = activity.openTarget() !is luci.sixsixsix.powerampache2.presentation.models.TimelineOpenTarget.None
+    LaunchedEffect(activity.user.id) {
+        if (!pictureKnown && activity.user.username.isNotBlank()) onLoadPicture()
+    }
+    LaunchedEffect(activity.objectId) {
+        if (type == TimelineObjectType.USER && !objectPictureKnown && activity.objectTitle.isNotBlank()) {
+            onLoadObjectPicture()
         }
-        if (song != null) {
-            SongItemMain(
-                song = song,
-                songItemEventListener = onSongEvent,
-                modifier = Modifier.clickable { onObjectClick(activity) },
-                isLandscape = isLandscape,
-                showDownloadedSongMarker = false
-            )
-        } else {
-            val canOpen = activity.openTarget() !is luci.sixsixsix.powerampache2.presentation.models.TimelineOpenTarget.None
-            Text(
-                text = objectLabel(activity),
-                style = MaterialTheme.typography.bodySmall,
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.additionalColours.surfaceContainer.copy(alpha = 0.7f),
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 56.dp, vertical = 4.dp)
-                    .let { if (canOpen) it.clickable { onObjectClick(activity) } else it }
-            )
+                    .clickable { onUserClick(activity.user) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                InitialAvatar(name = activity.user.username, imageUrl = avatarUrl, size = 28.dp)
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = sentence(activity),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                    fontStyle = FontStyle.Normal,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (song != null) {
+                SongItemMain(
+                    song = song,
+                    songItemEventListener = onSongEvent,
+                    modifier = Modifier.padding(horizontal = 6.dp).clickable { onObjectClick(activity) },
+                    isLandscape = isLandscape,
+                    showDownloadedSongMarker = false
+                )
+            } else if (type == TimelineObjectType.USER && activity.objectTitle.isNotBlank()) {
+                // the user who was followed: their picture or the first letter of their name, and their name
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let { if (canOpen) it.clickable { onObjectClick(activity) } else it }
+                        .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 6.dp)
+                ) {
+                    InitialAvatar(
+                        name = activity.objectTitle,
+                        imageUrl = objectPictureUrl,
+                        size = 40.dp
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = activity.objectTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontSize = 18.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else if (type == TimelineObjectType.ALBUM || type == TimelineObjectType.ARTIST) {
+                // the cover of the album or the picture of the artist, the usual image when there is none
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let { if (canOpen) it.clickable { onObjectClick(activity) } else it }
+                        .padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+                ) {
+                    AsyncImage(
+                        model = activity.imageUrl.ifBlank { null },
+                        placeholder = painterResource(id = R.drawable.placeholder_album),
+                        error = painterResource(id = R.drawable.placeholder_album),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = objectLabel(activity),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else {
+                Text(
+                    text = objectLabel(activity),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 56.dp, vertical = 4.dp)
+                        .let { if (canOpen) it.clickable { onObjectClick(activity) } else it }
+                )
+            }
+            // the line that tells where this entry ends and the next begins
+            //HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
-        // the line that tells where this entry ends and the next begins
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 

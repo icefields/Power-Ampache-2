@@ -37,6 +37,9 @@ sealed interface TimelineEvent {
     /** adds the next page of users to the list */
     data object LoadMoreUsers : TimelineEvent
 
+    /** asks for the picture of a user that is on screen and has none yet */
+    data class LoadPicture(val userId: String, val username: String) : TimelineEvent
+
     /** follows [username], or stops following them when they are followed already */
     data class ToggleFollowFor(val username: String) : TimelineEvent
 }
