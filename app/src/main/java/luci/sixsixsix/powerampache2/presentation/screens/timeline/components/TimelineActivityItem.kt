@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +70,9 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemEvent
 import luci.sixsixsix.powerampache2.presentation.common.songitem.SongItemMain
 import luci.sixsixsix.powerampache2.presentation.models.TimelineActionIcon
+import luci.sixsixsix.powerampache2.presentation.models.formatTimelineDateTime
 import luci.sixsixsix.powerampache2.presentation.models.actionIcon
+import luci.sixsixsix.powerampache2.presentation.models.needsObject
 import luci.sixsixsix.powerampache2.presentation.models.openTarget
 import luci.sixsixsix.powerampache2.presentation.models.toSongUI
 import luci.sixsixsix.powerampache2.ui.theme.additionalColours
@@ -90,13 +94,18 @@ fun TimelineActivityItem(
     /** the picture of the followed user of a follow entry */
     objectPictureUrl: String? = null,
     objectPictureKnown: Boolean = true,
-    onLoadObjectPicture: () -> Unit = {}
+    onLoadObjectPicture: () -> Unit = {},
+    /** asks for the object of this entry while it has no name, or a song has no artist */
+    onCompleteObject: () -> Unit = {}
 ) {
     val song = activity.toSongUI()
     val type = TimelineObjectType.fromRaw(activity.objectType)
     val canOpen = activity.openTarget() !is luci.sixsixsix.powerampache2.presentation.models.TimelineOpenTarget.None
     LaunchedEffect(activity.user.id) {
         if (!pictureKnown && activity.user.username.isNotBlank()) onLoadPicture()
+    }
+    LaunchedEffect(activity.id) {
+        if (activity.needsObject()) onCompleteObject()
     }
     LaunchedEffect(activity.objectId) {
         if (type == TimelineObjectType.USER && !objectPictureKnown && activity.objectTitle.isNotBlank()) {
@@ -121,14 +130,26 @@ fun TimelineActivityItem(
             ) {
                 InitialAvatar(name = activity.user.username, imageUrl = avatarUrl, size = 28.dp)
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = sentence(activity),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                    fontStyle = FontStyle.Normal,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = sentence(activity),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth(),
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 15.sp
+                    )
+                    Text(
+                        text = entryDate(activity.date),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth(),
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Light,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 // the kind of action at a glance: a note, a heart, a star, a person with a plus, a speech bubble
                 Icon(
@@ -139,6 +160,7 @@ fun TimelineActivityItem(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
             }
+
             if (song != null) {
                 SongItemMain(
                     song = song,
@@ -209,6 +231,14 @@ fun TimelineActivityItem(
             //HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
+}
+
+/** the day and the time of an entry, in the language of the device and its choice of 12 or 24 hours */
+@Composable
+private fun entryDate(epochSeconds: Long): String {
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val locale = LocalConfiguration.current.locales[0]
+    return formatTimelineDateTime(epochSeconds, is24Hour, locale)
 }
 
 /** the picture of each kind of action */

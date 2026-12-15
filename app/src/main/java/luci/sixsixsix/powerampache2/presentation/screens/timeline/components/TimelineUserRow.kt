@@ -45,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 
+/** draw a line between two users: off for now, set it to true to have the lines back */
+private const val SHOW_SEPARATOR = false
+
 /**
  * One user in the list of the users of the server: who they are, a button to follow
  * them or to stop following them, and their page on a tap.
@@ -55,6 +58,8 @@ fun TimelineUserRow(
     isFollowed: Boolean,
     isLoading: Boolean,
     onToggleFollow: () -> Unit,
+    /** false for the user of the session, who cannot follow themselves */
+    showFollowButton: Boolean = true,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     pictureUrl: String? = null,
@@ -80,19 +85,18 @@ fun TimelineUserRow(
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
-            if (isFollowed) {
-                TextButton(onClick = onToggleFollow, enabled = !isLoading) {
-                    Text(text = stringResource(R.string.timeline_unfollow))
-                }
-            } else {
-                Button(onClick = onToggleFollow, enabled = !isLoading) {
-                    Text(text = stringResource(R.string.timeline_follow))
+            if (showFollowButton) {
+                if (isFollowed) {
+                    TextButton(onClick = onToggleFollow, enabled = !isLoading) {
+                        Text(text = stringResource(R.string.timeline_unfollow))
+                    }
+                } else {
+                    Button(onClick = onToggleFollow, enabled = !isLoading) {
+                        Text(text = stringResource(R.string.timeline_follow))
+                    }
                 }
             }
+            if (SHOW_SEPARATOR) HorizontalDivider(modifier = Modifier.padding(start = 68.dp))
         }
-        if (SHOW_SEPARATOR) HorizontalDivider(modifier = Modifier.padding(start = 68.dp))
     }
 }
-
-/** draw a line between two users: off for now, set it to true to have the lines back */
-private const val SHOW_SEPARATOR = false

@@ -23,7 +23,6 @@ package luci.sixsixsix.powerampache2.data.remote.datasource
 
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
 import luci.sixsixsix.powerampache2.data.remote.dto.AmpacheBaseResponse
-import luci.sixsixsix.powerampache2.data.remote.dto.toAlbum
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineActivities
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineUsers
 import luci.sixsixsix.powerampache2.data.remote.dto.toUser
@@ -37,7 +36,6 @@ import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.data.remote.dto.toAlbum
 import luci.sixsixsix.powerampache2.data.remote.dto.toArtist
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
-import luci.sixsixsix.powerampache2.data.remote.dto.toSong
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
 import javax.inject.Inject
 
@@ -114,7 +112,8 @@ class TimelineRemoteDataSourceImpl @Inject constructor(
                 if (song.mediaId.isNotBlank()) {
                     return TimelineObject(
                         title = song.title, subtitle = song.artist.name, imageUrl = song.imageUrl,
-                        albumId = song.album.id, albumName = song.album.name, year = song.year
+                        albumId = song.album.id, albumName = song.album.name, year = song.year,
+                        artistId = song.artist.id
                     )
                 }
             }

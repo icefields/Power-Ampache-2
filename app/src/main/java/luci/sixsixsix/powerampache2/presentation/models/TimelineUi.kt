@@ -28,6 +28,9 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineAction
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineObjectType
 import java.text.DateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
@@ -48,7 +51,7 @@ fun TimelineActivity.toSongUI(): SongUI? {
     return Song(
         mediaId = objectId,
         title = name,
-        artist = MusicAttribute(id = "", name = objectSubtitle),
+        artist = MusicAttribute(id = artistId, name = objectSubtitle),
         album = MusicAttribute(id = albumId, name = albumName),
         imageUrl = imageUrl,
         year = year,
@@ -56,6 +59,15 @@ fun TimelineActivity.toSongUI(): SongUI? {
         preciseRating = 0f,
         averageRating = 0f
     ).toSongUI()
+}
+
+/**
+ * Whether the object of an entry still has to be looked up: it has no name yet, or it is a
+ * song without its album or its artist. An album and an artist need only the name.
+ */
+fun TimelineActivity.needsObject(): Boolean {
+    if (TimelineObjectType.fromRaw(objectType) != TimelineObjectType.SONG) return !isObjectResolved()
+    return !isObjectResolved() || albumId.isBlank() || artistId.isBlank()
 }
 
 /** the songs of a wall in wall order: what a tap plays and what it queues after it */
@@ -76,6 +88,30 @@ fun TimelineActivity.openTarget(): TimelineOpenTarget {
         TimelineObjectType.ALBUM -> TimelineOpenTarget.OpenAlbum(objectId)
         TimelineObjectType.ARTIST -> TimelineOpenTarget.OpenArtist(objectId)
         else -> TimelineOpenTarget.None
+    }
+}
+
+/**
+ * The day and the time of an entry, in the settings of the phone. The date follows the
+ * language of the device, and the time follows the choice between 12 and 24 hours.
+ * An empty string when the date is unknown.
+ */
+fun formatTimelineDateTime(
+    epochSeconds: Long,
+    is24Hour: Boolean,
+    locale: Locale = Locale.getDefault(),
+    zone: ZoneId = ZoneId.systemDefault()
+): String {
+    if (epochSeconds <= 0L) return ""
+    return try {
+        val moment = Instant.ofEpochSecond(epochSeconds).atZone(zone)
+        // the same choice of the time pattern as the sleep timer of the settings
+        val timePattern = if (is24Hour) "HH:mm" else "h:mm a"
+        val day = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(moment.toInstant().toEpochMilli()))
+        val time = DateTimeFormatter.ofPattern(timePattern).withLocale(locale).format(moment)
+        "$day $time"
+    } catch (e: Exception) {
+        ""
     }
 }
 

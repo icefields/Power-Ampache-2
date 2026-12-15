@@ -58,6 +58,8 @@ data class TimelineActivity(
     val albumId: String = "",
     val albumName: String = "",
     val year: Int = ERROR_INT,
+    // the artist of the song of the entry: its page opens from the menu of the song row
+    val artistId: String = "",
 ) {
     fun isObjectResolved() = objectTitle.isNotBlank()
 
@@ -68,13 +70,16 @@ data class TimelineActivity(
     )
 
     /** the entry with everything that is known about its object, as another copy of it holds it */
-    fun withObjectDetails(title: String, subtitle: String, imageUrl: String, albumId: String, albumName: String, year: Int) = copy(
+    fun withObjectDetails(
+        title: String, subtitle: String, imageUrl: String, albumId: String, albumName: String, year: Int, artistId: String
+    ) = copy(
         objectTitle = title,
         objectSubtitle = subtitle,
         imageUrl = imageUrl,
         albumId = albumId,
         albumName = albumName,
         year = year,
+        artistId = artistId,
     )
 }
 
@@ -86,6 +91,8 @@ data class TimelineObject(
     val albumId: String = "",
     val albumName: String = "",
     val year: Int = ERROR_INT,
+    // the artist of the song of the entry: its page opens from the menu of the song row
+    val artistId: String = "",
 )
 
 /** how many entries of the timeline are asked from the server at once */

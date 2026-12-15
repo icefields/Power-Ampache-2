@@ -41,6 +41,7 @@ import luci.sixsixsix.powerampache2.domain.errors.MusicError
 import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineObject
+import luci.sixsixsix.powerampache2.domain.models.TimelineObjectType
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
 import org.junit.Assert.assertEquals
@@ -152,6 +153,21 @@ class TimelineRepositoryImplTest {
 
         assertEquals("Song", wall("bob").first().objectTitle)
         coVerify { local.updateObject("bob", "1", TimelineObject("Song", "Artist", "art")) }
+    }
+
+    @Test
+    fun anEntryThatIsLookedUpLaterStoresItsObject() = runTest {
+        val obj = TimelineObject("Song 2", "Artist", "art2", albumId = "8", albumName = "Album", year = 1999, artistId = "7")
+        coEvery { remote.getObject("token1", TimelineObjectType.SONG, "12") } returns obj
+        repository.completeObject("bob", entry("12", 700, ""))
+        coVerify(exactly = 1) { local.updateObject("bob", "12", obj) }
+    }
+
+    @Test
+    fun anEntryWhoseObjectIsGoneStoresNothing() = runTest {
+        coEvery { remote.getObject("token1", TimelineObjectType.SONG, "12") } returns null
+        repository.completeObject("bob", entry("12", 700, ""))
+        coVerify(exactly = 0) { local.updateObject(any(), any(), any()) }
     }
 
     @Test

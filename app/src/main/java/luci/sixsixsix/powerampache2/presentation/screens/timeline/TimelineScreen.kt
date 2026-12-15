@@ -25,6 +25,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.presentation.screens.timeline.components.TimelineUserRow
+import androidx.compose.runtime.remember
+import luci.sixsixsix.powerampache2.presentation.destinations.AlbumDetailScreenDestination
+import luci.sixsixsix.powerampache2.presentation.dialogs.AddToPlaylistOrQueueDialog
+import luci.sixsixsix.powerampache2.presentation.dialogs.AddToPlaylistOrQueueDialogOpen
+import luci.sixsixsix.powerampache2.presentation.dialogs.AddToPlaylistOrQueueDialogViewModel
+import luci.sixsixsix.powerampache2.presentation.dialogs.info.InfoDialogSong
+import luci.sixsixsix.powerampache2.presentation.dialogs.info.ShowSongInfoDialogOpen
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -116,6 +123,31 @@ private fun TimelineWall(
     onEvent: (TimelineEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    // what a song row of the wall can open: its information, and the choice of a playlist
+    var songInfo by remember { mutableStateOf(ShowSongInfoDialogOpen(false)) }
+    var playlistsDialogOpen by remember { mutableStateOf(AddToPlaylistOrQueueDialogOpen(false)) }
+    val playlistDialogViewModel: AddToPlaylistOrQueueDialogViewModel = hiltViewModel()
+    val onSongMenuEvent = { event: SongItemEvent, song: luci.sixsixsix.powerampache2.presentation.models.SongUI? ->
+        if (song != null) when (event) {
+            SongItemEvent.PLAY_NEXT -> mainViewModel.onEvent(MainEvent.OnAddSongToQueueNext(song))
+            SongItemEvent.SHARE_SONG -> mainViewModel.onEvent(MainEvent.OnShareSong(song))
+            SongItemEvent.SHOW_SONG_INFO -> songInfo = ShowSongInfoDialogOpen(isOpen = true, song = song)
+            SongItemEvent.DOWNLOAD_SONG -> mainViewModel.onEvent(MainEvent.OnDownloadSong(song))
+            SongItemEvent.EXPORT_DOWNLOADED_SONG -> mainViewModel.onEvent(MainEvent.OnExportDownloadedSong(song))
+            SongItemEvent.ADD_SONG_TO_QUEUE -> mainViewModel.onEvent(MainEvent.OnAddSongToQueue(song))
+            SongItemEvent.ADD_SONG_TO_PLAYLIST -> playlistsDialogOpen = AddToPlaylistOrQueueDialogOpen(true, listOf(song))
+            // the album and the artist of the song are known once the object of the entry was looked up
+            SongItemEvent.GO_TO_ALBUM -> song.album.id.takeIf { it.isNotBlank() }?.let { albumId ->
+                navigator.navigate(AlbumDetailScreenDestination(albumId = albumId, album = null))
+            }
+            SongItemEvent.GO_TO_ARTIST -> song.artist.id.takeIf { it.isNotBlank() }?.let { artistId ->
+                Ampache2NavGraphs.navigateToArtist(navigator, artistId = artistId, artist = null)
+            }
+            // the wall does not say whether a song is downloaded, so it cannot offer to delete it
+            SongItemEvent.DELETE_DOWNLOADED_SONG -> Unit
+        }
+    }
     val isLandscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     PullToRefreshBox(
         isRefreshing = state.isLoading,
@@ -127,6 +159,7 @@ private fun TimelineWall(
                 TimelineHeader(
                     user = state.user,
                     isOwnPage = state.isOwnPage,
+                    canFollow = state.canFollowOnThisPage(),
                     isFollowing = state.isFollowing,
                     isFollowLoading = state.isFollowLoading,
                     followingCount = state.following.size,
@@ -168,10 +201,11 @@ private fun TimelineWall(
                     objectPictureUrl = state.pictureOf(TimelineUser(activity.objectId, activity.objectTitle)),
                     objectPictureKnown = activity.objectId in state.userPictures || activity.objectId == state.user?.id,
                     onLoadObjectPicture = { onEvent(TimelineEvent.LoadPicture(activity.objectId, activity.objectTitle)) },
+                    onCompleteObject = { onEvent(TimelineEvent.CompleteObject(activity)) },
                     isLandscape = isLandscape,
                     onUserClick = { user -> userPage(user.username, navigator) },
                     onObjectClick = { entry -> openObject(entry, state, navigator, mainViewModel) },
-                    onSongEvent = { event -> onSongEvent(event, activity.toSongUI(), mainViewModel) }
+                    onSongEvent = { event -> onSongMenuEvent(event, activity.toSongUI()) }
                 )
             }
             if (state.activities.isNotEmpty() && !state.isEndReached) {
@@ -190,6 +224,21 @@ private fun TimelineWall(
                 }
             }
         }
+    }
+
+    if (songInfo.isOpen) {
+        songInfo.song?.let { song ->
+            InfoDialogSong(song, songInfo.songPlugin) { songInfo = ShowSongInfoDialogOpen(false) }
+        }
+    }
+    if (playlistsDialogOpen.isOpen && playlistsDialogOpen.songs.isNotEmpty()) {
+        AddToPlaylistOrQueueDialog(
+            songs = playlistsDialogOpen.songs,
+            onDismissRequest = { playlistsDialogOpen = AddToPlaylistOrQueueDialogOpen(false) },
+            mainViewModel = mainViewModel,
+            viewModel = playlistDialogViewModel,
+            onCreatePlaylistRequest = { playlistsDialogOpen = AddToPlaylistOrQueueDialogOpen(false) }
+        )
     }
 }
 
@@ -226,6 +275,7 @@ private fun TimelineUsers(
             TimelineUserRow(
                 user = user,
                 isFollowed = state.isFollowed(user),
+                showFollowButton = !state.isMe(user.username),
                 isLoading = state.userFollowLoading == user.username,
                 pictureUrl = state.userPictures[user.id]?.takeIf { it.isNotBlank() },
                 pictureKnown = user.id in state.userPictures,
@@ -280,17 +330,3 @@ private fun openObject(
 }
 
 /** the usual actions of a song row, as in every song list of the app */
-private fun onSongEvent(event: SongItemEvent, song: luci.sixsixsix.powerampache2.presentation.models.SongUI?, mainViewModel: MainViewModel) {
-    if (song == null) return
-    when (event) {
-        SongItemEvent.PLAY_NEXT -> mainViewModel.onEvent(MainEvent.OnAddSongToQueueNext(song))
-        SongItemEvent.SHARE_SONG -> mainViewModel.onEvent(MainEvent.OnShareSong(song))
-        SongItemEvent.DOWNLOAD_SONG -> mainViewModel.onEvent(MainEvent.OnDownloadSong(song))
-        SongItemEvent.EXPORT_DOWNLOADED_SONG -> mainViewModel.onEvent(MainEvent.OnExportDownloadedSong(song))
-        SongItemEvent.ADD_SONG_TO_QUEUE -> mainViewModel.onEvent(MainEvent.OnAddSongToQueue(song))
-        SongItemEvent.ADD_SONG_TO_PLAYLIST -> mainViewModel.onEvent(MainEvent.OnAddSongToPlaylist(song))
-        // an entry of the wall does not know the album or the artist of its song
-        SongItemEvent.GO_TO_ALBUM, SongItemEvent.GO_TO_ARTIST, SongItemEvent.SHOW_SONG_INFO,
-        SongItemEvent.DELETE_DOWNLOADED_SONG -> Unit
-    }
-}

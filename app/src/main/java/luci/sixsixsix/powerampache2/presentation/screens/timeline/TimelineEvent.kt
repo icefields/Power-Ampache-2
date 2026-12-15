@@ -21,6 +21,8 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.timeline
 
+import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
+
 sealed interface TimelineEvent {
     /** starts the wall over from the server */
     data object Refresh : TimelineEvent
@@ -39,6 +41,9 @@ sealed interface TimelineEvent {
 
     /** asks for the picture of a user that is on screen and has none yet */
     data class LoadPicture(val userId: String, val username: String) : TimelineEvent
+
+    /** asks for the object of an entry that came on screen without a name */
+    data class CompleteObject(val activity: TimelineActivity) : TimelineEvent
 
     /** follows [username], or stops following them when they are followed already */
     data class ToggleFollowFor(val username: String) : TimelineEvent

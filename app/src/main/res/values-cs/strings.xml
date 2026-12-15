@@ -119,6 +119,8 @@
     <string name="player_queue_upNext">Nahoru Další</string>
     <string name="player_queue_lyrics">Texty písní</string>
     <string name="logout_offline_warning">Před odhlášením vypněte režim offline</string>
+    <string name="logout_confirm_title">Odhlásit se?</string>
+    <string name="logout_confirm_text">Pro použití tohoto serveru se budete muset znovu přihlásit.</string>
     <string name="offline_noData_warning">Ještě jste si nestáhli žádnou skladbu</string>
 
     <!--- DIALOGS -->

@@ -5,7 +5,12 @@
 — [NEW] Play a song from the wall with one tap. The other songs of the wall are queued after it.
 — [NEW] Every entry shows a small icon for its action: a note, a heart, a star, a person with a plus, a speech bubble or an arrow.
 — [NEW] Songs, albums, artists and users on the wall open their page.
+— [NEW] The song menu on the wall works fully: show info, go to artist, go to album and add to playlist.
+— [NEW] On a long wall, songs that come on screen get their name and cover while you scroll.
+— [NEW] The user list does not offer to follow yourself.
+— [NEW] The Offline songs entry of the side menu moved: it now sits below Genres and above Plugins.
 — [NEW] The wall is saved on the device and can be read offline.
 — [NEW] The Timeline entry is hidden on Nextcloud servers. They do not support it.
 — [NEW] The new texts are translated in all 10 app languages.
+— [NEW] The logout button of the side menu asks first whether you really want to log out.
 — [FIX] Playback could fail with a login error after the app stayed closed for a long time. The login is now renewed when a song starts.

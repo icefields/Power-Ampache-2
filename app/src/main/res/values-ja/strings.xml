@@ -116,6 +116,8 @@
     <string name="player_queue_upNext">次</string>
     <string name="player_queue_lyrics">歌詞</string>
     <string name="logout_offline_warning">ログアウトの前にオフラインモードを解除してください。</string>
+    <string name="logout_confirm_title">ログアウトしますか？</string>
+    <string name="logout_confirm_text">このサーバーを使うには、もう一度ログインする必要があります。</string>
     <string name="offline_noData_warning">ダウンロード済みの曲がありません。</string>
 
     <!--- DIALOGS -->

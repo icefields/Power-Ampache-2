@@ -132,6 +132,8 @@
     <string name="player_queue_upNext">Up Next</string>
     <string name="player_queue_lyrics">Lyrics</string>
     <string name="logout_offline_warning">Please turn OFF Offline Mode before logging out</string>
+    <string name="logout_confirm_title">Log out?</string>
+    <string name="logout_confirm_text">You will have to log in again to use this server.</string>
     <string name="offline_noData_warning">You haven\'t downloaded any song yet</string>
     <string name="sleepTimer_title">Sleep Timer</string>
     <string name="sleepTimer_subtitle">Sets a sleep timer to stop music after the specified interval.</string>

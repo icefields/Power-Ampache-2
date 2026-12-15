@@ -132,6 +132,8 @@
     <string name="player_queue_upNext">Следващи</string>
     <string name="player_queue_lyrics">Текст</string>
     <string name="logout_offline_warning">Моля, изключете офлайн режима, преди да излезете от профила</string>
+    <string name="logout_confirm_title">Да се излезе ли?</string>
+    <string name="logout_confirm_text">Ще трябва да влезете отново, за да използвате този сървър.</string>
     <string name="offline_noData_warning">Все още не сте изтеглили нито една песен</string>
     <string name="sleepTimer_title">Часовник за заспиване</string>
     <string name="sleepTimer_subtitle">Задава време, след което спира музиката.</string>

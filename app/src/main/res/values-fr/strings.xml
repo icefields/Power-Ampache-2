@@ -119,6 +119,8 @@
     <string name="player_queue_upNext">Suivant</string>
     <string name="player_queue_lyrics">Paroles</string>
     <string name="logout_offline_warning">Veuillez désactiver le mode hors-ligne avant de quitter</string>
+    <string name="logout_confirm_title">Se déconnecter ?</string>
+    <string name="logout_confirm_text">Vous devrez vous reconnecter pour utiliser ce serveur.</string>
     <string name="offline_noData_warning">Vous n\'avez pas encore téléchargé de chansons</string>
 
     <!--- DIALOGS -->

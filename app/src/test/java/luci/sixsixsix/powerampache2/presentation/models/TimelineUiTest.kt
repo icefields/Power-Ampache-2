@@ -23,7 +23,12 @@ package luci.sixsixsix.powerampache2.presentation.models
 
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -89,5 +94,47 @@ class TimelineUiTest {
         assertEquals("Album", song?.album?.name)
         assertEquals("8", song?.album?.id)
         assertEquals(1999, song?.year)
+    }
+
+    @Test
+    fun theSongRowKnowsItsArtist() {
+        val song = entry("song").copy(artistId = "7").toSongUI()
+        assertEquals("7", song?.artist?.id)
+    }
+
+    @Test
+    fun anEntryNeedsALookupWhileItHasNoNameOrItsSongHasNoArtist() {
+        assertTrue(entry("song", title = "").needsObject())
+        assertTrue(entry("song").needsObject())
+        assertFalse(entry("song").copy(albumId = "8", artistId = "7").needsObject())
+        assertFalse(entry("album").needsObject())
+        assertTrue(entry("album", title = "").needsObject())
+    }
+
+    @Test
+    fun theDayAndTheTimeFollowTheLanguageAndTheChoiceOfHours() {
+        val utc = ZoneId.of("UTC")
+        val evening = LocalDateTime.of(2026, 12, 14, 21, 4).toEpochSecond(ZoneOffset.UTC)
+        // the language orders the date, the choice of the device orders the hours
+        assertEquals("Dec 14, 2026 9:04 PM", formatTimelineDateTime(evening, is24Hour = false, Locale.US, utc))
+        assertEquals("Dec 14, 2026 21:04", formatTimelineDateTime(evening, is24Hour = true, Locale.US, utc))
+        // British English writes the half of the day in lower case
+        assertEquals("14 Dec 2026 9:04 pm", formatTimelineDateTime(evening, is24Hour = false, Locale.UK, utc))
+        assertEquals("14 Dec 2026 21:04", formatTimelineDateTime(evening, is24Hour = true, Locale.UK, utc))
+        assertEquals("14.12.2026 21:04", formatTimelineDateTime(evening, is24Hour = true, Locale.GERMANY, utc))
+    }
+
+    @Test
+    fun anUnknownDateGivesNoText() {
+        assertEquals("", formatTimelineDateTime(0L, is24Hour = true))
+        assertEquals("", formatTimelineDateTime(-1L, is24Hour = false))
+    }
+
+    @Test
+    fun theMorningAndTheAfternoonAreToldApartWithTwelveHours() {
+        val utc = ZoneId.of("UTC")
+        val morning = LocalDateTime.of(2026, 12, 14, 9, 4).toEpochSecond(ZoneOffset.UTC)
+        assertTrue(formatTimelineDateTime(morning, is24Hour = false, Locale.US, utc).endsWith("AM"))
+        assertTrue(formatTimelineDateTime(morning, is24Hour = true, Locale.US, utc).endsWith("09:04"))
     }
 }

@@ -58,6 +58,8 @@ import luci.sixsixsix.powerampache2.ui.theme.additionalColours
 fun TimelineHeader(
     user: User?,
     isOwnPage: Boolean,
+    /** false on the page of the user of the session: nobody follows themselves */
+    canFollow: Boolean = true,
     isFollowing: Boolean?,
     isFollowLoading: Boolean,
     followingCount: Int,
@@ -104,7 +106,7 @@ fun TimelineHeader(
                         Text(text = location, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (!isOwnPage && user != null) {
+                if (canFollow && user != null) {
                     Button(onClick = onToggleFollow, enabled = !isFollowLoading) {
                         Text(
                             text = stringResource(if (isFollowing == true) R.string.timeline_unfollow else R.string.timeline_follow)

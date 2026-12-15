@@ -64,6 +64,11 @@ class TimelineUseCasesTest {
             calls += "users:$offset:$limit"
             return flow { emit(Resource.Success(listOf(TimelineUser("4", "cy")))) }
         }
+        override suspend fun getSessionUsername(): String = "ann"
+
+        override suspend fun completeObject(scope: String, activity: TimelineActivity) {
+            calls += "complete:$scope:${activity.id}"
+        }
         override suspend fun toggleFollow(username: String): Flow<Resource<Boolean>> {
             calls += "toggle:$username"
             return flow { emit(Resource.Success(true)) }
@@ -109,5 +114,18 @@ class TimelineUseCasesTest {
         val done = ToggleTimelineFollowUseCase(repository)("bob").toList().filterIsInstance<Resource.Success<Boolean>>().first().data!!
         assertTrue(done == true)
         assertEquals(listOf("toggle:bob"), repository.calls)
+    }
+
+    @Test
+    fun theLookupOfOneObjectReachesTheRepository() = runTest {
+        val repository = FakeRepository()
+        val entry = TimelineActivity(id = "9", date = 1, action = "play", objectType = "song", objectId = "9", user = TimelineUser("u", "user"))
+        CompleteTimelineObjectUseCase(repository)("home", entry)
+        assertEquals(listOf("complete:home:9"), repository.calls)
+    }
+
+    @Test
+    fun theNameOfTheSessionComesFromTheRepository() = runTest {
+        assertEquals("ann", TimelineSessionUsernameUseCase(FakeRepository())())
     }
 }

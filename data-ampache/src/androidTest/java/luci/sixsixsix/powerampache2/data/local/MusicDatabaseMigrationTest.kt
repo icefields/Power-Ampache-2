@@ -1,5 +1,6 @@
 package luci.sixsixsix.powerampache2.data.local
 
+import luci.sixsixsix.powerampache2.data.common.Constants
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -71,6 +72,22 @@ class MusicDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(testDb, 89, true).use { db ->
             assertCredentialRowSurvived(db)
+        }
+    }
+
+    @Test
+    fun migrateFrom89ToTheWallKeepingTheData() {
+        helper.createDatabase(testDb, 89).use { db ->
+            insertCredentialRow(db)
+        }
+
+        helper.runMigrationsAndValidate(testDb, Constants.DATABASE_VERSION, true).use { db ->
+            assertCredentialRowSurvived(db)
+            db.query(
+                "SELECT name FROM pragma_table_info('timelineactivityentity') WHERE name = 'artistId'"
+            ).use { cursor ->
+                assertTrue("The wall table should have its artist column at version ${Constants.DATABASE_VERSION}", cursor.moveToFirst())
+            }
         }
     }
 }

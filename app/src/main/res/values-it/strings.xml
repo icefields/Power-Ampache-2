@@ -115,6 +115,8 @@
     <string name="player_queue_upNext">Coda</string>
     <string name="player_queue_lyrics">Testo</string>
     <string name="logout_offline_warning">Disabilita la Modalità Offline prima di disconnetterti</string>
+    <string name="logout_confirm_title">Esci?</string>
+    <string name="logout_confirm_text">Dovrai accedere di nuovo per usare questo server.</string>
     <string name="offline_noData_warning">Non hai ancora scaricato alcun brano</string>
 
     <!--- DIALOGS -->

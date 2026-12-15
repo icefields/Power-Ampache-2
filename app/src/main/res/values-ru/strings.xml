@@ -121,6 +121,8 @@
     <string name="player_queue_upNext">Далее в очереди</string>
     <string name="player_queue_lyrics">Текст песни</string>
     <string name="logout_offline_warning">Чтобы выйти с сервера, необходимо отключить офлайн-режим</string>
+    <string name="logout_confirm_title">Выйти?</string>
+    <string name="logout_confirm_text">Чтобы использовать этот сервер, нужно будет войти снова.</string>
     <string name="offline_noData_warning">Скачанных треков пока нет</string>
 
     <!-- SETTINGS PLAYER -->

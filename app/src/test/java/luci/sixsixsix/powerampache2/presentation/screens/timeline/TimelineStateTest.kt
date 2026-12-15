@@ -26,7 +26,9 @@ package luci.sixsixsix.powerampache2.presentation.screens.timeline
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** the picture a user shows on the wall and in the lists */
@@ -57,5 +59,26 @@ class TimelineStateTest {
     fun thePictureOfOneUserIsNotShownForAnotherWithTheSameName() {
         val state = TimelineState(user = me, userPictures = mapOf("7" to "https://server/ann"))
         assertNull(state.pictureOf(TimelineUser("8", "ann")))
+    }
+
+    @Test
+    fun onlyTheUserOfTheSessionIsMe() {
+        assertTrue(TimelineState(sessionUsername = "me").isMe("me"))
+        assertTrue(TimelineState(sessionUsername = "me").isMe("ME"))
+        assertFalse(TimelineState(sessionUsername = "me").isMe("ann"))
+        assertFalse(TimelineState(user = me).isMe("me"))
+        assertFalse(TimelineState(sessionUsername = "me").isMe(""))
+    }
+
+    @Test
+    fun thePageOfTheUserOfTheSessionOffersNoFollow() {
+        // the wall of the current user
+        assertFalse(TimelineState(user = me).canFollowOnThisPage())
+        // the page of that same user, opened from the users list
+        assertFalse(TimelineState(scope = "me", isOwnPage = false, user = me, sessionUsername = "me").canFollowOnThisPage())
+        // the page of another user
+        assertTrue(
+            TimelineState(scope = "ann", isOwnPage = false, user = User(id = "7", username = "ann"), sessionUsername = "me").canFollowOnThisPage()
+        )
     }
 }

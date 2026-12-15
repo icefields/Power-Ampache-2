@@ -36,8 +36,10 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineAction
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineFeed
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
+import luci.sixsixsix.powerampache2.domain.usecase.timeline.CompleteTimelineObjectUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineActivitiesUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.TimelineActivitiesFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.timeline.TimelineSessionUsernameUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowersUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowingUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineUserProfileUseCase
@@ -54,6 +56,8 @@ import javax.inject.Inject
 class TimelineViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getActivities: GetTimelineActivitiesUseCase,
+    private val completeObject: CompleteTimelineObjectUseCase,
+    private val getSessionUsername: TimelineSessionUsernameUseCase,
     private val getActivitiesFlow: TimelineActivitiesFlowUseCase,
     private val getUserProfile: GetTimelineUserProfileUseCase,
     private val getFollowing: GetTimelineFollowingUseCase,
@@ -73,6 +77,7 @@ class TimelineViewModel @Inject constructor(
     init {
         loadProfile()
         loadLists()
+        loadSessionUsername()
         observeWall()
         loadWall(since = 0L)
         loadUsers(offset = 0)
@@ -92,6 +97,7 @@ class TimelineViewModel @Inject constructor(
         }
         is TimelineEvent.ToggleFollowFor -> followOrUnfollow(event.username)
         is TimelineEvent.LoadPicture -> loadPicture(event.userId, event.username)
+        is TimelineEvent.CompleteObject -> lookUpObject(event.activity)
         }
     }
 
@@ -197,7 +203,8 @@ class TimelineViewModel @Inject constructor(
     }
 
     private fun followOrUnfollow(username: String) = viewModelScope.launch {
-        if (username.isBlank()) return@launch
+        // the server would accept it: a user cannot follow themselves from the app
+        if (username.isBlank() || state.isMe(username)) return@launch
         state = state.copy(isFollowLoading = true, userFollowLoading = username)
         toggleFollow(username).collect { result ->
             when (result) {
@@ -239,7 +246,22 @@ class TimelineViewModel @Inject constructor(
         }
     }
 
+    /** who the user of the session is: nobody follows themselves, on their wall or on their page */
+    private fun loadSessionUsername() = viewModelScope.launch {
+        val name = getSessionUsername()
+        state = state.copy(sessionUsername = name)
+    }
+
     private val picturesAsked = mutableSetOf<String>()
+    private val objectsAsked = mutableSetOf<String>()
+
+    /**
+     * The object of an entry that came on screen without a name is looked up once. What is
+     * learned is written to the cache, so the wall shows it by itself.
+     */
+    private fun lookUpObject(activity: TimelineActivity) = viewModelScope.launch {
+        if (objectsAsked.add(activity.id)) completeObject(state.scope, activity)
+    }
 
     /**
      * The picture of a user. The server sends the picture with the profile only, not with

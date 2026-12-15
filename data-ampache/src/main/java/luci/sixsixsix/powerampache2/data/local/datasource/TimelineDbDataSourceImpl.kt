@@ -59,5 +59,5 @@ class TimelineDbDataSourceImpl @Inject constructor(
     }
 
     override suspend fun updateObject(scope: String, activityId: String, obj: TimelineObject) =
-        dao.updateObject(scope, activityId, obj.title, obj.subtitle, obj.imageUrl, obj.albumId, obj.albumName, obj.year)
+        dao.updateObject(scope, activityId, obj.title, obj.subtitle, obj.imageUrl, obj.albumId, obj.albumName, obj.year, obj.artistId)
 }

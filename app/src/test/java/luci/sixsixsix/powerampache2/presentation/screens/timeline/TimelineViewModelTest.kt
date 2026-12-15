@@ -24,6 +24,7 @@ package luci.sixsixsix.powerampache2.presentation.screens.timeline
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.coVerify
+import luci.sixsixsix.powerampache2.presentation.models.needsObject
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
@@ -38,8 +39,10 @@ import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
+import luci.sixsixsix.powerampache2.domain.usecase.timeline.CompleteTimelineObjectUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineActivitiesUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.TimelineActivitiesFlowUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.timeline.TimelineSessionUsernameUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowersUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineFollowingUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.timeline.GetTimelineUserProfileUseCase
@@ -57,6 +60,8 @@ class TimelineViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private val getActivities = mockk<GetTimelineActivitiesUseCase>()
+    private val completeObject = mockk<CompleteTimelineObjectUseCase>(relaxed = true)
+    private val getSessionUsername = mockk<TimelineSessionUsernameUseCase>(relaxed = true)
     private val getActivitiesFlow = mockk<TimelineActivitiesFlowUseCase>()
     private val getUserProfile = mockk<GetTimelineUserProfileUseCase>()
     private val getFollowing = mockk<GetTimelineFollowingUseCase>()
@@ -81,6 +86,7 @@ class TimelineViewModelTest {
         coEvery { getActivities(any(), any(), any(), any(), any()) } returns flowOf()
         coEvery { getActivitiesFlow(any()) } returns flowOf(emptyList())
         coEvery { getUsers(any(), any()) } returns flowOf()
+        coEvery { getSessionUsername() } returns "ann"
     }
 
     @After
@@ -89,7 +95,7 @@ class TimelineViewModelTest {
     private fun viewModel(username: String? = null): TimelineViewModel =
         TimelineViewModel(
             SavedStateHandle(if (username == null) emptyMap<String, Any?>() else mapOf("username" to username)),
-            getActivities, getActivitiesFlow, getUserProfile, getFollowing, getFollowers, toggleFollow, getUsers
+            getActivities, getActivitiesFlow, completeObject, getSessionUsername, getUserProfile, getFollowing, getFollowers, toggleFollow, getUsers
         )
 
     @Test
@@ -288,5 +294,50 @@ class TimelineViewModelTest {
         coVerify(exactly = 2) { getFollowers("Bob") }
         // following on the page of another user does not load the wall of that user again
         coVerify(exactly = 1) { getActivities("bob", "Bob", true, any(), 0L) }
+    }
+
+    @Test
+    fun anEntryWithoutANameIsLookedUpOnce() = runTest {
+        val nameless = entry("40", 700)
+        val viewModel = viewModel()
+        viewModel.onEvent(TimelineEvent.CompleteObject(nameless))
+        viewModel.onEvent(TimelineEvent.CompleteObject(nameless))
+        coVerify(exactly = 1) { completeObject(TIMELINE_HOME_SCOPE, nameless) }
+    }
+
+    @Test
+    fun aSongOfAnOldWallIsLookedUpAgainForItsArtist() = runTest {
+        val old = entry("1", 900, "Known song")
+        assertTrue(old.needsObject())
+        assertFalse(old.copy(albumId = "8", artistId = "7").needsObject())
+        viewModel.onEvent(TimelineEvent.CompleteObject(old))
+        coVerify(exactly = 1) { completeObject(TIMELINE_HOME_SCOPE, old) }
+    }
+
+    @Test
+    fun theUserOfTheSessionCannotFollowThemselves() = runTest {
+        coEvery { getUserProfile("") } returns flowOf(Resource.Success(User(id = "1", username = "ann")))
+        val viewModel = viewModel()
+        viewModel.onEvent(TimelineEvent.ToggleFollowFor("ann"))
+        coVerify(exactly = 0) { toggleFollow(any()) }
+        assertFalse(viewModel.state.isFollowLoading)
+    }
+
+    @Test
+    fun theNameOfTheUserOfTheSessionIsKnownWithoutTheServer() = runTest {
+        coEvery { getSessionUsername() } returns "ann"
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.isMe("ANN"))
+        assertFalse(viewModel.state.isMe("bob"))
+    }
+
+    @Test
+    fun thePageOfTheUserOfTheSessionOffersNoFollowEvenThoughItIsNotTheirWall() = runTest {
+        coEvery { getUserProfile("Ann") } returns flowOf(Resource.Success(User(id = "1", username = "ann")))
+        val viewModel = viewModel("Ann")
+        assertFalse(viewModel.state.isOwnPage)
+        assertFalse(viewModel.state.canFollowOnThisPage())
+        viewModel.onEvent(TimelineEvent.ToggleFollow)
+        coVerify(exactly = 0) { toggleFollow(any()) }
     }
 }

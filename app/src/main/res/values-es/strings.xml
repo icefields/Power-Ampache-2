@@ -115,6 +115,8 @@
     <string name="player_queue_upNext">En Cola</string>
     <string name="player_queue_lyrics">Letras</string>
     <string name="logout_offline_warning">Por favor apague el Modo Offline antes de cerrar la sesión</string>
+    <string name="logout_confirm_title">¿Cerrar sesión?</string>
+    <string name="logout_confirm_text">Tendrá que iniciar sesión de nuevo para usar este servidor.</string>
     <string name="offline_noData_warning">No has descargado nada aún</string>
 
     <!--- DIALOGS -->

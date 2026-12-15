@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
+import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.common.toHslColor
 import luci.sixsixsix.powerampache2.domain.models.User
@@ -87,8 +88,8 @@ val drawerItems = listOf(
     MainContentMenuItem.Home,
     MainContentMenuItem.Library,
     MainContentMenuItem.Timeline,
-    MainContentMenuItem.Offline,
     MainContentMenuItem.Genres,
+    MainContentMenuItem.Offline,
     MainContentMenuItem.Plugins,
     MainContentMenuItem.Settings,
     MainContentMenuItem.About,
@@ -100,7 +101,9 @@ fun drawerItemsFor(podcastCount: Int, showTimeline: Boolean = true): List<MainCo
     // the timeline is an Ampache feature: Nextcloud has no social wall
     val items = drawerItems.filter { showTimeline || it != MainContentMenuItem.Timeline }.toMutableList()
     if (podcastCount > 0) {
-        items.add(items.indexOf(MainContentMenuItem.Offline) + 1, MainContentMenuItem.Podcasts)
+        // right below the timeline, or below the library on a server that has no timeline
+        val above = if (showTimeline) MainContentMenuItem.Timeline else MainContentMenuItem.Library
+        items.add(items.indexOf(above) + 1, MainContentMenuItem.Podcasts)
     }
     return items
 }
@@ -159,6 +162,8 @@ fun DrawerHeader(
     currentUser: User,
     onLogoutAction: () -> Unit
 ) {
+    // logging out is asked for first: the button is at the top of the menu and easy to hit by accident
+    var showLogoutDialog by remember { mutableStateOf(false) }
     // if dogmazic user show custom information
     val user = if (Constants.config.dogmazicDemoUser.lowercase() == currentUser.username.lowercase()
         && Constants.config.dogmazicDemoUrl.lowercase() == currentUser.serverUrl.lowercase()
@@ -222,10 +227,22 @@ fun DrawerHeader(
                     )
                 }
 
-                IconButton(onClick = onLogoutAction) {
+                IconButton(onClick = { showLogoutDialog = true }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.Logout,
                         contentDescription = "logout current user"
+                    )
+                }
+                if (showLogoutDialog) {
+                    EraseConfirmDialog(
+                        onDismissRequest = { showLogoutDialog = false },
+                        onConfirmation = {
+                            showLogoutDialog = false
+                            onLogoutAction()
+                        },
+                        dialogTitle = R.string.logout_confirm_title,
+                        dialogText = R.string.logout_confirm_text,
+                        buttonOkText = R.string.menu_drawer_logout
                     )
                 }
             }

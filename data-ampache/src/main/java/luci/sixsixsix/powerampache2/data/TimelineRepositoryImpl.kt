@@ -33,6 +33,7 @@ import luci.sixsixsix.powerampache2.domain.datasource.TimelineRemoteDataSource
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
+import luci.sixsixsix.powerampache2.domain.models.TimelineObjectType
 import luci.sixsixsix.powerampache2.domain.models.TimelineFeed
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
@@ -80,7 +81,9 @@ class TimelineRepositoryImpl @Inject constructor(
         val known = cached.filter { it.isObjectResolved() }.associateBy { it.id }
         val fresh = fetched.map { entry ->
             known[entry.id]?.let {
-                entry.withObjectDetails(it.objectTitle, it.objectSubtitle, it.imageUrl, it.albumId, it.albumName, it.year)
+                entry.withObjectDetails(
+                    it.objectTitle, it.objectSubtitle, it.imageUrl, it.albumId, it.albumName, it.year, it.artistId
+                )
             } ?: entry
         }
         // a later page is added to the wall, a new first page replaces it
@@ -136,6 +139,18 @@ class TimelineRepositoryImpl @Inject constructor(
         emit(Resource.Success(data = remote.getUsers(authToken(), offset, limit)))
         emit(Resource.Loading(false))
     }.catch { e -> errorHandler("getUsers()", e, this) }
+
+    override suspend fun getSessionUsername(): String = getUsername() ?: ""
+
+    override suspend fun completeObject(scope: String, activity: TimelineActivity) {
+        try {
+            val type = TimelineObjectType.fromRaw(activity.objectType)
+            val obj = remote.getObject(authToken(), type, activity.objectId) ?: return
+            local.updateObject(scope, activity.id, obj)
+        } catch (e: Exception) {
+            errorHandler<Any>("completeObject()", e, null)
+        }
+    }
 
     override suspend fun toggleFollow(username: String): Flow<Resource<Boolean>> = flow {
         emit(Resource.Loading(true))

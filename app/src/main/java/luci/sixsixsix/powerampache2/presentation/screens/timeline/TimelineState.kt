@@ -31,6 +31,8 @@ data class TimelineState(
     val scope: String = TIMELINE_HOME_SCOPE,
     val isOwnPage: Boolean = true,
     val user: User? = null,
+    /** the name of the user of the session, read from the phone: on the page of another user [user] is that other user */
+    val sessionUsername: String = "",
     val activities: List<TimelineActivity> = emptyList(),
     val isLoading: Boolean = false,
     val isFetchingMore: Boolean = false,
@@ -64,6 +66,13 @@ data class TimelineState(
         val own = this.user
         return learned ?: own?.art?.takeIf { it.isNotBlank() && own.id == who.id }
     }
+
+    /** whether this page offers to follow its user: never on the wall of the current user, nor on the page of that same user */
+    fun canFollowOnThisPage(): Boolean = !isOwnPage && !isMe(user?.username.orEmpty())
+
+    /** whether [username] is the user of this session: nobody follows themselves */
+    fun isMe(username: String): Boolean =
+        username.isNotBlank() && sessionUsername.equals(username, ignoreCase = true)
 
     fun isFollowed(user: TimelineUser): Boolean = myFollowing.any {
         it.id == user.id || it.username.equals(user.username, ignoreCase = true)

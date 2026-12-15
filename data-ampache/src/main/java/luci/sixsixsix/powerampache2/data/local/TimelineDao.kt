@@ -48,10 +48,10 @@ interface TimelineDao {
     fun activitiesFlow(scope: String): Flow<List<TimelineActivityEntity>>
 
     @Query("""UPDATE timelineactivityentity SET objectTitle = :title, objectSubtitle = :subtitle, artUrl = :artUrl,
-        albumId = :albumId, albumName = :albumName, year = :year
+        albumId = :albumId, albumName = :albumName, year = :year, artistId = :artistId
         WHERE activityId == :activityId AND LOWER(scope) == LOWER(:scope) AND $multiUserCondition""")
     suspend fun updateObject(scope: String, activityId: String, title: String, subtitle: String, artUrl: String,
-                            albumId: String, albumName: String, year: Int)
+                            albumId: String, albumName: String, year: Int, artistId: String)
 
     @Query("SELECT COUNT(*) FROM timelineactivityentity WHERE $multiUserCondition")
     suspend fun countAll(): Int

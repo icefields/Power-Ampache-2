@@ -115,6 +115,8 @@
     <string name="player_queue_upNext">Up Next</string>
     <string name="player_queue_lyrics">Text</string>
     <string name="logout_offline_warning">Bitte schalten Sie den Offline-Modus AUS, bevor Sie sich abmelden</string>
+    <string name="logout_confirm_title">Abmelden?</string>
+    <string name="logout_confirm_text">Sie müssen sich erneut anmelden, um diesen Server zu verwenden.</string>
     <string name="offline_noData_warning">Sie haben noch keinen Titel heruntergeladen</string>
 
     <!--- DIALOGS -->

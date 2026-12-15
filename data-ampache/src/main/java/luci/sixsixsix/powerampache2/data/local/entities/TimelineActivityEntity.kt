@@ -56,6 +56,8 @@ data class TimelineActivityEntity(
     val albumId: String,
     val albumName: String,
     val year: Int,
+    @ColumnInfo(name = "artistId", defaultValue = "")
+    val artistId: String,
     @ColumnInfo(name = "multiUserId", defaultValue = "")
     val multiUserId: String,
 )
@@ -73,6 +75,7 @@ fun TimelineActivityEntity.toTimelineActivity() = TimelineActivity(
     albumId = albumId,
     albumName = albumName,
     year = year,
+    artistId = artistId,
 )
 
 fun TimelineActivity.toTimelineActivityEntity(scope: String, multiUserId: String) = TimelineActivityEntity(
@@ -91,5 +94,6 @@ fun TimelineActivity.toTimelineActivityEntity(scope: String, multiUserId: String
     albumId = albumId,
     albumName = albumName,
     year = year,
+    artistId = artistId,
     multiUserId = multiUserId,
 )

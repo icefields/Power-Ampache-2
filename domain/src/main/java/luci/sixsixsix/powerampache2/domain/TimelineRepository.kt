@@ -62,4 +62,13 @@ interface TimelineRepository {
 
     /** follows the user, or stops following them when they are followed already */
     suspend fun toggleFollow(username: String): Flow<Resource<Boolean>>
+
+    /**
+     * Looks up the object of one entry and stores what is learned about it: its name, its image,
+     * and for a song its album, its artist and its year. The wall shows it at once, as it is read live.
+     */
+    suspend fun completeObject(scope: String, activity: TimelineActivity)
+
+    /** the name of the user of the session, as it is stored with the account */
+    suspend fun getSessionUsername(): String
 }

@@ -44,7 +44,9 @@ object TimelineFeed {
         objects: Map<String, TimelineObject>
     ): List<TimelineActivity> = wall.map { activity ->
         objects[activity.id]?.let {
-            activity.withObjectDetails(it.title, it.subtitle, it.imageUrl, it.albumId, it.albumName, it.year)
+            activity.withObjectDetails(
+                it.title, it.subtitle, it.imageUrl, it.albumId, it.albumName, it.year, it.artistId
+            )
         } ?: activity
     }
 }

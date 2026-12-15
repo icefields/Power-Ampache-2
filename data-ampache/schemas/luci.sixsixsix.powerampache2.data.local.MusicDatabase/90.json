@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 90,
-    "identityHash": "0bdf6ea10f6e17bbaa283751b5e3bdf8",
+    "identityHash": "11e8412d3156df5ecb327b46e8cbdca3",
     "entities": [
       {
         "tableName": "AlbumEntity",
@@ -2071,7 +2071,7 @@
       },
       {
         "tableName": "TimelineActivityEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `activityId` TEXT NOT NULL, `scope` TEXT NOT NULL, `date` INTEGER NOT NULL, `action` TEXT NOT NULL, `objectType` TEXT NOT NULL, `objectId` TEXT NOT NULL, `userId` TEXT NOT NULL, `username` TEXT NOT NULL, `objectTitle` TEXT NOT NULL, `objectSubtitle` TEXT NOT NULL, `artUrl` TEXT NOT NULL, `albumId` TEXT NOT NULL, `albumName` TEXT NOT NULL, `year` INTEGER NOT NULL, `multiUserId` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`, `multiUserId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `activityId` TEXT NOT NULL, `scope` TEXT NOT NULL, `date` INTEGER NOT NULL, `action` TEXT NOT NULL, `objectType` TEXT NOT NULL, `objectId` TEXT NOT NULL, `userId` TEXT NOT NULL, `username` TEXT NOT NULL, `objectTitle` TEXT NOT NULL, `objectSubtitle` TEXT NOT NULL, `artUrl` TEXT NOT NULL, `albumId` TEXT NOT NULL, `albumName` TEXT NOT NULL, `year` INTEGER NOT NULL, `artistId` TEXT NOT NULL DEFAULT '', `multiUserId` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`, `multiUserId`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -2164,6 +2164,13 @@
             "notNull": true
           },
           {
+            "fieldPath": "artistId",
+            "columnName": "artistId",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
             "fieldPath": "multiUserId",
             "columnName": "multiUserId",
             "affinity": "TEXT",
@@ -2195,7 +2202,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0bdf6ea10f6e17bbaa283751b5e3bdf8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '11e8412d3156df5ecb327b46e8cbdca3')"
     ]
   }
 }

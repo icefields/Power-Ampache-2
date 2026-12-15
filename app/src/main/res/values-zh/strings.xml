@@ -132,6 +132,8 @@
     <string name="player_queue_upNext">即将播放</string>
     <string name="player_queue_lyrics">歌词</string>
     <string name="logout_offline_warning">请在登出前关闭离线模式</string>
+    <string name="logout_confirm_title">退出登录？</string>
+    <string name="logout_confirm_text">要再次使用此服务器，您需要重新登录。</string>
     <string name="offline_noData_warning">您还没有下载任何歌曲</string>
     <string name="sleepTimer_title">睡眠定时器</string>
     <string name="sleepTimer_subtitle">设置睡眠定时器，在指定时间后停止音乐。</string>
