@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -38,7 +37,8 @@ import javax.inject.Inject
 class LiveStreamsViewModel @Inject constructor(
     private val getLiveStreams: GetLiveStreamsUseCase
 ) : ViewModel() {
-    var state by mutableStateOf(LiveStreamsState())
+    // loading from the first moment: the page must not show the empty text before the answer
+    var state by mutableStateOf(LiveStreamsState(isLoading = true))
         private set
 
     init {
@@ -46,12 +46,18 @@ class LiveStreamsViewModel @Inject constructor(
     }
 
     fun load() = viewModelScope.launch {
-        getLiveStreams().toList().forEach { result ->
-            state = when (result) {
-                is Resource.Success -> state.copy(streams = result.data ?: listOf(), isLoading = false, error = null)
-                is Resource.Error -> state.copy(isLoading = false, error = result.message ?: "")
-                is Resource.Loading -> state.copy(isLoading = result.isLoading)
+        // taken as it comes, like the podcasts page: loading, then the list
+        try {
+            getLiveStreams().collect { result ->
+                state = when (result) {
+                    is Resource.Success -> state.copy(streams = result.data ?: listOf(), isLoading = false, error = null)
+                    is Resource.Error -> state.copy(isLoading = false, error = result.message ?: "")
+                    is Resource.Loading -> state.copy(isLoading = result.isLoading)
+                }
             }
+        } finally {
+            // the spinner must never outlive the request, whatever ended it
+            if (state.isLoading) state = state.copy(isLoading = false)
         }
     }
 }

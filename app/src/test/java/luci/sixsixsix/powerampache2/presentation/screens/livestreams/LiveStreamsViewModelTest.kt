@@ -27,6 +27,7 @@ import luci.sixsixsix.powerampache2.domain.usecase.livestreams.GetLiveStreamsUse
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -69,6 +70,30 @@ class LiveStreamsViewModelTest {
         assertEquals(listOf(stream), viewModel.state.streams)
         assertFalse(viewModel.state.isLoading)
         assertNull(viewModel.state.error)
+    }
+
+    @Test
+    fun thePageIsLoadingBeforeAnyAnswer() = runTest {
+        // a use case that says nothing and ends: the page stays on loading, never on the empty text
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flow { }
+        viewModel = LiveStreamsViewModel(getLiveStreams)
+        assertTrue(viewModel.state.isLoading)
+        assertEquals(0, viewModel.state.streams.size)
+    }
+
+    @Test
+    fun theSpinnerStopsWhenTheRequestEndsWithoutAResult() = runTest {
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Loading(true))
+        viewModel = LiveStreamsViewModel(getLiveStreams)
+        assertFalse(viewModel.state.isLoading)
+    }
+
+    @Test
+    fun theSpinnerStopsOnAnEmptyList() = runTest {
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Success(listOf()))
+        viewModel = LiveStreamsViewModel(getLiveStreams)
+        assertFalse(viewModel.state.isLoading)
+        assertEquals(0, viewModel.state.streams.size)
     }
 
     @Test
