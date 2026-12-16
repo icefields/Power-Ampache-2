@@ -41,6 +41,7 @@ import luci.sixsixsix.powerampache2.data.local.StorageManagerImpl
 import luci.sixsixsix.powerampache2.data.local.datasource.AlbumsDbDataSourceImpl
 import luci.sixsixsix.powerampache2.data.local.datasource.ArtistsDbDataSourceImpl
 import luci.sixsixsix.powerampache2.data.local.datasource.PlaylistsDbDataSourceImpl
+import luci.sixsixsix.powerampache2.data.local.datasource.TimelineDbDataSourceImpl
 import luci.sixsixsix.powerampache2.data.local.datasource.SongsDbDataSourceImpl
 import luci.sixsixsix.powerampache2.data.offlinemode.AlbumsOfflineDataSourceImpl
 import luci.sixsixsix.powerampache2.data.offlinemode.ArtistsOfflineDataSourceImpl
@@ -53,6 +54,8 @@ import luci.sixsixsix.powerampache2.data.plugins.auto.AutoPluginDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.AmpacheInterceptor
 import luci.sixsixsix.powerampache2.data.remote.datasource.AlbumsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.ArtistsRemoteDataSourceImpl
+import luci.sixsixsix.powerampache2.data.remote.datasource.TimelineRemoteDataSourceImpl
+import luci.sixsixsix.powerampache2.data.TimelineRepositoryImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.PlaylistsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.SongsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.domain.AlbumsRepository
@@ -65,6 +68,9 @@ import luci.sixsixsix.powerampache2.domain.PodcastRepository
 import luci.sixsixsix.powerampache2.domain.SettingsRepository
 import luci.sixsixsix.powerampache2.domain.SongsRepository
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsDbDataSource
+import luci.sixsixsix.powerampache2.domain.datasource.TimelineDbDataSource
+import luci.sixsixsix.powerampache2.domain.datasource.TimelineRemoteDataSource
+import luci.sixsixsix.powerampache2.domain.TimelineRepository
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsOfflineDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.AlbumsRemoteDataSource
 import luci.sixsixsix.powerampache2.domain.datasource.ArtistsDbDataSource
@@ -133,6 +139,24 @@ abstract class RepositoryModule {
     abstract fun bindPlaylistsRepository(
         playlistsRepositoryImpl: PlaylistsRepositoryImpl
     ): PlaylistsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTimelineRepository(
+        timelineRepositoryImpl: TimelineRepositoryImpl
+    ): TimelineRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTimelineRemoteDataSource(
+        timelineRemoteDataSourceImpl: TimelineRemoteDataSourceImpl
+    ): TimelineRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindTimelineDbDataSource(
+        timelineDbDataSourceImpl: TimelineDbDataSourceImpl
+    ): TimelineDbDataSource
 
     @Binds
     @Singleton

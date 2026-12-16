@@ -116,6 +116,8 @@
     <string name="player_queue_upNext">次</string>
     <string name="player_queue_lyrics">歌詞</string>
     <string name="logout_offline_warning">ログアウトの前にオフラインモードを解除してください。</string>
+    <string name="logout_confirm_title">ログアウトしますか？</string>
+    <string name="logout_confirm_text">このサーバーを使うには、もう一度ログインする必要があります。</string>
     <string name="offline_noData_warning">ダウンロード済みの曲がありません。</string>
 
     <!--- DIALOGS -->
@@ -302,4 +304,69 @@
     <string name="settings_customFolder_warning_descr">Choosing a custom folder exposes app files to you and your file manager apps. You are responsible for managing these files if you move, modify, or rename them, or perform any action that could break app functionality (including unmounting an SD card).\n\nYou may change the storage location at any time, and the app will continue to work seamlessly with files stored in previously selected locations; however, deleting files from within the app may fail to affect the data on disc. Always check with your file manager to verify successful deletion.</string>
     <string name="settings_customFolder_reset">Reset</string>
     <string name="settings_storagePermission_dialog_confirm">Choose folder</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="warning_song_delete_downloaded_title">ダウンロードした曲を削除</string>
+    <string name="dropdownMenu_item_deleteDownloaded">曲を削除</string>
+    <string name="dropdownMenu_item_song_info">情報を表示</string>
+    <string name="about_github">Github</string>
+    <string name="about_mastodon">Mastodon</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="patreon_contentDescription">Patreon</string>
+    <string name="bmac_contentDescription">@string/bmac_btn_text</string>
+    <string name="telegram_contentDescription">@string/about_telegram</string>
+    <string name="mastodon_contentDescription">@string/about_mastodon</string>
+    <string name="about_matrix">Matrix スペース</string>
+    <string name="about_telegram_chat">Telegram チャットルーム</string>
+    <string name="podcast_episode_downloaded_snackbar">%1$s をダウンロードしました</string>
+    <string name="podcast_episode_play_next">次に再生</string>
+    <string name="podcast_episode_add_to_queue">キューに追加</string>
+    <string name="podcast_episode_download">ダウンロード</string>
+    <string name="podcast_episode_delete_download">ダウンロードを削除</string>
+    <string name="podcast_episode_remove_from_queue">キューから削除</string>
+    <string name="podcast_episode_go_to_podcast">ポッドキャストへ移動</string>
+    <string name="podcast_episode_downloaded">ダウンロード済み</string>
+    <string name="podcast_episode_unavailable">サーバーではまだ利用できません</string>
+    <string name="podcast_episode_more_actions">その他の操作</string>
+    <string name="menu_drawer_podcasts">ポッドキャスト</string>
+    <string name="podcasts_empty">このサーバーにはポッドキャストがありません</string>
+    <string name="podcasts_disabled_on_server">このサーバーではポッドキャストが無効になっています</string>
+    <string name="offline_downloaded_episodes">ダウンロード済みのエピソード (%1$d)</string>
+    <string name="downloaded_episodes_title">ダウンロード済みのエピソード</string>
+    <string name="podcast_episodes_empty">エピソードはありません</string>
+    <string name="podcast_episode_download_error">%1$s のダウンロード中にエラーが発生しました</string>
+    <string name="podcast_episode_delete_error">%1$s の削除中にエラーが発生しました</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">タイムライン</string>
+    <string name="timeline_following">フォロー中 (%1$d)</string>
+    <string name="timeline_followers">フォロワー (%1$d)</string>
+    <string name="timeline_follow">フォロー</string>
+    <string name="timeline_unfollow">フォロー解除</string>
+    <string name="timeline_load_more">さらに読み込む</string>
+    <string name="timeline_loading_more">読み込み中…</string>
+    <string name="timeline_empty">まだ何もありません。音楽を聴いたり、人をフォローしたりすると、ここに表示されます。</string>
+    <string name="timeline_private">このユーザーには公開されているアクティビティがありません。</string>
+    <string name="timeline_action_play">%1$s が %2$s を再生しました</string>
+    <string name="timeline_action_rating">%1$s が %2$s を評価しました</string>
+    <string name="timeline_action_like">%1$s が %2$s をお気に入りに追加しました</string>
+    <string name="timeline_action_follow">%1$s が %2$s をフォローしました</string>
+    <string name="timeline_action_shout">%1$s が %2$s にコメントしました</string>
+    <string name="timeline_action_upload">%1$s が %2$s をアップロードしました</string>
+    <string name="timeline_action_unknown">%1$s が %2$s に対して %3$s を実行しました</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">曲</string>
+    <string name="timeline_type_album">アルバム</string>
+    <string name="timeline_type_artist">アーティスト</string>
+    <string name="timeline_type_video">動画</string>
+    <string name="timeline_type_podcast_episode">エピソード</string>
+    <string name="timeline_type_user">ユーザー</string>
+    <string name="timeline_type_object">アイテム</string>
+    <string name="timeline_last_seen">最終アクセス: %1$s</string>
+    <string name="timeline_member_since">%1$s から利用中</string>
+    <string name="timeline_website">ウェブサイト: %1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">ウォール</string>
+    <string name="timeline_tab_users">ユーザー</string>
+    <string name="timeline_users_hint">フォローする人を見つけましょう。フォローした人のアクティビティがここに表示されます。</string>
+    <string name="timeline_users_empty">このサーバーには他のユーザーがいません。</string>
 </resources>

@@ -19,7 +19,7 @@ class DrawerItemsTest {
     fun podcastsShownAfterOffline() {
         val items = drawerItemsFor(4)
         assertTrue(items.contains(MainContentMenuItem.Podcasts))
-        assertEquals(items.indexOf(MainContentMenuItem.Offline) + 1, items.indexOf(MainContentMenuItem.Podcasts))
+        assertEquals(items.indexOf(MainContentMenuItem.Timeline) + 1, items.indexOf(MainContentMenuItem.Podcasts))
     }
 
     @Test
@@ -34,5 +34,18 @@ class DrawerItemsTest {
         // unknown stored duration, fall back to the episode length
         assertEquals(0.5f, episodeProgressFraction(EpisodePosition("1", 50_000L, 0L), 100), 0.0001f)
         assertEquals(0f, episodeProgressFraction(EpisodePosition("1", 50_000L, 0L), 0), 0.0001f)
+    }
+
+    @Test
+    fun offlineSongsSitBelowGenresAndAbovePlugins() {
+        val items = drawerItemsFor(0)
+        assertEquals(items.indexOf(MainContentMenuItem.Genres) + 1, items.indexOf(MainContentMenuItem.Offline))
+        assertEquals(items.indexOf(MainContentMenuItem.Offline) + 1, items.indexOf(MainContentMenuItem.Plugins))
+        // the podcasts entry stays right below the timeline, where it was
+        val withPodcasts = drawerItemsFor(3)
+        assertEquals(withPodcasts.indexOf(MainContentMenuItem.Timeline) + 1, withPodcasts.indexOf(MainContentMenuItem.Podcasts))
+        // a server without the timeline keeps the entry below the library, not at the top of the menu
+        val withoutTimeline = drawerItemsFor(3, showTimeline = false)
+        assertEquals(withoutTimeline.indexOf(MainContentMenuItem.Library) + 1, withoutTimeline.indexOf(MainContentMenuItem.Podcasts))
     }
 }
