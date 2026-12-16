@@ -328,7 +328,7 @@
     <string name="podcast_episode_unavailable">サーバーではまだ利用できません</string>
     <string name="podcast_episode_more_actions">その他の操作</string>
     <string name="menu_drawer_podcasts">ポッドキャスト</string>
-    <string name="menu_drawer_live_streams">ライブストリーム</string>
+    <string name="menu_drawer_live_streams">ラジオステーション</string>
     <string name="podcasts_empty">このサーバーにはポッドキャストがありません</string>
     <string name="podcasts_disabled_on_server">このサーバーではポッドキャストが無効になっています</string>
     <string name="offline_downloaded_episodes">ダウンロード済みのエピソード (%1$d)</string>

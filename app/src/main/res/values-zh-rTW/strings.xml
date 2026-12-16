@@ -320,7 +320,7 @@
     <string name="podcast_episode_unavailable">伺服器上尚無法取得</string>
     <string name="podcast_episode_more_actions">更多操作</string>
     <string name="menu_drawer_podcasts">Podcast</string>
-    <string name="menu_drawer_live_streams">線上直播串流</string>
+    <string name="menu_drawer_live_streams">廣播站</string>
     <string name="podcasts_empty">此伺服器上沒有 Podcast</string>
     <string name="podcasts_disabled_on_server">此伺服器已停用 Podcast</string>
     <string name="offline_downloaded_episodes">已下載的單集（%1$d）</string>

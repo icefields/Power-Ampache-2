@@ -327,7 +327,7 @@
     <string name="podcast_episode_unavailable">Noch nicht auf dem Server verfügbar</string>
     <string name="podcast_episode_more_actions">Weitere Aktionen</string>
     <string name="menu_drawer_podcasts">Podcasts</string>
-    <string name="menu_drawer_live_streams">Livestreams</string>
+    <string name="menu_drawer_live_streams">Radiosender</string>
     <string name="podcasts_empty">Keine Podcasts auf diesem Server</string>
     <string name="podcasts_disabled_on_server">Podcasts sind auf diesem Server deaktiviert</string>
     <string name="offline_downloaded_episodes">Heruntergeladene Episoden (%1$d)</string>

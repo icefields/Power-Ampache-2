@@ -327,7 +327,7 @@
     <string name="podcast_episode_unavailable">Zatím není dostupný na serveru</string>
     <string name="podcast_episode_more_actions">Další akce</string>
     <string name="menu_drawer_podcasts">Podcasty</string>
-    <string name="menu_drawer_live_streams">Živé přenosy</string>
+    <string name="menu_drawer_live_streams">Internetová rádia</string>
     <string name="podcasts_empty">Na tomto serveru nejsou žádné podcasty</string>
     <string name="podcasts_disabled_on_server">Podcasty jsou na tomto serveru vypnuté</string>
     <string name="offline_downloaded_episodes">Stažené epizody (%1$d)</string>

@@ -332,7 +332,7 @@
     <string name="podcast_episode_unavailable">服务器上尚不可用</string>
     <string name="podcast_episode_more_actions">更多操作</string>
     <string name="menu_drawer_podcasts">播客</string>
-    <string name="menu_drawer_live_streams">在线直播流</string>
+    <string name="menu_drawer_live_streams">广播站</string>
     <string name="podcasts_empty">此服务器上没有播客</string>
     <string name="podcasts_disabled_on_server">此服务器上已停用播客</string>
     <string name="offline_downloaded_episodes">已下载的单集 (%1$d)</string>

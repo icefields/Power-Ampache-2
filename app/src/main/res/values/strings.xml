@@ -333,7 +333,7 @@
     <string name="podcast_episode_download_error">ERROR downloading %1$s</string>
     <string name="podcast_episode_delete_error">ERROR deleting %1$s</string>
     <string name="menu_drawer_podcasts">Podcasts</string>
-    <string name="menu_drawer_live_streams">Live streams</string>
+    <string name="menu_drawer_live_streams">Radio Stations</string>
     <string name="podcasts_empty">No podcasts on this server</string>
     <string name="podcasts_disabled_on_server">Podcasts are disabled on this server</string>
     <string name="offline_downloaded_episodes">Downloaded episodes (%1$d)</string>

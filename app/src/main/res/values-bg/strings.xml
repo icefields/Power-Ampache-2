@@ -332,7 +332,7 @@
     <string name="podcast_episode_unavailable">Още не е наличен на сървъра</string>
     <string name="podcast_episode_more_actions">Още действия</string>
     <string name="menu_drawer_podcasts">Подкасти</string>
-    <string name="menu_drawer_live_streams">Потоци на живо</string>
+    <string name="menu_drawer_live_streams">Радиостанции</string>
     <string name="podcasts_empty">Няма подкасти на този сървър</string>
     <string name="podcasts_disabled_on_server">Подкастите са изключени на този сървър</string>
     <string name="offline_downloaded_episodes">Изтеглени епизоди (%1$d)</string>

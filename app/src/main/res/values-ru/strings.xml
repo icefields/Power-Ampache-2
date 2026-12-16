@@ -328,7 +328,7 @@
     <string name="podcast_episode_unavailable">Пока недоступен на сервере</string>
     <string name="podcast_episode_more_actions">Другие действия</string>
     <string name="menu_drawer_podcasts">Подкасты</string>
-    <string name="menu_drawer_live_streams">Прямые трансляции</string>
+    <string name="menu_drawer_live_streams">Радиостанции</string>
     <string name="podcasts_empty">На этом сервере нет подкастов</string>
     <string name="podcasts_disabled_on_server">Подкасты отключены на этом сервере</string>
     <string name="offline_downloaded_episodes">Загруженные эпизоды (%1$d)</string>
