@@ -162,7 +162,7 @@ fun MainContentScreen(
     // add the queue, etc..
     // The button that sets this variable is the add-to-playlist button on the top bar
     // Check MainContentTopAppBarEvent.OnAddToPlaylistClick -> {
-    var isPlaylistAddDialogOpen = remember { mutableStateOf(false) }
+    val isPlaylistAddDialogOpen = remember { mutableStateOf(false) }
 
     if (isSearchActive.value) {
         MainSearchBar(

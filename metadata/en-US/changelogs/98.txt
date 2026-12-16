@@ -13,4 +13,5 @@
 — [NEW] The Timeline entry is hidden on Nextcloud servers. They do not support it.
 — [NEW] The new texts are translated in all 10 app languages.
 — [NEW] The logout button of the side menu asks first whether you really want to log out.
+— [FIX] The app could close at once when it was started from the "spin it" widget after the system had stopped it in the background.
 — [FIX] Playback could fail with a login error after the app stayed closed for a long time. The login is now renewed when a song starts.
