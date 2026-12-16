@@ -25,6 +25,7 @@ package luci.sixsixsix.powerampache2.player
 import luci.sixsixsix.powerampache2.domain.PodcastRepository
 import luci.sixsixsix.powerampache2.domain.SongsRepository
 import luci.sixsixsix.powerampache2.presentation.models.PlayableUI
+import luci.sixsixsix.powerampache2.presentation.models.LiveStreamUI
 import luci.sixsixsix.powerampache2.presentation.models.PodcastEpisodeUI
 import luci.sixsixsix.powerampache2.presentation.models.SongUI
 import luci.sixsixsix.powerampache2.presentation.models.toSong
@@ -38,5 +39,7 @@ class PlayableUriResolver @Inject constructor(
     suspend operator fun invoke(item: PlayableUI): String = when (item) {
         is SongUI -> songsRepository.getSongUri(item.toSong())
         is PodcastEpisodeUI -> podcastRepository.getEpisodeUri(item.episode)
+        // a stream is played from its address: the server has nothing to add to it
+        is LiveStreamUI -> item.stream.url
     }
 }

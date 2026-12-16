@@ -61,6 +61,8 @@ import luci.sixsixsix.powerampache2.presentation.dialogs.info.InfoDialogSong
 import luci.sixsixsix.powerampache2.presentation.dialogs.info.ShowSongInfoDialogOpen
 import luci.sixsixsix.powerampache2.presentation.models.PlayableUI
 import luci.sixsixsix.powerampache2.presentation.models.PodcastEpisodeUI
+import luci.sixsixsix.powerampache2.presentation.common.streamitem.LiveStreamItem
+import luci.sixsixsix.powerampache2.presentation.models.LiveStreamUI
 import luci.sixsixsix.powerampache2.presentation.models.withDownloadState
 import luci.sixsixsix.powerampache2.presentation.models.SongUI
 import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainEvent
@@ -163,6 +165,11 @@ fun SongDetailQueueScreenContent(
             key = { _, item -> item.key.playerId }
         ) { _, queueItem ->
             when (val item = if (queueItem is PodcastEpisodeUI) queueItem.withDownloadState(downloadedEpisodeIds) else queueItem) {
+                is LiveStreamUI -> LiveStreamItem(
+                    stream = item,
+                    isCurrent = item.key == currentItem?.key,
+                    onClick = { mainViewModel.onEvent(MainEvent.PlaySong(item)) }
+                )
                 is PodcastEpisodeUI -> EpisodeItem(
                     episode = item,
                     isCurrent = item.key == currentItem?.key,

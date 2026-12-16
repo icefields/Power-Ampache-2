@@ -320,6 +320,7 @@
     <string name="podcast_episode_unavailable">伺服器上尚無法取得</string>
     <string name="podcast_episode_more_actions">更多操作</string>
     <string name="menu_drawer_podcasts">Podcast</string>
+    <string name="menu_drawer_live_streams">線上直播串流</string>
     <string name="podcasts_empty">此伺服器上沒有 Podcast</string>
     <string name="podcasts_disabled_on_server">此伺服器已停用 Podcast</string>
     <string name="offline_downloaded_episodes">已下載的單集（%1$d）</string>
@@ -371,4 +372,11 @@
     <string name="timeline_tab_users">使用者</string>
     <string name="timeline_users_hint">尋找想追蹤的人。他們的動態會顯示在這裡。</string>
     <string name="timeline_users_empty">此伺服器上沒有其他使用者。</string>
+    <string name="live_streams_empty">請在 Ampache 網頁介面中新增。\n只有伺服器設定檔中的 live_stream 設為 true 時才會顯示。</string>
+    <string name="live_streams_empty_title">還沒有電台</string>
+    <string name="live_stream_codec">編碼</string>
+    <string name="live_stream_address">位址</string>
+    <string name="live_stream_catalog">目錄</string>
+    <string name="live_stream_website">網站</string>
+    <string name="live_stream_play">播放此直播串流</string>
 </resources>

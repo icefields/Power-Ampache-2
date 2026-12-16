@@ -327,6 +327,7 @@
     <string name="podcast_episode_unavailable">Zatím není dostupný na serveru</string>
     <string name="podcast_episode_more_actions">Další akce</string>
     <string name="menu_drawer_podcasts">Podcasty</string>
+    <string name="menu_drawer_live_streams">Živé přenosy</string>
     <string name="podcasts_empty">Na tomto serveru nejsou žádné podcasty</string>
     <string name="podcasts_disabled_on_server">Podcasty jsou na tomto serveru vypnuté</string>
     <string name="offline_downloaded_episodes">Stažené epizody (%1$d)</string>
@@ -368,4 +369,11 @@
     <string name="timeline_tab_users">Uživatelé</string>
     <string name="timeline_users_hint">Najděte lidi, které chcete sledovat. Jejich aktivita se zobrazí na vaší zdi.</string>
     <string name="timeline_users_empty">Na tomto serveru není žádný jiný uživatel.</string>
+    <string name="live_streams_empty">Přidejte je ve webovém rozhraní Ampache.\nServer je zobrazí jen tehdy, je-li v jeho konfiguraci volba live_stream nastavena na true.</string>
+    <string name="live_streams_empty_title">Zatím žádná rozhlasová stanice</string>
+    <string name="live_stream_codec">Kodek</string>
+    <string name="live_stream_address">Adresa</string>
+    <string name="live_stream_catalog">Katalog</string>
+    <string name="live_stream_website">Webová stránka</string>
+    <string name="live_stream_play">Přehrát tento přenos</string>
 </resources>

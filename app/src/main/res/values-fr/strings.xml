@@ -328,6 +328,7 @@
     <string name="podcast_episode_unavailable">Pas encore disponible sur le serveur</string>
     <string name="podcast_episode_more_actions">Plus d\'actions</string>
     <string name="menu_drawer_podcasts">Podcasts</string>
+    <string name="menu_drawer_live_streams">En direct</string>
     <string name="podcasts_empty">Aucun podcast sur ce serveur</string>
     <string name="podcasts_disabled_on_server">Les podcasts sont désactivés sur ce serveur</string>
     <string name="offline_downloaded_episodes">Épisodes téléchargés (%1$d)</string>
@@ -369,4 +370,11 @@
     <string name="timeline_tab_users">Utilisateurs</string>
     <string name="timeline_users_hint">Trouvez des personnes à suivre. Leur activité s\'affiche sur votre mur.</string>
     <string name="timeline_users_empty">Aucun autre utilisateur sur ce serveur.</string>
+    <string name="live_streams_empty">Ajoutez-les dans l\'interface web d\'Ampache.\nLe serveur ne les montre que si l\'option live_stream vaut true dans son fichier de configuration.</string>
+    <string name="live_streams_empty_title">Aucune station de radio pour l{a}instant</string>
+    <string name="live_stream_codec">Codec</string>
+    <string name="live_stream_address">Adresse</string>
+    <string name="live_stream_catalog">Catalogue</string>
+    <string name="live_stream_website">Site web</string>
+    <string name="live_stream_play">Écouter ce flux</string>
 </resources>

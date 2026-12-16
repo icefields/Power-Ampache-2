@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.OfflineBolt
 import androidx.compose.material.icons.outlined.Podcasts
+import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -57,6 +58,7 @@ sealed class MainContentMenuItem(
                 "about" -> About
                 "offline" -> Offline
                 "podcasts" -> Podcasts
+                "live_streams" -> LiveStreams
                 "plugins" -> Plugins
                 else -> throw IllegalArgumentException("$id is not a valid id")
             }
@@ -70,6 +72,8 @@ sealed class MainContentMenuItem(
     data object Genres: MainContentMenuItem(id = "genres", title = R.string.menu_drawer_genres, icon = Icons.Outlined.MusicNote, contentDescription = "Genres")
     data object Offline: MainContentMenuItem(id = "offline", title = R.string.menu_drawer_offline, icon = Icons.Outlined.OfflineBolt, contentDescription = "Offline Songs")
     data object Podcasts: MainContentMenuItem(id = "podcasts", title = R.string.menu_drawer_podcasts, icon = Icons.Outlined.Podcasts, contentDescription = "Podcasts")
+    /** shown only when the server counts at least one station */
+    data object LiveStreams: MainContentMenuItem(id = "live_streams", title = R.string.menu_drawer_live_streams, icon = Icons.Outlined.Radio, contentDescription = "Live streams")
     data object About: MainContentMenuItem(id = "about", title = R.string.menu_drawer_about, icon = Icons.Outlined.Info, contentDescription = "About")
     data object Plugins: MainContentMenuItem(id = "plugins", title = R.string.menu_drawer_plugins, icon = Icons.Outlined.Power, contentDescription = "Plugins")
     data object Logout: MainContentMenuItem(id = "logout", title = R.string.menu_drawer_logout, icon = Icons.Outlined.Logout, contentDescription = "Logout")

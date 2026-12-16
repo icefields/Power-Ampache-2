@@ -333,6 +333,7 @@
     <string name="podcast_episode_download_error">ERROR downloading %1$s</string>
     <string name="podcast_episode_delete_error">ERROR deleting %1$s</string>
     <string name="menu_drawer_podcasts">Podcasts</string>
+    <string name="menu_drawer_live_streams">Live streams</string>
     <string name="podcasts_empty">No podcasts on this server</string>
     <string name="podcasts_disabled_on_server">Podcasts are disabled on this server</string>
     <string name="offline_downloaded_episodes">Downloaded episodes (%1$d)</string>
@@ -372,4 +373,11 @@
     <string name="timeline_tab_users">Users</string>
     <string name="timeline_users_hint">Find people to follow. Their activity shows on your wall.</string>
     <string name="timeline_users_empty">No other user on this server.</string>
+    <string name="live_streams_empty">Add them in the Ampache web interface.\nThe server shows them only when the option live_stream is set to true in its configuration file.</string>
+    <string name="live_streams_empty_title">No radio station yet</string>
+    <string name="live_stream_codec">Codec</string>
+    <string name="live_stream_address">Address</string>
+    <string name="live_stream_catalog">Catalog</string>
+    <string name="live_stream_website">Website</string>
+    <string name="live_stream_play">Play this stream</string>
 </resources>

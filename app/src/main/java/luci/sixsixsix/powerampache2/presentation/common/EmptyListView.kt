@@ -24,22 +24,38 @@ package luci.sixsixsix.powerampache2.presentation.common
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 
+/**
+ * An empty list. [padding], [titleStyle] and [subtitleStyle] are optional: without them the view
+ * looks as it always did.
+ */
 @Composable
-fun EmptyListView(title: String, subtitle: String = "") {
+fun EmptyListView(
+    title: String,
+    subtitle: String = "",
+    padding: Dp = Dp(0f),
+    titleStyle: TextStyle = LocalTextStyle.current,
+    subtitleStyle: TextStyle = LocalTextStyle.current
+) {
     Card(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = title)
-            Text(text = subtitle)
+            Text(text = title, style = titleStyle)
+            if (subtitle.isNotBlank()) {
+                Text(text = subtitle, style = subtitleStyle)
+            }
         }
     }
 }

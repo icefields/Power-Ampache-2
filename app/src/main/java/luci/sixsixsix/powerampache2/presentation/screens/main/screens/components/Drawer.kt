@@ -96,14 +96,34 @@ val drawerItems = listOf(
     //MainContentMenuItem.Logout
 )
 
-/** the podcasts entry shows only if the server reports at least one podcast */
-fun drawerItemsFor(podcastCount: Int, showTimeline: Boolean = true): List<MainContentMenuItem> {
+/** true while the server counts zero stations: the entry shows anyway, so the page can be tested */
+internal const val FORCE_RADIO_MENU_VISIBILITY = true
+
+/** the podcasts and the stations show only if the server counts at least one of them */
+fun drawerItemsFor(
+    podcastCount: Int,
+    showTimeline: Boolean = true,
+    liveStreamCount: Int = 0,
+    /** the stations need the server: they are hidden in offline mode, even when the entry is forced */
+    isOffline: Boolean = false
+): List<MainContentMenuItem> {
     // the timeline is an Ampache feature: Nextcloud has no social wall
     val items = drawerItems.filter { showTimeline || it != MainContentMenuItem.Timeline }.toMutableList()
     if (podcastCount > 0) {
         // right below the timeline, or below the library on a server that has no timeline
         val above = if (showTimeline) MainContentMenuItem.Timeline else MainContentMenuItem.Library
         items.add(items.indexOf(above) + 1, MainContentMenuItem.Podcasts)
+    }
+    if (!isOffline && (FORCE_RADIO_MENU_VISIBILITY || liveStreamCount > 0)) {
+        // right after the podcasts; without podcasts it takes the place the podcasts would have
+        val above = if (items.contains(MainContentMenuItem.Podcasts)) {
+            MainContentMenuItem.Podcasts
+        } else if (showTimeline) {
+            MainContentMenuItem.Timeline
+        } else {
+            MainContentMenuItem.Library
+        }
+        items.add(items.indexOf(above) + 1, MainContentMenuItem.LiveStreams)
     }
     return items
 }
