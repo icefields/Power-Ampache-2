@@ -328,6 +328,7 @@
     <string name="podcast_episode_unavailable">サーバーではまだ利用できません</string>
     <string name="podcast_episode_more_actions">その他の操作</string>
     <string name="menu_drawer_podcasts">ポッドキャスト</string>
+    <string name="menu_drawer_live_streams">ライブストリーム</string>
     <string name="podcasts_empty">このサーバーにはポッドキャストがありません</string>
     <string name="podcasts_disabled_on_server">このサーバーではポッドキャストが無効になっています</string>
     <string name="offline_downloaded_episodes">ダウンロード済みのエピソード (%1$d)</string>
@@ -369,4 +370,11 @@
     <string name="timeline_tab_users">ユーザー</string>
     <string name="timeline_users_hint">フォローする人を見つけましょう。フォローした人のアクティビティがここに表示されます。</string>
     <string name="timeline_users_empty">このサーバーには他のユーザーがいません。</string>
+    <string name="live_streams_empty">Ampache のウェブ画面で追加してください。\nサーバーの設定ファイルで live_stream が true に設定されているときだけ表示されます。</string>
+    <string name="live_streams_empty_title">ラジオ局はまだありません</string>
+    <string name="live_stream_codec">コーデック</string>
+    <string name="live_stream_address">アドレス</string>
+    <string name="live_stream_catalog">カタログ</string>
+    <string name="live_stream_website">ウェブサイト</string>
+    <string name="live_stream_play">このストリームを再生</string>
 </resources>

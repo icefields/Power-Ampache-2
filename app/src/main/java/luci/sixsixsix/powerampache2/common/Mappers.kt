@@ -1,5 +1,7 @@
 package luci.sixsixsix.powerampache2.common
 
+import luci.sixsixsix.powerampache2.presentation.models.LiveStreamUI
+import luci.sixsixsix.powerampache2.presentation.models.mimeType
 import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -38,6 +40,19 @@ fun SongUI.toMediaItem(songUri: String) = MediaItem.Builder()
     ).build()
 
 fun PlayableUI.toPlayerMediaItem(uri: String): MediaItem = when (this) {
+    is LiveStreamUI -> MediaItem.Builder()
+        .setMediaId(key.playerId)
+        .setUri(uri)
+        .setMimeType(mimeType())
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                .setDisplayTitle(title)
+                .setTitle(title)
+                .setArtist(subtitle)
+                .setStation(title)
+                .build()
+        ).build()
     is SongUI -> toMediaItem(uri)
     is PodcastEpisodeUI -> MediaItem.Builder()
         .setMediaId(key.playerId)
