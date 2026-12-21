@@ -21,6 +21,8 @@
  */
 package luci.sixsixsix.powerampache2.data.remote
 
+import luci.sixsixsix.powerampache2.data.remote.dto.LiveStreamResponse
+import luci.sixsixsix.powerampache2.data.remote.dto.LiveStreamsResponse
 import luci.sixsixsix.powerampache2.data.common.Constants.NETWORK_REQUEST_LIMIT_ARTISTS
 import luci.sixsixsix.powerampache2.data.common.Constants.NETWORK_REQUEST_LIMIT_EPISODES
 import luci.sixsixsix.powerampache2.data.common.Constants.NETWORK_REQUEST_LIMIT_HOME
@@ -134,6 +136,21 @@ interface MainNetwork {
         @Query("offset") offset: Int = 0,
         @Query("limit") limit: Int = 0
     ): FollowResponse
+
+    @GET("json.server.php?action=live_streams")
+    suspend fun getLiveStreams(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String? = null,
+        @Query("exact") exact: Int = 0,
+        @Query("offset") offset: Int = 0,
+        @Query("limit") limit: Int = 0
+    ): LiveStreamsResponse
+
+    @GET("json.server.php?action=live_stream")
+    suspend fun getLiveStream(
+        @Query("auth") authKey: String,
+        @Query("filter") filter: String
+    ): LiveStreamResponse
 
     @GET("json.server.php?action=followers")
     suspend fun getFollowers(

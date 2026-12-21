@@ -60,14 +60,16 @@ class TimelineRepositoryImplTest {
     private val resolver = mockk<TimelineObjectResolver>()
     private lateinit var repository: TimelineRepositoryImpl
 
-    /** the key of the account tester at https://ampache.example.com */
-    private val accountKey = "testerhttpsampacheexamplecom"
+    /** the key of the account tester at https://ampache.example.com, built by the app itself */
+    private val accountKey = ModelFixtures.credentials().multiUserId
 
     @Before
     fun setup() {
         every { db.dao } returns dao
         coEvery { dao.getSession() } returns ModelFixtures.session()
         coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
+        // no row of a user in the database: the name of the account comes from the credentials
+        coEvery { dao.getUser() } returns null
         repository = TimelineRepositoryImpl(api, db, errorHandler, remote, local, resolver)
     }
 
@@ -77,7 +79,7 @@ class TimelineRepositoryImplTest {
     )
 
     private suspend fun wall(scope: String, since: Long = 0L): List<TimelineActivity> =
-        repository.getActivities(scope, "", fetchRemote = true, since = since)
+        repository.getActivities(scope, scope, fetchRemote = true, since = since)
             .toList()
             .filterIsInstance<Resource.Success<List<TimelineActivity>>>()
             .last()
@@ -106,7 +108,8 @@ class TimelineRepositoryImplTest {
         val results = repository.getActivities("bob", "bob", fetchRemote = true).toList()
 
         assertEquals(cached, results.filterIsInstance<Resource.Success<List<TimelineActivity>>>().first().data)
-        coVerify { local.saveActivities("bob", listOf(entry("1", 900)), accountKey, true) }
+        // the entry keeps the name its object already had on the wall
+        coVerify { local.saveActivities("bob", listOf(entry("1", 900, "Known")), accountKey, true) }
     }
 
     @Test
@@ -140,7 +143,14 @@ class TimelineRepositoryImplTest {
         assertEquals("Album", merged.albumName)
         assertEquals("8", merged.albumId)
         assertEquals(1999, merged.year)
-        coVerify { local.saveActivities("bob", listOf(entry("1", 900, "Known")), accountKey, true) }
+        coVerify {
+            local.saveActivities(
+                "bob",
+                listOf(entry("1", 900, "Known").copy(albumId = "8", albumName = "Album", year = 1999)),
+                accountKey,
+                true
+            )
+        }
     }
 
     @Test
@@ -148,6 +158,7 @@ class TimelineRepositoryImplTest {
         val fresh = listOf(entry("1", 900))
         coEvery { local.getActivities("bob") } returns emptyList()
         coEvery { local.saveActivities(any(), any(), any(), any()) } returns Unit
+        coEvery { local.updateObject(any(), any(), any()) } returns Unit
         coEvery { remote.getTimeline("token1", "bob", 50, 0L) } returns fresh
         coEvery { resolver.resolve("token1", fresh) } returns mapOf("1" to TimelineObject("Song", "Artist", "art"))
 
@@ -184,10 +195,12 @@ class TimelineRepositoryImplTest {
 
     @Test
     fun theProfileOfTheCurrentUserIsLoadedWhenNoNameIsGiven() = runTest {
-        val profile = User(id = "7", username = "tester")
+        val profile = User(id = "7", username = "tester", serverUrl = "")
         coEvery { remote.getUser("token1", "tester") } returns profile.copy(serverUrl = "")
 
-        val user = repository.getUserProfile("").toList().filterIsInstance<Resource.Success<User>>().first().data
+        val user = requireNotNull(
+            repository.getUserProfile("").toList().filterIsInstance<Resource.Success<User>>().first().data
+        )
 
         assertEquals("https://ampache.example.com", user.serverUrl)
         assertEquals("tester", user.username)

@@ -332,6 +332,7 @@
     <string name="podcast_episode_unavailable">Още не е наличен на сървъра</string>
     <string name="podcast_episode_more_actions">Още действия</string>
     <string name="menu_drawer_podcasts">Подкасти</string>
+    <string name="menu_drawer_live_streams">Радиостанции</string>
     <string name="podcasts_empty">Няма подкасти на този сървър</string>
     <string name="podcasts_disabled_on_server">Подкастите са изключени на този сървър</string>
     <string name="offline_downloaded_episodes">Изтеглени епизоди (%1$d)</string>
@@ -373,4 +374,11 @@
     <string name="timeline_tab_users">Потребители</string>
     <string name="timeline_users_hint">Намерете хора, които да следвате. Тяхната активност се показва на вашата стена.</string>
     <string name="timeline_users_empty">Няма друг потребител на този сървър.</string>
+    <string name="live_streams_empty">Добавете ги в уеб интерфейса на Ampache.\nСървърът ги показва само когато опцията live_stream е включена (true) в конфигурационния му файл.</string>
+    <string name="live_streams_empty_title">Все още няма радиоизлъчване</string>
+    <string name="live_stream_codec">Кодек</string>
+    <string name="live_stream_address">Адрес</string>
+    <string name="live_stream_catalog">Каталог</string>
+    <string name="live_stream_website">Уебсайт</string>
+    <string name="live_stream_play">Пусни това излъчване</string>
 </resources>

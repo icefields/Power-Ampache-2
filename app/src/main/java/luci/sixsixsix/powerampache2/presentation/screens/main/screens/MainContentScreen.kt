@@ -21,6 +21,7 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.main.screens
 
+import luci.sixsixsix.powerampache2.presentation.screens.livestreams.LiveStreamsScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -189,11 +190,19 @@ fun MainContentScreen(
         //scrimColor = MaterialTheme.colorScheme.scrim,
         drawerContent = {
             MainDrawer(
-                items = drawerItemsFor(podcastCount = session?.podcasts ?: 0, showTimeline = serverInfo?.isNextcloud != true),
+                items = drawerItemsFor(
+                    podcastCount = session?.podcasts ?: 0,
+                    // the timeline and the stations need the server: both are hidden in offline mode
+                    showTimeline = serverInfo?.isNextcloud != true && !offlineModeState,
+                    liveStreamCount = if (serverInfo?.isNextcloud == true) 0 else session?.liveStreams ?: 0,
+                    isOffline = offlineModeState
+                ),
                 currentItem = MainContentMenuItem.toMainContentMenuItem(currentScreen),
                 user = user ?: User.emptyUser(),
                 versionInfo = settingsViewModel.state.appVersionInfoStr,
                 hideDonationButtons = hideDonationButtons,
+                isOfflineMode = offlineModeState,
+                onOfflineModeToggle = { settingsViewModel.onEvent(SettingsEvent.OnOfflineToggle) },
                 onItemClick = {
                     scope.launch { drawerState.close() }
                     if (it == MainContentMenuItem.Logout) {
@@ -328,6 +337,9 @@ fun MainContentScreen(
                                barTitle = offlineScreenStr
                            }
                        )
+                       is MainContentMenuItem.LiveStreams -> LiveStreamsScreen(
+                           mainViewModel = mainViewModel,
+                       ).also { barTitle = stringResource(id = menuItem.title) }
                        is MainContentMenuItem.Podcasts -> PodcastsScreen(
                            navigator = navigator,
                        ).also { barTitle = stringResource(id = menuItem.title) }

@@ -23,11 +23,11 @@ package luci.sixsixsix.powerampache2.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.Transaction
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import luci.sixsixsix.powerampache2.data.local.entities.TimelineActivityEntity
-import luci.sixsixsix.powerampache2.domain.models.TimelineObject
 
 /**
  * The cached walls of the timeline. Every query is limited to the current account by the
@@ -40,6 +40,13 @@ interface TimelineDao {
 
     @Query("DELETE FROM timelineactivityentity WHERE LOWER(scope) == LOWER(:scope) AND $multiUserCondition")
     suspend fun clearScope(scope: String)
+
+    /** the old rows go and the new ones come in one step: the list never shows an empty wall in between */
+    @Transaction
+    suspend fun replaceScope(scope: String, activities: List<TimelineActivityEntity>) {
+        clearScope(scope)
+        insertActivities(activities)
+    }
 
     @Query("SELECT * FROM timelineactivityentity WHERE LOWER(scope) == LOWER(:scope) AND $multiUserCondition ORDER BY date DESC")
     suspend fun getActivities(scope: String): List<TimelineActivityEntity>

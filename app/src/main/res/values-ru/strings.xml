@@ -328,6 +328,7 @@
     <string name="podcast_episode_unavailable">Пока недоступен на сервере</string>
     <string name="podcast_episode_more_actions">Другие действия</string>
     <string name="menu_drawer_podcasts">Подкасты</string>
+    <string name="menu_drawer_live_streams">Радиостанции</string>
     <string name="podcasts_empty">На этом сервере нет подкастов</string>
     <string name="podcasts_disabled_on_server">Подкасты отключены на этом сервере</string>
     <string name="offline_downloaded_episodes">Загруженные эпизоды (%1$d)</string>
@@ -369,4 +370,11 @@
     <string name="timeline_tab_users">Пользователи</string>
     <string name="timeline_users_hint">Найдите людей, на которых хотите подписаться. Их активность появляется в вашей ленте.</string>
     <string name="timeline_users_empty">На этом сервере нет других пользователей.</string>
+    <string name="live_streams_empty">Добавьте их в веб-интерфейсе Ampache.\nСервер показывает их, только если в его файле конфигурации для параметра live_stream задано значение true.</string>
+    <string name="live_streams_empty_title">Радиостанций пока нет</string>
+    <string name="live_stream_codec">Кодек</string>
+    <string name="live_stream_address">Адрес</string>
+    <string name="live_stream_catalog">Каталог</string>
+    <string name="live_stream_website">Сайт</string>
+    <string name="live_stream_play">Включить эту трансляцию</string>
 </resources>

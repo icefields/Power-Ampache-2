@@ -50,7 +50,7 @@ class TimelineUseCasesTest {
         }
         override suspend fun getUserProfile(username: String): Flow<Resource<User>> {
             calls += "profile:$username"
-            return flow { emit(Resource.Success(User.emptyUser())) }
+            return flow { emit(Resource.Success(User(id = "5", username = "bob", serverUrl = "https://ampache.example.com"))) }
         }
         override suspend fun getFollowing(username: String): Flow<Resource<List<TimelineUser>>> {
             calls += "following:$username"
@@ -95,9 +95,10 @@ class TimelineUseCasesTest {
         val following = GetTimelineFollowingUseCase(repository)("bob").toList().filterIsInstance<Resource.Success<List<TimelineUser>>>().first().data!!
         val followers = GetTimelineFollowersUseCase(repository)("bob").toList().filterIsInstance<Resource.Success<List<TimelineUser>>>().first().data!!
         assertEquals(listOf("profile:bob", "following:bob", "followers:bob"), repository.calls)
+        assertEquals("bob", profile.username)
         assertEquals("ann", following.first().username)
         assertEquals("bo", followers.first().username)
-        assertTrue(profile.isNotImplemented())
+        assertEquals("https://ampache.example.com", profile.serverUrl)
     }
 
     @Test

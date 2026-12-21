@@ -55,6 +55,10 @@ import luci.sixsixsix.powerampache2.data.remote.AmpacheInterceptor
 import luci.sixsixsix.powerampache2.data.remote.datasource.AlbumsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.ArtistsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.TimelineRemoteDataSourceImpl
+import luci.sixsixsix.powerampache2.domain.datasource.LiveStreamsRemoteDataSource
+import luci.sixsixsix.powerampache2.domain.LiveStreamsRepository
+import luci.sixsixsix.powerampache2.data.remote.datasource.LiveStreamsRemoteDataSourceImpl
+import luci.sixsixsix.powerampache2.data.LiveStreamsRepositoryImpl
 import luci.sixsixsix.powerampache2.data.TimelineRepositoryImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.PlaylistsRemoteDataSourceImpl
 import luci.sixsixsix.powerampache2.data.remote.datasource.SongsRemoteDataSourceImpl
@@ -145,6 +149,18 @@ abstract class RepositoryModule {
     abstract fun bindTimelineRepository(
         timelineRepositoryImpl: TimelineRepositoryImpl
     ): TimelineRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLiveStreamsRepository(
+        liveStreamsRepositoryImpl: LiveStreamsRepositoryImpl
+    ): LiveStreamsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLiveStreamsRemoteDataSource(
+        liveStreamsRemoteDataSourceImpl: LiveStreamsRemoteDataSourceImpl
+    ): LiveStreamsRemoteDataSource
 
     @Binds
     @Singleton

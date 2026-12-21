@@ -21,13 +21,14 @@
  */
 package luci.sixsixsix.powerampache2.data.remote.datasource
 
+import kotlinx.coroutines.CancellationException
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
-import luci.sixsixsix.powerampache2.data.remote.dto.AmpacheBaseResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineActivities
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineUsers
 import luci.sixsixsix.powerampache2.data.remote.dto.toUser
-import luci.sixsixsix.powerampache2.domain.datasource.TimelineRemoteDataSource
+import luci.sixsixsix.powerampache2.data.remote.dto.validated
 import luci.sixsixsix.powerampache2.domain.errors.MusicException
+import luci.sixsixsix.powerampache2.domain.datasource.TimelineRemoteDataSource
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineObject
 import luci.sixsixsix.powerampache2.domain.models.TimelineObjectType
@@ -35,7 +36,6 @@ import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.data.remote.dto.toAlbum
 import luci.sixsixsix.powerampache2.data.remote.dto.toArtist
-import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
 import javax.inject.Inject
 
@@ -95,6 +95,8 @@ class TimelineRemoteDataSourceImpl @Inject constructor(
 
     override suspend fun getObject(authToken: String, type: TimelineObjectType, id: String): TimelineObject? = try {
         namedObject(authToken, type, id)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         // a deleted object, or one the account may not open: the entry keeps its type and id
         null
@@ -138,8 +140,3 @@ class TimelineRemoteDataSourceImpl @Inject constructor(
     private fun Long.toApiInt() = coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
 }
 
-/** the server answers an error object inside a http 200 answer */
-private fun <T : AmpacheBaseResponse> T.validated(): T {
-    error?.let { throw MusicException(it.toError()) }
-    return this
-}

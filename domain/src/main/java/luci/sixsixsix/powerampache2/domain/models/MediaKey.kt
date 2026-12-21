@@ -25,7 +25,7 @@ package luci.sixsixsix.powerampache2.domain.models
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
-enum class MediaType { SONG, PODCAST_EPISODE }
+enum class MediaType { SONG, PODCAST_EPISODE, LIVE_STREAM }
 
 /**
  * Identifies a playable item. The Ampache server keeps songs and podcast episodes in separate
@@ -33,21 +33,25 @@ enum class MediaType { SONG, PODCAST_EPISODE }
  */
 @Parcelize
 data class MediaKey(val type: MediaType, val id: String) : Parcelable {
-    /** id used for Media3 MediaItem.mediaId. Songs keep the plain id, episodes get a prefix */
+    /** id used for Media3 MediaItem.mediaId. Songs keep the plain id, episodes and streams get a prefix */
     val playerId: String
         get() = when (type) {
             MediaType.SONG -> id
             MediaType.PODCAST_EPISODE -> "$EPISODE_PREFIX$id"
+            MediaType.LIVE_STREAM -> "$STREAM_PREFIX$id"
         }
 
     companion object {
         const val EPISODE_PREFIX = "pe-"
+        const val STREAM_PREFIX = "ls-"
 
-        fun fromPlayerId(playerId: String): MediaKey =
-            if (playerId.startsWith(EPISODE_PREFIX)) {
+        fun fromPlayerId(playerId: String): MediaKey = when {
+            playerId.startsWith(EPISODE_PREFIX) ->
                 MediaKey(MediaType.PODCAST_EPISODE, playerId.removePrefix(EPISODE_PREFIX))
-            } else {
-                MediaKey(MediaType.SONG, playerId)
-            }
+            playerId.startsWith(STREAM_PREFIX) ->
+                MediaKey(MediaType.LIVE_STREAM, playerId.removePrefix(STREAM_PREFIX))
+            // songs keep the plain id of the server
+            else -> MediaKey(MediaType.SONG, playerId)
+        }
     }
 }

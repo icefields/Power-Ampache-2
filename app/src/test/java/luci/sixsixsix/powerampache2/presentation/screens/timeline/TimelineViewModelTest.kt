@@ -69,8 +69,9 @@ class TimelineViewModelTest {
     private val toggleFollow = mockk<ToggleTimelineFollowUseCase>()
     private val getUsers = mockk<GetTimelineUsersUseCase>()
 
-    private fun entry(id: String, date: Long) = TimelineActivity(
-        id = id, date = date, action = "play", objectType = "song", objectId = id, user = TimelineUser("u", "user")
+    private fun entry(id: String, date: Long, title: String = "") = TimelineActivity(
+        id = id, date = date, action = "play", objectType = "song", objectId = id, user = TimelineUser("u", "user"),
+        objectTitle = title
     )
 
     private fun wall(vararg entries: TimelineActivity) = flow {
@@ -95,7 +96,7 @@ class TimelineViewModelTest {
     private fun viewModel(username: String? = null): TimelineViewModel =
         TimelineViewModel(
             SavedStateHandle(if (username == null) emptyMap<String, Any?>() else mapOf("username" to username)),
-            getActivities, getActivitiesFlow, completeObject, getSessionUsername, getUserProfile, getFollowing, getFollowers, toggleFollow, getUsers
+            getActivities, completeObject, getSessionUsername, getActivitiesFlow, getUserProfile, getFollowing, getFollowers, toggleFollow, getUsers
         )
 
     @Test
@@ -112,7 +113,7 @@ class TimelineViewModelTest {
     @Test
     fun aUserNameMakesThePageOfThatUser() = runTest {
         coEvery { getActivities("bob", "Bob", true, any(), 0L) } returns wall(entry("1", 900))
-        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(id = "5", username = "bob")))
+        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "5", username = "bob")))
         coEvery { getFollowing("") } returns flowOf(Resource.Success(listOf(TimelineUser("5", "bob"))))
         val viewModel = viewModel("Bob")
         assertEquals("bob", viewModel.state.scope)
@@ -171,7 +172,7 @@ class TimelineViewModelTest {
     @Test
     fun followingReloadsTheListOfWhoTheCurrentUserFollows() = runTest {
         coEvery { getActivities("bob", "Bob", true, any(), 0L) } returns flowOf()
-        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(id = "5", username = "bob")))
+        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "5", username = "bob")))
         coEvery { getFollowing("") } returns flowOf() andThen flowOf(Resource.Success(listOf(TimelineUser("5", "bob"))))
         coEvery { toggleFollow("bob") } returns flowOf(Resource.Success(true))
         val viewModel = viewModel("Bob")
@@ -205,12 +206,12 @@ class TimelineViewModelTest {
 
     @Test
     fun followingFromTheUsersListMarksTheUserAndReloadsTheFollowedList() = runTest {
-        coEvery { toggleFollow("ann") } returns flowOf(Resource.Success(true))
-        coEvery { getFollowing("") } returns flowOf() andThen flowOf(Resource.Success(listOf(TimelineUser("1", "ann"))))
+        coEvery { toggleFollow("cy") } returns flowOf(Resource.Success(true))
+        coEvery { getFollowing("") } returns flowOf() andThen flowOf(Resource.Success(listOf(TimelineUser("1", "cy"))))
         val viewModel = viewModel()
-        assertFalse(viewModel.state.isFollowed(TimelineUser("1", "ann")))
-        viewModel.onEvent(TimelineEvent.ToggleFollowFor("ann"))
-        assertTrue(viewModel.state.isFollowed(TimelineUser("1", "AN")))
+        assertFalse(viewModel.state.isFollowed(TimelineUser("1", "cy")))
+        viewModel.onEvent(TimelineEvent.ToggleFollowFor("cy"))
+        assertTrue(viewModel.state.isFollowed(TimelineUser("1", "CY")))
         assertEquals("", viewModel.state.userFollowLoading)
     }
 
@@ -225,7 +226,7 @@ class TimelineViewModelTest {
 
     @Test
     fun thePictureOfAUserIsAskedForOnceAndKept() = runTest {
-        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(id = "7", username = "ann", art = "https://server/ann")))
+        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "7", username = "ann", art = "https://server/ann")))
         val viewModel = viewModel()
         viewModel.onEvent(TimelineEvent.LoadPicture("7", "ann"))
         viewModel.onEvent(TimelineEvent.LoadPicture("7", "ann"))
@@ -235,7 +236,7 @@ class TimelineViewModelTest {
 
     @Test
     fun aUserWithoutAPictureIsNotAskedForAgain() = runTest {
-        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(id = "7", username = "ann")))
+        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "7", username = "ann")))
         val viewModel = viewModel()
         viewModel.onEvent(TimelineEvent.LoadPicture("7", "ann"))
         viewModel.onEvent(TimelineEvent.LoadPicture("7", "ann"))
@@ -246,7 +247,7 @@ class TimelineViewModelTest {
     @Test
     fun aPictureThatCouldNotBeLoadedIsAskedForAgain() = runTest {
         coEvery { getUserProfile("ann") } returns flowOf(Resource.Error(exception = Exception("down"))) andThen
-            flowOf(Resource.Success(User(id = "7", username = "ann", art = "https://server/ann")))
+            flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "7", username = "ann", art = "https://server/ann")))
         val viewModel = viewModel()
         viewModel.onEvent(TimelineEvent.LoadPicture("7", "ann"))
         assertEquals(null, viewModel.state.userPictures["7"])
@@ -267,26 +268,26 @@ class TimelineViewModelTest {
 
     @Test
     fun followingFromTheUsersListLoadsTheWallAgain() = runTest {
-        coEvery { toggleFollow("ann") } returns flowOf(Resource.Success(true))
+        coEvery { toggleFollow("cy") } returns flowOf(Resource.Success(true))
         val viewModel = viewModel()
         coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
-        viewModel.onEvent(TimelineEvent.ToggleFollowFor("ann"))
+        viewModel.onEvent(TimelineEvent.ToggleFollowFor("cy"))
         coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
     }
 
     @Test
     fun followingUpdatesTheCountOfFollowingOnTheWallOfTheCurrentUser() = runTest {
-        coEvery { toggleFollow("ann") } returns flowOf(Resource.Success(true))
-        coEvery { getFollowing("") } returns flowOf() andThen flowOf(Resource.Success(listOf(TimelineUser("1", "ann"))))
+        coEvery { toggleFollow("cy") } returns flowOf(Resource.Success(true))
+        coEvery { getFollowing("") } returns flowOf() andThen flowOf(Resource.Success(listOf(TimelineUser("1", "cy"))))
         val viewModel = viewModel()
         assertEquals(0, viewModel.state.following.size)
-        viewModel.onEvent(TimelineEvent.ToggleFollowFor("ann"))
-        assertEquals(listOf("ann"), viewModel.state.following.map { it.username })
+        viewModel.onEvent(TimelineEvent.ToggleFollowFor("cy"))
+        assertEquals(listOf("cy"), viewModel.state.following.map { it.username })
     }
 
     @Test
     fun followingOnThePageOfAUserLoadsTheFollowersOfThatUserAgain() = runTest {
-        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(id = "5", username = "bob")))
+        coEvery { getUserProfile("Bob") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "5", username = "bob")))
         coEvery { toggleFollow("bob") } returns flowOf(Resource.Success(true))
         val viewModel = viewModel("Bob")
         coVerify(exactly = 1) { getFollowers("Bob") }
@@ -310,13 +311,14 @@ class TimelineViewModelTest {
         val old = entry("1", 900, "Known song")
         assertTrue(old.needsObject())
         assertFalse(old.copy(albumId = "8", artistId = "7").needsObject())
+        val viewModel = viewModel()
         viewModel.onEvent(TimelineEvent.CompleteObject(old))
         coVerify(exactly = 1) { completeObject(TIMELINE_HOME_SCOPE, old) }
     }
 
     @Test
     fun theUserOfTheSessionCannotFollowThemselves() = runTest {
-        coEvery { getUserProfile("") } returns flowOf(Resource.Success(User(id = "1", username = "ann")))
+        coEvery { getUserProfile("") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "1", username = "ann")))
         val viewModel = viewModel()
         viewModel.onEvent(TimelineEvent.ToggleFollowFor("ann"))
         coVerify(exactly = 0) { toggleFollow(any()) }
@@ -333,7 +335,7 @@ class TimelineViewModelTest {
 
     @Test
     fun thePageOfTheUserOfTheSessionOffersNoFollowEvenThoughItIsNotTheirWall() = runTest {
-        coEvery { getUserProfile("Ann") } returns flowOf(Resource.Success(User(id = "1", username = "ann")))
+        coEvery { getUserProfile("Ann") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "1", username = "ann")))
         val viewModel = viewModel("Ann")
         assertFalse(viewModel.state.isOwnPage)
         assertFalse(viewModel.state.canFollowOnThisPage())

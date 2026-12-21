@@ -52,9 +52,12 @@ class TimelineDbDataSourceImpl @Inject constructor(
         multiUserId: String,
         replace: Boolean
     ) {
-        if (replace) dao.clearScope(scope)
-        if (activities.isNotEmpty()) {
-            dao.insertActivities(activities.map { it.toTimelineActivityEntity(scope, multiUserId) })
+        val entities = activities.map { it.toTimelineActivityEntity(scope, multiUserId) }
+        if (replace) {
+            // delete and insert in one transaction: the observed list does not go empty in between
+            dao.replaceScope(scope, entities)
+        } else if (entities.isNotEmpty()) {
+            dao.insertActivities(entities)
         }
     }
 
