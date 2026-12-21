@@ -201,6 +201,8 @@ fun MainContentScreen(
                 user = user ?: User.emptyUser(),
                 versionInfo = settingsViewModel.state.appVersionInfoStr,
                 hideDonationButtons = hideDonationButtons,
+                isOfflineMode = offlineModeState,
+                onOfflineModeToggle = { settingsViewModel.onEvent(SettingsEvent.OnOfflineToggle) },
                 onItemClick = {
                     scope.launch { drawerState.close() }
                     if (it == MainContentMenuItem.Logout) {
