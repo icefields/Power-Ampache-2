@@ -44,6 +44,7 @@ import luci.sixsixsix.powerampache2.data.local.entities.PodcastEntity
 import luci.sixsixsix.powerampache2.data.local.entities.PodcastEpisodeEntity
 import luci.sixsixsix.powerampache2.data.local.entities.RecommendedArtistEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SessionEntity
+import luci.sixsixsix.powerampache2.data.local.entities.TimelineActivityEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SongEntity
 import luci.sixsixsix.powerampache2.data.local.entities.UserEntity
 
@@ -68,7 +69,8 @@ import luci.sixsixsix.powerampache2.data.local.entities.UserEntity
         PodcastEntity::class,
         PodcastEpisodeEntity::class,
         DownloadedPodcastEpisodeEntity::class,
-        EpisodePositionEntity::class
+        EpisodePositionEntity::class,
+        TimelineActivityEntity::class
     ], version = Constants.DATABASE_VERSION, // first prod version: 73
     autoMigrations = [
         AutoMigration(from = 73, to = 74),
@@ -91,7 +93,8 @@ import luci.sixsixsix.powerampache2.data.local.entities.UserEntity
         AutoMigration(from = 85, to = 86),
         AutoMigration(from = 86, to = 87),
         AutoMigration(from = 87, to = 88),
-        AutoMigration(from = 88, to = Constants.DATABASE_VERSION),
+        AutoMigration(from = 88, to = 89),
+        AutoMigration(from = 89, to = Constants.DATABASE_VERSION),
     ],
     exportSchema = true
 )
@@ -99,6 +102,7 @@ import luci.sixsixsix.powerampache2.data.local.entities.UserEntity
 abstract class MusicDatabase: RoomDatabase() {
     abstract val dao: MusicDao
     abstract val podcastDao: PodcastDao
+    abstract val timelineDao: TimelineDao
 }
 
 //fun MIGRATION_73_74() =

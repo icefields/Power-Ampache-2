@@ -115,6 +115,8 @@
     <string name="player_queue_upNext">En Cola</string>
     <string name="player_queue_lyrics">Letras</string>
     <string name="logout_offline_warning">Por favor apague el Modo Offline antes de cerrar la sesión</string>
+    <string name="logout_confirm_title">¿Cerrar sesión?</string>
+    <string name="logout_confirm_text">Tendrá que iniciar sesión de nuevo para usar este servidor.</string>
     <string name="offline_noData_warning">No has descargado nada aún</string>
 
     <!--- DIALOGS -->
@@ -298,4 +300,69 @@
     <string name="settings_customFolder_warning_title">WARNING – Please Read</string>
     <string name="settings_customFolder_warning_descr">Choosing a custom folder exposes app files to you and your file manager apps. You are responsible for managing these files if you move, modify, or rename them, or perform any action that could break app functionality (including unmounting an SD card).\n\nYou may change the storage location at any time, and the app will continue to work seamlessly with files stored in previously selected locations; however, deleting files from within the app may fail to affect the data on disc. Always check with your file manager to verify successful deletion.</string>
     <string name="settings_customFolder_reset">Reset</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="warning_song_delete_downloaded_title">ELIMINAR CANCIÓN DESCARGADA</string>
+    <string name="dropdownMenu_item_deleteDownloaded">Eliminar canción</string>
+    <string name="dropdownMenu_item_song_info">Mostrar información</string>
+    <string name="about_github">Github</string>
+    <string name="about_mastodon">Mastodon</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="patreon_contentDescription">Patreon</string>
+    <string name="bmac_contentDescription">@string/bmac_btn_text</string>
+    <string name="telegram_contentDescription">@string/about_telegram</string>
+    <string name="mastodon_contentDescription">@string/about_mastodon</string>
+    <string name="about_matrix">Espacio de Matrix</string>
+    <string name="about_telegram_chat">Chat de Telegram</string>
+    <string name="podcast_episode_downloaded_snackbar">%1$s descargado</string>
+    <string name="podcast_episode_play_next">Reproducir a continuación</string>
+    <string name="podcast_episode_add_to_queue">Añadir a la cola</string>
+    <string name="podcast_episode_download">Descargar</string>
+    <string name="podcast_episode_delete_download">Eliminar descarga</string>
+    <string name="podcast_episode_remove_from_queue">Quitar de la cola</string>
+    <string name="podcast_episode_go_to_podcast">Ir al pódcast</string>
+    <string name="podcast_episode_downloaded">Descargado</string>
+    <string name="podcast_episode_unavailable">Aún no está disponible en el servidor</string>
+    <string name="podcast_episode_more_actions">Más acciones</string>
+    <string name="menu_drawer_podcasts">Pódcasts</string>
+    <string name="podcasts_empty">No hay pódcasts en este servidor</string>
+    <string name="podcasts_disabled_on_server">Los pódcasts están desactivados en este servidor</string>
+    <string name="offline_downloaded_episodes">Episodios descargados (%1$d)</string>
+    <string name="downloaded_episodes_title">Episodios descargados</string>
+    <string name="podcast_episodes_empty">Sin episodios</string>
+    <string name="podcast_episode_download_error">ERROR al descargar %1$s</string>
+    <string name="podcast_episode_delete_error">ERROR al eliminar %1$s</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">Cronología</string>
+    <string name="timeline_following">Siguiendo (%1$d)</string>
+    <string name="timeline_followers">Seguidores (%1$d)</string>
+    <string name="timeline_follow">Seguir</string>
+    <string name="timeline_unfollow">Dejar de seguir</string>
+    <string name="timeline_load_more">Cargar más</string>
+    <string name="timeline_loading_more">Cargando…</string>
+    <string name="timeline_empty">Aún no hay nada aquí. Escuche música y siga a personas para llenar este muro.</string>
+    <string name="timeline_private">Este usuario no tiene actividad pública.</string>
+    <string name="timeline_action_play">%1$s escuchó %2$s</string>
+    <string name="timeline_action_rating">%1$s calificó %2$s</string>
+    <string name="timeline_action_like">A %1$s le gustó %2$s</string>
+    <string name="timeline_action_follow">%1$s empezó a seguir a %2$s</string>
+    <string name="timeline_action_shout">%1$s comentó %2$s</string>
+    <string name="timeline_action_upload">%1$s subió %2$s</string>
+    <string name="timeline_action_unknown">%1$s hizo %3$s con %2$s</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">canción</string>
+    <string name="timeline_type_album">álbum</string>
+    <string name="timeline_type_artist">artista</string>
+    <string name="timeline_type_video">vídeo</string>
+    <string name="timeline_type_podcast_episode">episodio</string>
+    <string name="timeline_type_user">usuario</string>
+    <string name="timeline_type_object">elemento</string>
+    <string name="timeline_last_seen">Última conexión: %1$s</string>
+    <string name="timeline_member_since">Miembro desde %1$s</string>
+    <string name="timeline_website">Sitio web: %1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">Muro</string>
+    <string name="timeline_tab_users">Usuarios</string>
+    <string name="timeline_users_hint">Encuentre personas a las que seguir. Su actividad se muestra en su muro.</string>
+    <string name="timeline_users_empty">No hay otros usuarios en este servidor.</string>
 </resources>
