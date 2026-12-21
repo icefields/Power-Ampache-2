@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,6 +53,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -76,30 +79,58 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
+import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.common.toHslColor
 import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButton
 import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButtonPreview
 import luci.sixsixsix.powerampache2.presentation.common.TextWithOverline
+import luci.sixsixsix.powerampache2.presentation.common.TextWithSubtitle
 
 val drawerItems = listOf(
     MainContentMenuItem.Home,
     MainContentMenuItem.Library,
-    MainContentMenuItem.Offline,
+    MainContentMenuItem.Timeline,
     MainContentMenuItem.Genres,
+    MainContentMenuItem.Offline,
     MainContentMenuItem.Plugins,
     MainContentMenuItem.Settings,
     MainContentMenuItem.About,
     //MainContentMenuItem.Logout
 )
 
-/** the podcasts entry shows only if the server reports at least one podcast */
-fun drawerItemsFor(podcastCount: Int): List<MainContentMenuItem> =
-    if (podcastCount <= 0) drawerItems
-    else drawerItems.toMutableList().apply {
-        add(indexOf(MainContentMenuItem.Offline) + 1, MainContentMenuItem.Podcasts)
+/** true while the server counts zero stations: the entry shows anyway, so the page can be tested */
+internal const val FORCE_RADIO_MENU_VISIBILITY = true
+
+/** the podcasts and the stations show only if the server counts at least one of them */
+fun drawerItemsFor(
+    podcastCount: Int,
+    showTimeline: Boolean = true,
+    liveStreamCount: Int = 0,
+    /** the stations need the server: they are hidden in offline mode, even when the entry is forced */
+    isOffline: Boolean = false
+): List<MainContentMenuItem> {
+    // the timeline is an Ampache feature: Nextcloud has no social wall
+    val items = drawerItems.filter { showTimeline || it != MainContentMenuItem.Timeline }.toMutableList()
+    if (podcastCount > 0) {
+        // right below the timeline, or below the library on a server that has no timeline
+        val above = if (showTimeline) MainContentMenuItem.Timeline else MainContentMenuItem.Library
+        items.add(items.indexOf(above) + 1, MainContentMenuItem.Podcasts)
     }
+    if (!isOffline && (FORCE_RADIO_MENU_VISIBILITY || liveStreamCount > 0)) {
+        // right after the podcasts; without podcasts it takes the place the podcasts would have
+        val above = if (items.contains(MainContentMenuItem.Podcasts)) {
+            MainContentMenuItem.Podcasts
+        } else if (showTimeline) {
+            MainContentMenuItem.Timeline
+        } else {
+            MainContentMenuItem.Library
+        }
+        items.add(items.indexOf(above) + 1, MainContentMenuItem.LiveStreams)
+    }
+    return items
+}
 
 @Composable
 fun MainDrawer(
@@ -110,6 +141,9 @@ fun MainDrawer(
     currentItem: MainContentMenuItem,
     items: List<MainContentMenuItem> = drawerItems,
     onItemClick: (MainContentMenuItem) -> Unit,
+    /** the same offline mode switch as in the settings, drawn under the last entry of the menu */
+    isOfflineMode: Boolean = false,
+    onOfflineModeToggle: () -> Unit = {},
     donateButton: @Composable () -> Unit = { DonateButton(
         isTransparent = true,
         modifier = Modifier.padding(horizontal = 16.dp)
@@ -127,7 +161,9 @@ fun MainDrawer(
             currentItem = currentItem,
             modifier = Modifier.weight(1f),
             items = items,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            isOfflineMode = isOfflineMode,
+            onOfflineModeToggle = onOfflineModeToggle
         )
         if (!hideDonationButtons) {
             donateButton()
@@ -155,6 +191,8 @@ fun DrawerHeader(
     currentUser: User,
     onLogoutAction: () -> Unit
 ) {
+    // logging out is asked for first: the button is at the top of the menu and easy to hit by accident
+    var showLogoutDialog by remember { mutableStateOf(false) }
     // if dogmazic user show custom information
     val user = if (Constants.config.dogmazicDemoUser.lowercase() == currentUser.username.lowercase()
         && Constants.config.dogmazicDemoUrl.lowercase() == currentUser.serverUrl.lowercase()
@@ -218,10 +256,22 @@ fun DrawerHeader(
                     )
                 }
 
-                IconButton(onClick = onLogoutAction) {
+                IconButton(onClick = { showLogoutDialog = true }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.Logout,
                         contentDescription = "logout current user"
+                    )
+                }
+                if (showLogoutDialog) {
+                    EraseConfirmDialog(
+                        onDismissRequest = { showLogoutDialog = false },
+                        onConfirmation = {
+                            showLogoutDialog = false
+                            onLogoutAction()
+                        },
+                        dialogTitle = R.string.logout_confirm_title,
+                        dialogText = R.string.logout_confirm_text,
+                        buttonOkText = R.string.menu_drawer_logout
                     )
                 }
             }
@@ -247,7 +297,9 @@ fun DrawerBody(
     items: List<MainContentMenuItem>,
     modifier: Modifier = Modifier,
     itemTextStyle: TextStyle = TextStyle(fontSize = 18.sp),
-    onItemClick: (MainContentMenuItem) -> Unit
+    onItemClick: (MainContentMenuItem) -> Unit,
+    isOfflineMode: Boolean = false,
+    onOfflineModeToggle: () -> Unit = {}
 ) {
     LazyColumn(modifier) {
         items(items) { item ->
@@ -255,7 +307,7 @@ fun DrawerBody(
                 shape = RoundedCornerShape(1.dp),
                 selected = currentItem == item,
                 label = {
-                    Text(text = stringResource(id =  item.title), style = itemTextStyle)
+                    Text(text = stringResource(item.title), style = itemTextStyle)
                 },
                 icon = {
                     Icon(
@@ -267,6 +319,23 @@ fun DrawerBody(
                     onItemClick(item)
                 },
             )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(text = stringResource(R.string.settings_offlineMode_title), style = itemTextStyle)
+                Spacer(modifier = Modifier.width(16.dp))
+                Switch(
+                    modifier = Modifier.padding(start = 10.dp),
+                    checked = isOfflineMode,
+                    onCheckedChange = { onOfflineModeToggle() },
+                    enabled = true
+                )
+            }
         }
     }
 }

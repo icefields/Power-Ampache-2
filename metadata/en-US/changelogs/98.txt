@@ -1,0 +1,21 @@
+— [NEW] Timeline: a social wall in the side menu, after Library. It shows what you listen to and what the people you follow listen to.
+— [NEW] Users tab: browse the users of the server and follow them from the list.
+— [NEW] User pages: profile and wall of any user. Follow or stop following from their page.
+— [NEW] Lists of following and followers for every user.
+— [NEW] Play a song from the wall with one tap. The other songs of the wall are queued after it.
+— [NEW] Every entry shows a small icon for its action: a note, a heart, a star, a person with a plus, a speech bubble or an arrow.
+— [NEW] Songs, albums, artists and users on the wall open their page.
+— [NEW] The song menu on the wall works fully: show info, go to artist, go to album and add to playlist.
+— [NEW] On a long wall, songs that come on screen get their name and cover while you scroll.
+— [NEW] The user list does not offer to follow yourself.
+— [NEW] The Offline songs entry of the side menu moved: it now sits below Genres and above Plugins.
+— [NEW] The wall is saved on the device and can be read offline.
+— [NEW] The Timeline entry is hidden on Nextcloud servers. They do not support it.
+— [NEW] The new texts are translated in all 10 app languages.
+— [NEW] Radio stations. The side menu gets a "Radio Stations" entry when the server counts at least one.
+— [NEW] A station plays inside the app.
+— [NEW] French as spoken in Quebec has its own words (balado, cellulaire).
+— [NEW] The side menu has the offline mode switch below About.
+— [NEW] The logout button of the side menu asks first whether you really want to log out.
+— [FIX] The app could close at once when it was started from the "spin it" widget after the system had stopped it in the background.
+— [FIX] Playback could fail with a login error after the app stayed closed for a long time. The login is now renewed when a song starts.

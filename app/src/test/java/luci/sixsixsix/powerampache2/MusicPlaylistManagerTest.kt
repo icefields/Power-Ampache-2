@@ -4,6 +4,7 @@ import luci.sixsixsix.powerampache2.common.Pa2Config
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.player.MusicPlaylistManager
 import org.junit.Assert.assertEquals
+import luci.sixsixsix.powerampache2.presentation.models.toLiveStreamUI
 import org.junit.Before
 import org.junit.Test
 
@@ -99,5 +100,15 @@ class MusicPlaylistManagerTest {
         manager.replaceQueuePlaySong(listOf(testSong("1"), testSong("1")), testSong("1"))
         assertEquals(listOf(testSong("1").key), queueKeys())
         assertEquals(testSong("1").key, manager.currentItemState.value?.key)
+    }
+
+    @Test
+    fun aStationIsNeverPutInTheQueueByItself() {
+        val station = luci.sixsixsix.powerampache2.domain.models.LiveStream(
+            id = "7", name = "Jazz", url = "https://radio.example/stream"
+        ).toLiveStreamUI()
+        manager.updateCurrentSong(station)
+        assertEquals(station, manager.currentItemState.value)
+        assertEquals(0, queueKeys().size)
     }
 }

@@ -69,6 +69,8 @@ class MainActivity : ComponentActivity() {
     //private lateinit var homeScreenViewModel: HomeScreenViewModel
     //private val authViewModel: AuthViewModel by viewModels()
     //private val mainViewModel: MainViewModel by viewModels()
+    private var pendingIntent: Intent? = null
+    private var spinItJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -146,6 +148,11 @@ class MainActivity : ComponentActivity() {
 
             // parse intent for deeplink after initializing mainViewModel
             parseIntent(intent)
+            // an intent that came before the view models existed is handled now
+            pendingIntent?.let { late ->
+                pendingIntent = null
+                parseIntent(late)
+            }
         }
     }
 
@@ -157,12 +164,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * A new intent can arrive while the activity resumes, before the screen that creates the
+     * view models was drawn for the first time. That happens when the system had ended the
+     * process and the widget wakes the app: the intent is kept until the view models exist.
+     */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        parseIntent(intent)
+        if (this::authViewModel.isInitialized && this::mainViewModel.isInitialized) {
+            parseIntent(intent)
+        } else {
+            pendingIntent = intent
+        }
     }
-
-    private var spinItJob: Job? = null
 
     private fun parseIntent(intent: Intent) {
         if (intent.action == SpinItWidgetProvider.WIDGET_ACTION_SPIN_IT) {

@@ -115,6 +115,8 @@
     <string name="player_queue_upNext">Coda</string>
     <string name="player_queue_lyrics">Testo</string>
     <string name="logout_offline_warning">Disabilita la Modalità Offline prima di disconnetterti</string>
+    <string name="logout_confirm_title">Esci?</string>
+    <string name="logout_confirm_text">Dovrai accedere di nuovo per usare questo server.</string>
     <string name="offline_noData_warning">Non hai ancora scaricato alcun brano</string>
 
     <!--- DIALOGS -->
@@ -303,4 +305,77 @@
     <string name="settings_customFolder_warning_descr">Choosing a custom folder exposes app files to you and your file manager apps. You are responsible for managing these files if you move, modify, or rename them, or perform any action that could break app functionality (including unmounting an SD card).\n\nYou may change the storage location at any time, and the app will continue to work seamlessly with files stored in previously selected locations; however, deleting files from within the app may fail to affect the data on disc. Always check with your file manager to verify successful deletion.</string>
     <string name="settings_customFolder_reset">Reset</string>
     <string name="settings_storagePermission_dialog_confirm">Choose folder</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="warning_song_delete_downloaded_title">ELIMINA BRANO SCARICATO</string>
+    <string name="dropdownMenu_item_deleteDownloaded">Elimina brano</string>
+    <string name="dropdownMenu_item_song_info">Mostra informazioni</string>
+    <string name="about_github">Github</string>
+    <string name="about_mastodon">Mastodon</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="patreon_contentDescription">Patreon</string>
+    <string name="bmac_contentDescription">@string/bmac_btn_text</string>
+    <string name="telegram_contentDescription">@string/about_telegram</string>
+    <string name="mastodon_contentDescription">@string/about_mastodon</string>
+    <string name="about_matrix">Spazio Matrix</string>
+    <string name="about_telegram_chat">Chat di Telegram</string>
+    <string name="podcast_episode_downloaded_snackbar">%1$s scaricato</string>
+    <string name="podcast_episode_play_next">Riproduci successivo</string>
+    <string name="podcast_episode_add_to_queue">Aggiungi alla coda</string>
+    <string name="podcast_episode_download">Scarica</string>
+    <string name="podcast_episode_delete_download">Elimina download</string>
+    <string name="podcast_episode_remove_from_queue">Rimuovi dalla coda</string>
+    <string name="podcast_episode_go_to_podcast">Vai al podcast</string>
+    <string name="podcast_episode_downloaded">Scaricato</string>
+    <string name="podcast_episode_unavailable">Non ancora disponibile sul server</string>
+    <string name="podcast_episode_more_actions">Altre azioni</string>
+    <string name="menu_drawer_podcasts">Podcast</string>
+    <string name="menu_drawer_live_streams">Radio</string>
+    <string name="podcasts_empty">Nessun podcast su questo server</string>
+    <string name="podcasts_disabled_on_server">I podcast sono disattivati su questo server</string>
+    <string name="offline_downloaded_episodes">Episodi scaricati (%1$d)</string>
+    <string name="downloaded_episodes_title">Episodi scaricati</string>
+    <string name="podcast_episodes_empty">Nessun episodio</string>
+    <string name="podcast_episode_download_error">ERRORE durante il download di %1$s</string>
+    <string name="podcast_episode_delete_error">ERRORE durante la cancellazione di %1$s</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">Cronologia</string>
+    <string name="timeline_following">Seguiti (%1$d)</string>
+    <string name="timeline_followers">Follower (%1$d)</string>
+    <string name="timeline_follow">Segui</string>
+    <string name="timeline_unfollow">Non seguire più</string>
+    <string name="timeline_load_more">Carica altro</string>
+    <string name="timeline_loading_more">Caricamento…</string>
+    <string name="timeline_empty">Ancora niente qui. Ascolta musica e segui persone per riempire questa bacheca.</string>
+    <string name="timeline_private">Questo utente non ha attività pubbliche.</string>
+    <string name="timeline_action_play">%1$s ha ascoltato %2$s</string>
+    <string name="timeline_action_rating">%1$s ha valutato %2$s</string>
+    <string name="timeline_action_like">%1$s ha messo Mi piace a %2$s</string>
+    <string name="timeline_action_follow">%1$s ha iniziato a seguire %2$s</string>
+    <string name="timeline_action_shout">%1$s ha commentato %2$s</string>
+    <string name="timeline_action_upload">%1$s ha caricato %2$s</string>
+    <string name="timeline_action_unknown">%1$s ha fatto %3$s su %2$s</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">brano</string>
+    <string name="timeline_type_album">album</string>
+    <string name="timeline_type_artist">artista</string>
+    <string name="timeline_type_video">video</string>
+    <string name="timeline_type_podcast_episode">episodio</string>
+    <string name="timeline_type_user">utente</string>
+    <string name="timeline_type_object">elemento</string>
+    <string name="timeline_last_seen">Ultimo accesso: %1$s</string>
+    <string name="timeline_member_since">Membro dal %1$s</string>
+    <string name="timeline_website">Sito Web: %1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">Bacheca</string>
+    <string name="timeline_tab_users">Utenti</string>
+    <string name="timeline_users_hint">Trova persone da seguire. La loro attività compare sulla tua bacheca.</string>
+    <string name="timeline_users_empty">Su questo server non ci sono altri utenti.</string>
+    <string name="live_streams_empty">Aggiungile dall\'interfaccia web di Ampache.\nIl server le mostra solo quando l\'opzione live_stream è impostata su true nel suo file di configurazione.</string>
+    <string name="live_streams_empty_title">Ancora nessuna stazione radio</string>
+    <string name="live_stream_codec">Codec</string>
+    <string name="live_stream_address">Indirizzo</string>
+    <string name="live_stream_catalog">Catalogo</string>
+    <string name="live_stream_website">Sito web</string>
+    <string name="live_stream_play">Riproduci questa diretta</string>
 </resources>

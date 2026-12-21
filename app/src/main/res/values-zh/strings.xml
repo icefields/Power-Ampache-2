@@ -132,6 +132,8 @@
     <string name="player_queue_upNext">即将播放</string>
     <string name="player_queue_lyrics">歌词</string>
     <string name="logout_offline_warning">请在登出前关闭离线模式</string>
+    <string name="logout_confirm_title">退出登录？</string>
+    <string name="logout_confirm_text">要再次使用此服务器，您需要重新登录。</string>
     <string name="offline_noData_warning">您还没有下载任何歌曲</string>
     <string name="sleepTimer_title">睡眠定时器</string>
     <string name="sleepTimer_subtitle">设置睡眠定时器，在指定时间后停止音乐。</string>
@@ -315,4 +317,68 @@
     <!-- PLUGINS -->
     <string name="plugin_cast_queueEmpty_warning">您的队列是空的</string>
     <string name="plugin_cast_queueTooLarge_error">队列太大，无法发送到 Cast 插件</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="warning_song_delete_downloaded_title">删除已下载的歌曲</string>
+    <string name="dropdownMenu_item_deleteDownloaded">删除歌曲</string>
+    <string name="dropdownMenu_item_song_info">显示信息</string>
+    <string name="podcast_episode_downloaded_snackbar">已下载 %1$s</string>
+    <string name="podcast_episode_play_next">下一首播放</string>
+    <string name="podcast_episode_add_to_queue">加入队列</string>
+    <string name="podcast_episode_download">下载</string>
+    <string name="podcast_episode_delete_download">删除下载</string>
+    <string name="podcast_episode_remove_from_queue">从队列中移除</string>
+    <string name="podcast_episode_go_to_podcast">转到播客</string>
+    <string name="podcast_episode_downloaded">已下载</string>
+    <string name="podcast_episode_unavailable">服务器上尚不可用</string>
+    <string name="podcast_episode_more_actions">更多操作</string>
+    <string name="menu_drawer_podcasts">播客</string>
+    <string name="menu_drawer_live_streams">广播站</string>
+    <string name="podcasts_empty">此服务器上没有播客</string>
+    <string name="podcasts_disabled_on_server">此服务器上已停用播客</string>
+    <string name="offline_downloaded_episodes">已下载的单集 (%1$d)</string>
+    <string name="downloaded_episodes_title">已下载的单集</string>
+    <string name="podcast_episodes_empty">没有单集</string>
+    <string name="podcast_episode_download_error">下载 %1$s 时出错</string>
+    <string name="podcast_episode_delete_error">删除 %1$s 时出错</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">时间线</string>
+    <string name="timeline_following">关注 (%1$d)</string>
+    <string name="timeline_followers">粉丝 (%1$d)</string>
+    <string name="timeline_follow">关注</string>
+    <string name="timeline_unfollow">取消关注</string>
+    <string name="timeline_load_more">加载更多</string>
+    <string name="timeline_loading_more">正在加载…</string>
+    <string name="timeline_empty">这里还没有内容。收听音乐并关注其他人，动态就会出现在这里。</string>
+    <string name="timeline_private">该用户没有公开的动态。</string>
+    <string name="timeline_action_play">%1$s 听了 %2$s</string>
+    <string name="timeline_action_rating">%1$s 评价了 %2$s</string>
+    <string name="timeline_action_like">%1$s 喜欢了 %2$s</string>
+    <string name="timeline_action_follow">%1$s 开始关注 %2$s</string>
+    <string name="timeline_action_shout">%1$s 评论了 %2$s</string>
+    <string name="timeline_action_upload">%1$s 上传了 %2$s</string>
+    <string name="timeline_action_unknown">%1$s 对 %2$s 执行了 %3$s</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">歌曲</string>
+    <string name="timeline_type_album">专辑</string>
+    <string name="timeline_type_artist">艺术家</string>
+    <string name="timeline_type_video">视频</string>
+    <string name="timeline_type_podcast_episode">单集</string>
+    <string name="timeline_type_user">用户</string>
+    <string name="timeline_type_object">项目</string>
+    <string name="timeline_last_seen">最后在线：%1$s</string>
+    <string name="timeline_member_since">注册时间：%1$s</string>
+    <string name="timeline_website">网站：%1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">动态</string>
+    <string name="timeline_tab_users">用户</string>
+    <string name="timeline_users_hint">寻找想关注的人。他们的动态会显示在这里。</string>
+    <string name="timeline_users_empty">此服务器上没有其他用户。</string>
+    <string name="live_streams_empty">请在 Ampache 网页界面中添加。\n只有服务器配置文件中的 live_stream 设为 true 时才会显示。</string>
+    <string name="live_streams_empty_title">还没有电台</string>
+    <string name="live_stream_codec">编码</string>
+    <string name="live_stream_address">地址</string>
+    <string name="live_stream_catalog">目录</string>
+    <string name="live_stream_website">网站</string>
+    <string name="live_stream_play">播放此直播流</string>
 </resources>

@@ -119,6 +119,8 @@
     <string name="player_queue_upNext">Nahoru Další</string>
     <string name="player_queue_lyrics">Texty písní</string>
     <string name="logout_offline_warning">Před odhlášením vypněte režim offline</string>
+    <string name="logout_confirm_title">Odhlásit se?</string>
+    <string name="logout_confirm_text">Pro použití tohoto serveru se budete muset znovu přihlásit.</string>
     <string name="offline_noData_warning">Ještě jste si nestáhli žádnou skladbu</string>
 
     <!--- DIALOGS -->
@@ -301,4 +303,77 @@
     <string name="settings_customFolder_warning_title">WARNING – Please Read</string>
     <string name="settings_customFolder_warning_descr">Choosing a custom folder exposes app files to you and your file manager apps. You are responsible for managing these files if you move, modify, or rename them, or perform any action that could break app functionality (including unmounting an SD card).\n\nYou may change the storage location at any time, and the app will continue to work seamlessly with files stored in previously selected locations; however, deleting files from within the app may fail to affect the data on disc. Always check with your file manager to verify successful deletion.</string>
     <string name="settings_customFolder_reset">Reset</string>
+    <!-- Podcasts, downloads and links -->
+    <string name="warning_song_delete_downloaded_title">SMAZAT STAŽENOU SKLADBU</string>
+    <string name="dropdownMenu_item_deleteDownloaded">Smazat skladbu</string>
+    <string name="dropdownMenu_item_song_info">Zobrazit informace</string>
+    <string name="about_github">Github</string>
+    <string name="about_mastodon">Mastodon</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="patreon_contentDescription">Patreon</string>
+    <string name="bmac_contentDescription">@string/bmac_btn_text</string>
+    <string name="telegram_contentDescription">@string/about_telegram</string>
+    <string name="mastodon_contentDescription">@string/about_mastodon</string>
+    <string name="about_matrix">Prostor Matrix</string>
+    <string name="about_telegram_chat">Chat na Telegramu</string>
+    <string name="podcast_episode_downloaded_snackbar">%1$s staženo</string>
+    <string name="podcast_episode_play_next">Přehrát jako další</string>
+    <string name="podcast_episode_add_to_queue">Přidat do fronty</string>
+    <string name="podcast_episode_download">Stáhnout</string>
+    <string name="podcast_episode_delete_download">Smazat stažený soubor</string>
+    <string name="podcast_episode_remove_from_queue">Odebrat z fronty</string>
+    <string name="podcast_episode_go_to_podcast">Přejít na podcast</string>
+    <string name="podcast_episode_downloaded">Staženo</string>
+    <string name="podcast_episode_unavailable">Zatím není dostupný na serveru</string>
+    <string name="podcast_episode_more_actions">Další akce</string>
+    <string name="menu_drawer_podcasts">Podcasty</string>
+    <string name="menu_drawer_live_streams">Internetová rádia</string>
+    <string name="podcasts_empty">Na tomto serveru nejsou žádné podcasty</string>
+    <string name="podcasts_disabled_on_server">Podcasty jsou na tomto serveru vypnuté</string>
+    <string name="offline_downloaded_episodes">Stažené epizody (%1$d)</string>
+    <string name="downloaded_episodes_title">Stažené epizody</string>
+    <string name="podcast_episodes_empty">Žádné epizody</string>
+    <string name="podcast_episode_download_error">CHYBA při stahování %1$s</string>
+    <string name="podcast_episode_delete_error">CHYBA při mazání %1$s</string>
+
+    <!-- Timeline -->
+    <string name="menu_drawer_timeline">Časová osa</string>
+    <string name="timeline_following">Sledovaní (%1$d)</string>
+    <string name="timeline_followers">Sledující (%1$d)</string>
+    <string name="timeline_follow">Sledovat</string>
+    <string name="timeline_unfollow">Přestat sledovat</string>
+    <string name="timeline_load_more">Načíst další</string>
+    <string name="timeline_loading_more">Načítání…</string>
+    <string name="timeline_empty">Zatím tu nic není. Poslouchejte hudbu a sledujte lidi, abyste tuto zeď naplnili.</string>
+    <string name="timeline_private">Tento uživatel nemá žádnou veřejnou aktivitu.</string>
+    <string name="timeline_action_play">%1$s poslechl(a) %2$s</string>
+    <string name="timeline_action_rating">%1$s ohodnotil(a) %2$s</string>
+    <string name="timeline_action_like">%1$s si oblíbil(a) %2$s</string>
+    <string name="timeline_action_follow">%1$s začal(a) sledovat %2$s</string>
+    <string name="timeline_action_shout">%1$s okomentoval(a) %2$s</string>
+    <string name="timeline_action_upload">%1$s nahrál(a) %2$s</string>
+    <string name="timeline_action_unknown">%1$s udělal(a) %3$s s %2$s</string>
+    <string name="timeline_unnamed_object">%1$s #%2$s</string>
+    <string name="timeline_type_song">skladba</string>
+    <string name="timeline_type_album">album</string>
+    <string name="timeline_type_artist">interpret</string>
+    <string name="timeline_type_video">video</string>
+    <string name="timeline_type_podcast_episode">epizoda</string>
+    <string name="timeline_type_user">uživatel</string>
+    <string name="timeline_type_object">položka</string>
+    <string name="timeline_last_seen">Naposledy aktivní: %1$s</string>
+    <string name="timeline_member_since">Členem od %1$s</string>
+    <string name="timeline_website">Webové stránky: %1$s</string>
+    <string name="timeline_location">%1$s, %2$s</string>
+    <string name="timeline_tab_wall">Zeď</string>
+    <string name="timeline_tab_users">Uživatelé</string>
+    <string name="timeline_users_hint">Najděte lidi, které chcete sledovat. Jejich aktivita se zobrazí na vaší zdi.</string>
+    <string name="timeline_users_empty">Na tomto serveru není žádný jiný uživatel.</string>
+    <string name="live_streams_empty">Přidejte je ve webovém rozhraní Ampache.\nServer je zobrazí jen tehdy, je-li v jeho konfiguraci volba live_stream nastavena na true.</string>
+    <string name="live_streams_empty_title">Zatím žádná rozhlasová stanice</string>
+    <string name="live_stream_codec">Kodek</string>
+    <string name="live_stream_address">Adresa</string>
+    <string name="live_stream_catalog">Katalog</string>
+    <string name="live_stream_website">Webová stránka</string>
+    <string name="live_stream_play">Přehrát tento přenos</string>
 </resources>

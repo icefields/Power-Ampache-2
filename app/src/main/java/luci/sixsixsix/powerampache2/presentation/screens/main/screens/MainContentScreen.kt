@@ -21,6 +21,7 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.main.screens
 
+import luci.sixsixsix.powerampache2.presentation.screens.livestreams.LiveStreamsScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -106,6 +107,8 @@ import luci.sixsixsix.powerampache2.presentation.screens.main.screens.components
 import luci.sixsixsix.powerampache2.presentation.screens.main.screens.components.MainTabRow.tabItems
 import luci.sixsixsix.powerampache2.presentation.screens.main.screens.components.TabItem
 import luci.sixsixsix.powerampache2.presentation.screens.main.screens.components.drawerItemsFor
+import luci.sixsixsix.powerampache2.presentation.screens.timeline.TimelineScreen
+import luci.sixsixsix.powerampache2.domain.models.ServerInfo
 import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainEvent
 import luci.sixsixsix.powerampache2.presentation.screens.main.viewmodel.MainViewModel
 import luci.sixsixsix.powerampache2.presentation.screens.offline.OfflineSongsMainContent
@@ -138,6 +141,7 @@ fun MainContentScreen(
     Ampache2NavGraphs.navigator = navigator
     val queueState by mainViewModel.currentQueue().collectAsState()
     val offlineModeState by settingsViewModel.offlineModeStateFlow.collectAsState()
+    val serverInfo by settingsViewModel.serverInfoStateFlow.collectAsState(ServerInfo())
     val localSettingsState by settingsViewModel.localSettingsStateFlow.collectAsState()
     val notificationQueueEmpty by mainViewModel.notificationQueueEmptyState.collectAsState(true)
     val user by authViewModel.userStateFlow.collectAsState()
@@ -159,7 +163,7 @@ fun MainContentScreen(
     // add the queue, etc..
     // The button that sets this variable is the add-to-playlist button on the top bar
     // Check MainContentTopAppBarEvent.OnAddToPlaylistClick -> {
-    var isPlaylistAddDialogOpen = remember { mutableStateOf(false) }
+    val isPlaylistAddDialogOpen = remember { mutableStateOf(false) }
 
     if (isSearchActive.value) {
         MainSearchBar(
@@ -186,11 +190,19 @@ fun MainContentScreen(
         //scrimColor = MaterialTheme.colorScheme.scrim,
         drawerContent = {
             MainDrawer(
-                items = drawerItemsFor(session?.podcasts ?: 0),
+                items = drawerItemsFor(
+                    podcastCount = session?.podcasts ?: 0,
+                    // the timeline and the stations need the server: both are hidden in offline mode
+                    showTimeline = serverInfo?.isNextcloud != true && !offlineModeState,
+                    liveStreamCount = if (serverInfo?.isNextcloud == true) 0 else session?.liveStreams ?: 0,
+                    isOffline = offlineModeState
+                ),
                 currentItem = MainContentMenuItem.toMainContentMenuItem(currentScreen),
                 user = user ?: User.emptyUser(),
                 versionInfo = settingsViewModel.state.appVersionInfoStr,
                 hideDonationButtons = hideDonationButtons,
+                isOfflineMode = offlineModeState,
+                onOfflineModeToggle = { settingsViewModel.onEvent(SettingsEvent.OnOfflineToggle) },
                 onItemClick = {
                     scope.launch { drawerState.close() }
                     if (it == MainContentMenuItem.Logout) {
@@ -313,6 +325,10 @@ fun MainContentScreen(
                            pagerState = pagerState,
                            mainViewModel = mainViewModel
                        ).also { barTitle = stringResource(id = menuItem.title) }
+                       is MainContentMenuItem.Timeline -> TimelineScreen(
+                           navigator = navigator,
+                           mainViewModel = mainViewModel
+                       ).also { barTitle = stringResource(id = menuItem.title) }
                        is MainContentMenuItem.Offline -> OfflineSongsMainContent(
                            navigator = navigator,
                            mainViewModel = mainViewModel,
@@ -321,6 +337,9 @@ fun MainContentScreen(
                                barTitle = offlineScreenStr
                            }
                        )
+                       is MainContentMenuItem.LiveStreams -> LiveStreamsScreen(
+                           mainViewModel = mainViewModel,
+                       ).also { barTitle = stringResource(id = menuItem.title) }
                        is MainContentMenuItem.Podcasts -> PodcastsScreen(
                            navigator = navigator,
                        ).also { barTitle = stringResource(id = menuItem.title) }
