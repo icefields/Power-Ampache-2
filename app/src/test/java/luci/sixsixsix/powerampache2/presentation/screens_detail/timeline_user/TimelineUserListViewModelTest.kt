@@ -78,7 +78,7 @@ class TimelineUserListViewModelTest {
     @Test
     fun thePictureOfEachUserIsAskedForOnce() = runTest {
         coEvery { getFollowing("bob") } returns flowOf(Resource.Success(listOf(TimelineUser("3", "ann"))))
-        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(id = "3", username = "ann", art = "https://server/ann")))
+        coEvery { getUserProfile("ann") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "3", username = "ann", art = "https://server/ann")))
         val viewModel = TimelineUserListViewModel(
             SavedStateHandle(mapOf("username" to "bob", "listType" to "following")), getFollowing, getFollowers, getUserProfile
         )
@@ -91,7 +91,7 @@ class TimelineUserListViewModelTest {
     @Test
     fun aUserWithoutAPictureIsNotAskedForAgain() = runTest {
         coEvery { getFollowers("bob") } returns flowOf(Resource.Success(listOf(TimelineUser("4", "bo"))))
-        coEvery { getUserProfile("bo") } returns flowOf(Resource.Success(User(id = "4", username = "bo")))
+        coEvery { getUserProfile("bo") } returns flowOf(Resource.Success(User(serverUrl = "https://ampache.example.com", id = "4", username = "bo")))
         val viewModel = TimelineUserListViewModel(
             SavedStateHandle(mapOf("username" to "bob", "listType" to "followers")), getFollowing, getFollowers, getUserProfile
         )

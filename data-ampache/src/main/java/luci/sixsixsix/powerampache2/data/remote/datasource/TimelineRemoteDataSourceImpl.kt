@@ -21,8 +21,8 @@
  */
 package luci.sixsixsix.powerampache2.data.remote.datasource
 
+import kotlinx.coroutines.CancellationException
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
-import luci.sixsixsix.powerampache2.data.remote.dto.AmpacheBaseResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineActivities
 import luci.sixsixsix.powerampache2.data.remote.dto.toTimelineUsers
 import luci.sixsixsix.powerampache2.data.remote.dto.toUser
@@ -95,6 +95,8 @@ class TimelineRemoteDataSourceImpl @Inject constructor(
 
     override suspend fun getObject(authToken: String, type: TimelineObjectType, id: String): TimelineObject? = try {
         namedObject(authToken, type, id)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         // a deleted object, or one the account may not open: the entry keeps its type and id
         null

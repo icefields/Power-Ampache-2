@@ -34,7 +34,7 @@ import org.junit.Test
 /** the picture a user shows on the wall and in the lists */
 class TimelineStateTest {
 
-    private val me = User(id = "1", username = "me", art = "https://server/me")
+    private val me = User(serverUrl = "https://ampache.example.com", id = "1", username = "me", art = "https://server/me")
     private val ann = TimelineUser("7", "ann")
 
     @Test
@@ -52,7 +52,7 @@ class TimelineStateTest {
     fun aUserWithoutAPictureHasNone() {
         assertNull(TimelineState(user = me).pictureOf(ann))
         assertNull(TimelineState(user = me, userPictures = mapOf("7" to "")).pictureOf(ann))
-        assertNull(TimelineState(user = User(id = "1", username = "me")).pictureOf(TimelineUser("1", "me")))
+        assertNull(TimelineState(user = User(serverUrl = "https://ampache.example.com", id = "1", username = "me")).pictureOf(TimelineUser("1", "me")))
     }
 
     @Test
@@ -78,7 +78,7 @@ class TimelineStateTest {
         assertFalse(TimelineState(scope = "me", isOwnPage = false, user = me, sessionUsername = "me").canFollowOnThisPage())
         // the page of another user
         assertTrue(
-            TimelineState(scope = "ann", isOwnPage = false, user = User(id = "7", username = "ann"), sessionUsername = "me").canFollowOnThisPage()
+            TimelineState(scope = "ann", isOwnPage = false, user = User(serverUrl = "https://ampache.example.com", id = "7", username = "ann"), sessionUsername = "me").canFollowOnThisPage()
         )
     }
 }

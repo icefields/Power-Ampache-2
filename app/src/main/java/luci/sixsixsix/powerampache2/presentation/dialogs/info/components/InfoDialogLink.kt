@@ -29,7 +29,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,10 +46,12 @@ import luci.sixsixsix.powerampache2.R
 @Composable
 fun InfoDialogLink(key: String? = null, link: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    // the address comes from the server: only a web page is opened, never another kind of link
+    val isWebPage = remember(link) { Uri.parse(link).scheme?.lowercase() in setOf("http", "https") }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { context.openLinkInBrowser(link) }
+            .then(if (isWebPage) Modifier.clickable { context.openLinkInBrowser(link) } else Modifier)
             .padding(vertical = 2.dp, horizontal = dimensionResource(R.dimen.dialogInfo_padding_text_horizontal)),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.Bottom
@@ -63,7 +67,7 @@ fun InfoDialogLink(key: String? = null, link: String, modifier: Modifier = Modif
         }
         Text(
             text = link,
-            color = MaterialTheme.colorScheme.primary,
+            color = if (isWebPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis

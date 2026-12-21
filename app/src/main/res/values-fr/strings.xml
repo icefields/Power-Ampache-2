@@ -371,7 +371,7 @@
     <string name="timeline_users_hint">Trouvez des personnes à suivre. Leur activité s\'affiche sur votre mur.</string>
     <string name="timeline_users_empty">Aucun autre utilisateur sur ce serveur.</string>
     <string name="live_streams_empty">Ajoutez-les dans l\'interface web d\'Ampache.\nLe serveur ne les montre que si l\'option live_stream vaut true dans son fichier de configuration.</string>
-    <string name="live_streams_empty_title">Aucune station de radio pour l{a}instant</string>
+    <string name="live_streams_empty_title">Aucune station de radio pour l\'instant</string>
     <string name="live_stream_codec">Codec</string>
     <string name="live_stream_address">Adresse</string>
     <string name="live_stream_catalog">Catalogue</string>

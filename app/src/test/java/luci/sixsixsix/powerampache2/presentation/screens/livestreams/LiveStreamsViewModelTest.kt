@@ -22,11 +22,14 @@
 package luci.sixsixsix.powerampache2.presentation.screens.livestreams
 
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.domain.errors.MusicError
+import luci.sixsixsix.powerampache2.domain.errors.MusicException
 import luci.sixsixsix.powerampache2.domain.models.LiveStream
 import luci.sixsixsix.powerampache2.domain.usecase.livestreams.GetLiveStreamsUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -74,8 +77,11 @@ class LiveStreamsViewModelTest {
 
     @Test
     fun thePageIsLoadingBeforeAnyAnswer() = runTest {
-        // a use case that says nothing and ends: the page stays on loading, never on the empty text
-        coEvery { getLiveStreams.invoke(any(), any()) } returns flow { }
+        // a request that has not answered yet: the page stays on loading, never on the empty text
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flow {
+            emit(Resource.Loading(true))
+            awaitCancellation()
+        }
         viewModel = LiveStreamsViewModel(getLiveStreams)
         assertTrue(viewModel.state.isLoading)
         assertEquals(0, viewModel.state.streams.size)
@@ -98,7 +104,10 @@ class LiveStreamsViewModelTest {
 
     @Test
     fun thePageIsLoadingUntilTheAnswerComes() = runTest {
-        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Loading(true))
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flow {
+            emit(Resource.Loading(true))
+            awaitCancellation()
+        }
         viewModel = LiveStreamsViewModel(getLiveStreams)
         assertTrue(viewModel.state.isLoading)
         assertEquals(0, viewModel.state.streams.size)
@@ -106,7 +115,7 @@ class LiveStreamsViewModelTest {
 
     @Test
     fun anEmptyAnswerGivesAnEmptyList() = runTest {
-        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Success(null))
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Success(listOf()))
         viewModel = LiveStreamsViewModel(getLiveStreams)
         assertEquals(0, viewModel.state.streams.size)
         assertNull(viewModel.state.error)
@@ -119,7 +128,12 @@ class LiveStreamsViewModelTest {
             Resource.Loading(false)
         )
         viewModel = LiveStreamsViewModel(getLiveStreams)
-        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(Resource.Error(message = "Session Expired"))
+        coEvery { getLiveStreams.invoke(any(), any()) } returns flowOf(
+            Resource.Error(
+                exception = MusicException(MusicError(errorAction = "live_streams", errorCode = "401", errorMessage = "Session Expired", errorType = "account")),
+                message = "Session Expired"
+            )
+        )
         viewModel.load()
         assertEquals(listOf(stream), viewModel.state.streams)
         assertEquals("Session Expired", viewModel.state.error)

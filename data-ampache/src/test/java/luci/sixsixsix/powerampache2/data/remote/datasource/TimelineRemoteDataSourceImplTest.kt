@@ -129,7 +129,7 @@ class TimelineRemoteDataSourceImplTest {
             luci.sixsixsix.powerampache2.data.remote.dto.SongDto::class.java
         )
         val obj = dataSource.getObject("token1", TimelineObjectType.SONG, "9")
-        assertEquals(TimelineObject("Focus", "Cynic", "https://art/song"), obj)
+        assertEquals(TimelineObject("Focus", "Cynic", "https://art/song", artistId = "3"), obj)
     }
 
     @Test

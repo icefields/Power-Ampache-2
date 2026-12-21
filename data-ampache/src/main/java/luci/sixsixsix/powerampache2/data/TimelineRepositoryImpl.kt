@@ -21,6 +21,7 @@
  */
 package luci.sixsixsix.powerampache2.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -147,6 +148,8 @@ class TimelineRepositoryImpl @Inject constructor(
             val type = TimelineObjectType.fromRaw(activity.objectType)
             val obj = remote.getObject(authToken(), type, activity.objectId) ?: return
             local.updateObject(scope, activity.id, obj)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             errorHandler<Any>("completeObject()", e, null)
         }

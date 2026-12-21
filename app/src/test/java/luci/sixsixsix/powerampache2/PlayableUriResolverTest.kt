@@ -9,6 +9,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import luci.sixsixsix.powerampache2.presentation.models.toSong
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

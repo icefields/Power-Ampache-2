@@ -83,7 +83,6 @@ import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.common.toHslColor
 import luci.sixsixsix.powerampache2.domain.models.User
-import luci.sixsixsix.powerampache2.presentation.common.PowerAmpSwitch
 import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButton
 import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButtonPreview
 import luci.sixsixsix.powerampache2.presentation.common.TextWithOverline

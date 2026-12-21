@@ -62,9 +62,6 @@ fun LiveStreamsScreen(
     viewModel: LiveStreamsViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state
-    val codecLabel = stringResource(id = R.string.live_stream_codec)
-    val addressLabel = stringResource(id = R.string.live_stream_address)
-    val catalogLabel = stringResource(id = R.string.live_stream_catalog)
     var detailsOf by remember { mutableStateOf<LiveStreamUI?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
