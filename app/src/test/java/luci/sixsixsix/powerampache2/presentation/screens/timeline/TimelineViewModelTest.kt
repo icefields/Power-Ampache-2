@@ -26,16 +26,22 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import luci.sixsixsix.powerampache2.presentation.models.needsObject
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import luci.sixsixsix.powerampache2.common.Pa2Config
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.common.TIMELINE_POLLING_INTERVAL_SECS
+import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
+import luci.sixsixsix.powerampache2.domain.models.TIMELINE_PAGE_SIZE
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
@@ -341,5 +347,178 @@ class TimelineViewModelTest {
         assertFalse(viewModel.state.canFollowOnThisPage())
         viewModel.onEvent(TimelineEvent.ToggleFollow)
         coVerify(exactly = 0) { toggleFollow(any()) }
+    }
+
+    /** the values the application has no default for */
+    private fun config(intervalSecs: Int = TIMELINE_POLLING_INTERVAL_SECS, pageSize: Int = TIMELINE_PAGE_SIZE) = Pa2Config(
+        queueResetOnNewSession = true,
+        dogmazicDemoUser = "demo",
+        forceLoginDialogsOnAllVersions = false,
+        enableTokenLogin = true,
+        dogmazicDemoToken = "token",
+        dogmazicDemoUrl = "https://demo.example.com",
+        playlistsUserFetch = true,
+        smartlistsUserFetch = true,
+        playlistsAdminFetch = false,
+        smartlistsAdminFetch = false,
+        playlistsServerAllFetch = false,
+        useIncrementalLimitForAlbums = false,
+        timelinePollingIntervalSecs = intervalSecs,
+        timelinePageSize = pageSize
+    )
+
+    @Test
+    fun thePageShownRightAfterALoadDoesNotAskTheServerAgain() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
+        val viewModel = viewModel()
+        val loaded = 1_000_000L
+        viewModel.now = { loaded }
+        viewModel.onEvent(TimelineEvent.PageShown)
+        viewModel.now = { loaded + ON_OPEN_REFRESH_MIN_AGE_MILLIS - 1L }
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
+    fun thePageShownAMinuteAfterTheLastLoadLoadsTheWallAgain() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+        clock += 5_000L
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
+    fun aRefreshMadeByThePageOrByThePollingShowsNoSpinner() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns flow {
+            emit(Resource.Loading(isLoading = true))
+            emit(Resource.Success(data = listOf(entry("1", 900)), networkData = listOf(entry("1", 900))))
+        }
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf(listOf(entry("1", 900)))
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.PageShown)
+        viewModel.onEvent(TimelineEvent.Poll)
+        assertFalse(viewModel.state.isLoading)
+        assertEquals("1", viewModel.state.activities.first().id)
+    }
+
+    @Test
+    fun aRefreshAskedByThePersonShowsTheSpinner() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returnsMany listOf(
+            wall(entry("1", 900)),
+            flow {
+                emit(Resource.Loading(isLoading = true))
+                gate.await()
+                emit(Resource.Success(data = listOf(entry("1", 900))))
+            }
+        )
+        val viewModel = viewModel()
+        viewModel.onEvent(TimelineEvent.Refresh)
+        assertTrue(viewModel.state.isLoading)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isLoading)
+    }
+
+    @Test
+    fun aPollWhileALoadRunsIsSkipped() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns flow {
+            emit(Resource.Success(data = emptyList()))
+            gate.await()
+        }
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.Poll)
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+        gate.complete(Unit)
+        advanceUntilIdle()
+        viewModel.onEvent(TimelineEvent.Poll)
+        coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
+    fun aPollThatFailsKeepsTheWallAndShowsNoMessage() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returnsMany listOf(
+            wall(entry("1", 900)),
+            flowOf(Resource.Error(exception = IllegalStateException("server busy"), message = "server busy"))
+        )
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf(listOf(entry("1", 900)))
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.Poll)
+        assertEquals("", viewModel.state.errorMessage)
+        assertFalse(viewModel.state.isLoading)
+        // the wall is kept as it is
+        assertEquals("1", viewModel.state.activities.first().id)
+    }
+
+    @Test
+    fun aPageShownRightAfterAFailedPollDoesNotAskTheServerAgain() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns flowOf(
+            Resource.Error(exception = IllegalStateException("server busy"), message = "server busy")
+        )
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.Poll)
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
+    fun aLoadOfAnOlderPageThatFailsStillShowsTheMessage() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 900L) } returns flowOf(
+            Resource.Error(exception = IllegalStateException("server busy"), message = "server busy")
+        )
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf(listOf(entry("1", 900)))
+        val viewModel = viewModel()
+        viewModel.onEvent(TimelineEvent.LoadMore)
+        assertEquals("server busy", viewModel.state.errorMessage)
+        assertFalse(viewModel.state.isFetchingMore)
+    }
+
+    @Test
+    fun theIntervalOfThePollingComesFromTheConfiguration() = runTest {
+        // the configuration is set once in a run of the tests: an earlier test may have set another one
+        Constants.setConfig(config(intervalSecs = 30, pageSize = 25))
+        val viewModel = viewModel()
+        assertEquals(Constants.getConfig().timelinePollingIntervalSecs, viewModel.state.pollingIntervalSecs)
+        assertEquals(Constants.getConfig().timelinePageSize, viewModel.state.pageSize)
+        // the page is asked for with that size
+        coVerify(atLeast = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, Constants.getConfig().timelinePageSize, 0L) }
+    }
+
+    @Test
+    fun theWallIsPolledAgainAfterThePageIsShownAgainMuchLater() = runTest {
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
+        val viewModel = viewModel()
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += 3_600_000L
+        viewModel.onEvent(TimelineEvent.PageShown)
+        coVerify(exactly = 2) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
     }
 }

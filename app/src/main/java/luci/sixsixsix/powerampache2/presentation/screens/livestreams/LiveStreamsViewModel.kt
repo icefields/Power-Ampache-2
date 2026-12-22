@@ -22,6 +22,7 @@
 package luci.sixsixsix.powerampache2.presentation.screens.livestreams
 
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.usecase.livestreams.GetLiveStreamsUseCase
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,12 @@ class LiveStreamsViewModel @Inject constructor(
 
     init {
         load()
+        loadTapBehaviour()
+    }
+
+    /** whether a tap opens the details or plays the station comes from the configuration of the app */
+    private fun loadTapBehaviour() = viewModelScope.launch {
+        state = state.copy(stationTapOpensDetails = Constants.getConfig().stationTapOpensDetails)
     }
 
     fun load() = viewModelScope.launch {

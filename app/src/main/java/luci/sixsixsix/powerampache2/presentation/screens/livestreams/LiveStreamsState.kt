@@ -29,4 +29,6 @@ data class LiveStreamsState(
     val isLoading: Boolean = false,
     /** the message of the last error, null when there was none */
     val error: String? = null,
+    /** true: a tap on a station opens its details; false: a tap plays it. A long press always opens them */
+    val stationTapOpensDetails: Boolean = false,
 )

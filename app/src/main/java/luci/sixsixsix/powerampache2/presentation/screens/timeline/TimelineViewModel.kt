@@ -31,6 +31,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
 import luci.sixsixsix.powerampache2.domain.models.TimelineAction
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
@@ -69,6 +70,11 @@ class TimelineViewModel @Inject constructor(
     private val username: String = savedStateHandle.get<String>(USERNAME_KEY).orEmpty()
     private val isOwnPage = username.isBlank()
 
+    /** the time of the clock, replaced in the tests */
+    internal var now: () -> Long = System::currentTimeMillis
+    private var lastLoadAtMillis = 0L
+    private var isWallLoading = false
+
     var state by mutableStateOf(
         TimelineState(scope = if (isOwnPage) TIMELINE_HOME_SCOPE else username.lowercase(), isOwnPage = isOwnPage)
     )
@@ -79,6 +85,7 @@ class TimelineViewModel @Inject constructor(
         loadLists()
         loadSessionUsername()
         observeWall()
+        loadTimelineSettings()
         loadWall(since = 0L)
         loadUsers(offset = 0)
     }
@@ -86,6 +93,8 @@ class TimelineViewModel @Inject constructor(
     fun onEvent(event: TimelineEvent) {
         when (event) {
         TimelineEvent.Refresh -> loadWall(since = 0L)
+        TimelineEvent.PageShown -> if (shouldRefreshOnOpen(lastLoadAtMillis, now())) refreshQuietly()
+        TimelineEvent.Poll -> refreshQuietly()
         TimelineEvent.LoadMore -> {
             val since = TimelineFeed.sinceOf(state.activities)
             if (since != null && !state.isEndReached && !state.isFetchingMore) loadWall(since)
@@ -180,25 +189,46 @@ class TimelineViewModel @Inject constructor(
         )
     }
 
-    private fun loadWall(since: Long) = viewModelScope.launch {
+    /** how often the page is polled and how many entries a page holds come from the configuration of the app */
+    private fun loadTimelineSettings() = viewModelScope.launch {
+        val config = Constants.getConfig()
+        state = state.copy(pollingIntervalSecs = pollingIntervalSecsOf(config), pageSize = timelinePageSizeOf(config))
+    }
+
+    /** a refresh that keeps the wall in place: nothing is shown while it runs and a failure is kept silent */
+    private fun refreshQuietly() {
+        if (isWallLoading || state.isFetchingMore) return
+        loadWall(since = 0L, quiet = true)
+    }
+
+    private fun loadWall(since: Long, quiet: Boolean = false) = viewModelScope.launch {
         val sizeBefore = state.activities.size
+        isWallLoading = true
         if (since > 0L) state = state.copy(isFetchingMore = true)
-        getActivities(state.scope, username, fetchRemote = true, since = since).collect { result ->
-            when (result) {
-                is Resource.Success -> {
-                    // a page that adds nothing is the end of the wall
-                    state = state.copy(
-                        isLoading = false,
-                        isFetchingMore = false,
-                        isEndReached = since > 0L && (result.data?.size ?: 0) == sizeBefore,
-                        errorMessage = ""
-                    )
+        try {
+            getActivities(state.scope, username, fetchRemote = true, since = since, limit = state.pageSize).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        lastLoadAtMillis = now()
+                        // a page that adds nothing is the end of the wall
+                        state = state.copy(
+                            isLoading = false,
+                            isFetchingMore = false,
+                            isEndReached = since > 0L && (result.data?.size ?: 0) == sizeBefore,
+                            errorMessage = ""
+                        )
+                    }
+                    is Resource.Error -> {
+                        lastLoadAtMillis = now()
+                        if (!quiet) state = state.copy(
+                            isLoading = false, isFetchingMore = false, errorMessage = result.message.orEmpty()
+                        )
+                    }
+                    is Resource.Loading -> if (since == 0L && !quiet) state = state.copy(isLoading = result.isLoading)
                 }
-                is Resource.Error -> state = state.copy(
-                    isLoading = false, isFetchingMore = false, errorMessage = result.message.orEmpty()
-                )
-                is Resource.Loading -> if (since == 0L) state = state.copy(isLoading = result.isLoading)
             }
+        } finally {
+            isWallLoading = false
         }
     }
 
