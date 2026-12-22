@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -52,6 +53,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import luci.sixsixsix.powerampache2.R
@@ -86,6 +91,15 @@ fun TimelineContent(
     onEvent: (TimelineEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // the wall loads again when the page is shown and is polled while it stays on screen
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME, lifecycleOwner) { onEvent(TimelineEvent.PageShown) }
+    LaunchedEffect(state.pollingIntervalSecs, lifecycleOwner) {
+        val intervalMillis = state.pollingIntervalSecs * 1_000L
+        if (intervalMillis > 0L) lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            pollEvery(intervalMillis) { onEvent(TimelineEvent.Poll) }
+        }
+    }
     // the page of another user has no users list: only their wall
     if (!state.isOwnPage) {
         TimelineWall(state = state, navigator = navigator, mainViewModel = mainViewModel, onEvent = onEvent, modifier = modifier)

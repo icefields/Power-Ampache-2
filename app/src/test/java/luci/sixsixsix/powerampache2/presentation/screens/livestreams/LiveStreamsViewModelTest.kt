@@ -21,7 +21,9 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.livestreams
 
+import luci.sixsixsix.powerampache2.common.Pa2Config
 import luci.sixsixsix.powerampache2.common.Resource
+import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.errors.MusicError
 import luci.sixsixsix.powerampache2.domain.errors.MusicException
 import luci.sixsixsix.powerampache2.domain.models.LiveStream
@@ -138,5 +140,32 @@ class LiveStreamsViewModelTest {
         assertEquals(listOf(stream), viewModel.state.streams)
         assertEquals("Session Expired", viewModel.state.error)
         assertFalse(viewModel.state.isLoading)
+    }
+
+    /** the values the application has no default for */
+    private fun config(stationTapOpensDetails: Boolean) = Pa2Config(
+        queueResetOnNewSession = true,
+        dogmazicDemoUser = "demo",
+        forceLoginDialogsOnAllVersions = false,
+        enableTokenLogin = true,
+        dogmazicDemoToken = "token",
+        dogmazicDemoUrl = "https://demo.example.com",
+        playlistsUserFetch = true,
+        smartlistsUserFetch = true,
+        playlistsAdminFetch = false,
+        smartlistsAdminFetch = false,
+        playlistsServerAllFetch = false,
+        useIncrementalLimitForAlbums = false,
+        stationTapOpensDetails = stationTapOpensDetails
+    )
+
+    @Test
+    fun aTapPlaysTheStationUntilTheConfigurationSaysItOpensTheDetails() = runTest {
+        assertFalse(LiveStreamsState().stationTapOpensDetails)
+        // the configuration is set once in a run of the tests: an earlier test may have set another one
+        Constants.setConfig(config(stationTapOpensDetails = true))
+        coEvery { getLiveStreams() } returns flowOf(Resource.Success(data = listOf(stream)))
+        viewModel = LiveStreamsViewModel(getLiveStreams)
+        assertEquals(Constants.getConfig().stationTapOpensDetails, viewModel.state.stationTapOpensDetails)
     }
 }

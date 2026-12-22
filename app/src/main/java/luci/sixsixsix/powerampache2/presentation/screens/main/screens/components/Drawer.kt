@@ -100,14 +100,14 @@ val drawerItems = listOf(
     //MainContentMenuItem.Logout
 )
 
-/** true while the server counts zero stations: the entry shows anyway, so the page can be tested */
-internal const val FORCE_RADIO_MENU_VISIBILITY = true
 
 /** the podcasts and the stations show only if the server counts at least one of them */
 fun drawerItemsFor(
     podcastCount: Int,
     showTimeline: Boolean = true,
     liveStreamCount: Int = 0,
+    /** the entry of the stations shows even when the server counts none (a value of the configuration) */
+    forceRadioMenuVisibility: Boolean = false,
     /** the stations need the server: they are hidden in offline mode, even when the entry is forced */
     isOffline: Boolean = false
 ): List<MainContentMenuItem> {
@@ -118,7 +118,7 @@ fun drawerItemsFor(
         val above = if (showTimeline) MainContentMenuItem.Timeline else MainContentMenuItem.Library
         items.add(items.indexOf(above) + 1, MainContentMenuItem.Podcasts)
     }
-    if (!isOffline && (FORCE_RADIO_MENU_VISIBILITY || liveStreamCount > 0)) {
+    if (!isOffline && (forceRadioMenuVisibility || liveStreamCount > 0)) {
         // right after the podcasts; without podcasts it takes the place the podcasts would have
         val above = if (items.contains(MainContentMenuItem.Podcasts)) {
             MainContentMenuItem.Podcasts

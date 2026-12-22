@@ -21,6 +21,8 @@
  */
 package luci.sixsixsix.powerampache2.common
 
+import luci.sixsixsix.powerampache2.domain.models.TIMELINE_PAGE_SIZE
+
 const val ALBUM_HIGHEST_FETCH_LIMIT = 500
 const val PLAYLIST_SONGS_FETCH_LIMIT = 100
 const val PLAYBACK_ERRORS_RETRIES = 16
@@ -33,6 +35,12 @@ const val FORCE_SKIP_NETWORK_ERROR = false
 const val REMOVE_DUPLICATE_SONGS = false
 const val REMOVE_DUPLICATE_ALBUMS = false
 const val ENABLE_EXT_DIR_DOWNLOADS = true
+// seconds between two refreshes of the timeline while its page is on screen
+const val TIMELINE_POLLING_INTERVAL_SECS = 60
+// show the entry of the radio stations even when the server counts no station
+const val FORCE_RADIO_MENU_VISIBILITY = true
+// a tap on a station opens its details; off, a tap plays the station
+const val STATION_TAP_OPENS_DETAILS = false
 
 const val CLEAR_LIBRARY_ON_CATALOG_CLEAN = true
 const val FETCH_ALBUMS_WITH_ARTISTS = true
@@ -94,8 +102,6 @@ data class Pa2Config(
     val clearLibraryOnCatalogClean: Boolean = CLEAR_LIBRARY_ON_CATALOG_CLEAN,
     // message to show at login, if any present
     val introMessage: String = INTRO_MESSAGE_DEFAULT,
-    val isIntroMessageLocal: Boolean = introMessage == INTRO_MESSAGE_LOCAL_ASSET,
-    val shouldShowIntroMessage: Boolean = introMessage != "",
     // enable or disable the option in settings to download music to device sd card
     val isDownloadsSdCardOptionEnabled: Boolean = SETTINGS_IS_DOWNLOAD_SDCARD,
     // enable record_play call for every played song
@@ -126,8 +132,24 @@ data class Pa2Config(
     val showSettingsExportDbButton: Boolean = false,
     val enableExternalDirDownloads: Boolean = ENABLE_EXT_DIR_DOWNLOADS,
     val performOfflineSongsSanityCheck: Boolean = true,
-    val forceOfflineSongsSanityCheck: Boolean = false
-)
+    val forceOfflineSongsSanityCheck: Boolean = false,
+
+    // seconds between two refreshes of the timeline while its page is on screen; 0 or less: none
+    val timelinePollingIntervalSecs: Int = TIMELINE_POLLING_INTERVAL_SECS,
+    // read only: the timeline is polled when the interval is greater than zero
+    val timelinePollingEnabled: Boolean = timelinePollingIntervalSecs > 0,
+
+    // show the entry of the radio stations even when the server counts no station
+    val forceRadioMenuVisibility: Boolean = FORCE_RADIO_MENU_VISIBILITY,
+    // a tap on a station opens its details; off, a tap plays the station. A long press always opens them
+    val stationTapOpensDetails: Boolean = STATION_TAP_OPENS_DETAILS,
+    // entries in a page of the timeline
+    val timelinePageSize: Int = TIMELINE_PAGE_SIZE
+) {
+    // read every time, so that they always match the message, also after a copy of the config
+    val isIntroMessageLocal: Boolean get() = introMessage == INTRO_MESSAGE_LOCAL_ASSET
+    val shouldShowIntroMessage: Boolean get() = introMessage != ""
+}
 
 fun Pa2Config.isIntroMessageUserString() = shouldShowIntroMessage &&
         !isIntroMessageLocal &&
