@@ -1,5 +1,7 @@
 — [NEW] Timeline: the wall refreshes on its own. It loads again when its page is opened (if the last load is over a minute old) and every 60 seconds while the page is on screen. These refreshes are silent: no spinner, the list stays in place and new entries appear on top. Polling stops when you leave the page or put the app in the background, and starts again when you come back.
 — [NEW] Remote configuration: the polling interval of the timeline in seconds (0 turns it off), whether the radio stations entry always shows, whether a tap on a station opens its details (off: a tap plays it; a long press always opens them) and the number of entries in a page of the timeline can now be set from the server. The defaults are the current values.
 — [FIX] The two flags of the message shown at login (whether it shows and whether it is kept in the app) now always follow the message itself.
+— [FIX] The list of genres no longer fails when the server answers with an error instead of a list (an expired session, for example): the message of the server is shown.
+— [FIX] Creating a playlist no longer fails inside the app when the server refuses it: the message of the server is shown.
 — (contd) New unit tests for the configuration, its reading from the server, the polling of the timeline, the timeline events and the side menu (about 60 added), and corrected tests that were failing after the last changes.
 — (contd) Code refactoring and cleanup.

@@ -55,10 +55,12 @@ import luci.sixsixsix.powerampache2.data.local.entities.toUser
 import luci.sixsixsix.powerampache2.data.local.models.UserWithCredentials
 import luci.sixsixsix.powerampache2.data.local.models.toUser
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
+import luci.sixsixsix.powerampache2.data.remote.dto.genreList
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toGenre
 import luci.sixsixsix.powerampache2.data.remote.dto.toPa2Config
 import luci.sixsixsix.powerampache2.data.remote.dto.toServerInfo
+import luci.sixsixsix.powerampache2.data.remote.dto.validated
 import luci.sixsixsix.powerampache2.data.remote.dto.toSession
 import luci.sixsixsix.powerampache2.domain.MusicRepository
 import luci.sixsixsix.powerampache2.domain.common.isIpAddress
@@ -393,9 +395,9 @@ class MusicRepositoryImpl @Inject constructor(
         } catch (e: Exception) { Int.MAX_VALUE } // set to max value in case of errors to force the newest api
 
         val response = if (serverVersion >= 5) {
-            api.getGenres(authKey = auth).genres!!.map { it.toGenre() }
+            api.getGenres(authKey = auth).validated().genreList().map { it.toGenre() }
         } else {
-            api.getTags(authKey = auth).tags!!.map { it.toGenre() }
+            api.getTags(authKey = auth).validated().genreList().map { it.toGenre() }
         }
 
         if (CLEAR_TABLE_AFTER_FETCH) {
