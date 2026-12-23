@@ -33,6 +33,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /** what tapping the object of an entry does */
 sealed interface TimelineOpenTarget {
@@ -107,7 +108,9 @@ fun formatTimelineDateTime(
         val moment = Instant.ofEpochSecond(epochSeconds).atZone(zone)
         // the same choice of the time pattern as the sleep timer of the settings
         val timePattern = if (is24Hour) "HH:mm" else "h:mm a"
-        val day = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(moment.toInstant().toEpochMilli()))
+        val day = DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
+            .apply { timeZone = TimeZone.getTimeZone(zone) }
+            .format(Date(moment.toInstant().toEpochMilli()))
         val time = DateTimeFormatter.ofPattern(timePattern).withLocale(locale).format(moment)
         "$day $time"
     } catch (e: Exception) {
