@@ -94,6 +94,16 @@
     <string name="settings_deleteDownloads_subtitle">Dadurch werden alle heruntergeladenen Titel gelöscht</string>
     <string name="settings_deleteDownloads_success">Ihre gesamte Offline-Musik wurde gelöscht</string>
     <string name="settings_deleteDownloads_fail">Es gab ein Problem beim Löschen deiner Offline-Musik. Wenn das Problem weiterhin besteht, kontaktiere bitte den Entwickler, um den Fehler zu beheben</string>
+    <string name="settings_sync_downloads_title">Heruntergeladene Musik abgleichen</string>
+    <string name="settings_sync_downloads_subtitle">Fügt die Musik, die bereits am eigenen Speicherort liegt, zu deinen Offline-Liedern hinzu</string>
+    <string name="settings_sync_library_title">Gesamte Mediathek abgleichen</string>
+    <string name="settings_sync_library_subtitle">Liest jedes Lied des Servers auf dieses Gerät</string>
+    <string name="settings_sync_warning_title">Abgleich starten?</string>
+    <string name="settings_sync_downloads_warning">Prüfe vor dem Fortfahren, dass der eigene Speicherort auf den richtigen Ordner zeigt. Das kann lange dauern.\nWährend des Abgleichs kannst du die App weiter benutzen.</string>
+    <string name="settings_sync_library_warning">Dabei wird deine gesamte Mediathek abgeglichen: jedes Lied, jeder Interpret, jedes Album und jede Playlist mit den Liedern jeder Playlist. Das kann lange dauern.\nWährend des Abgleichs kannst du die App weiter benutzen.</string>
+    <string name="settings_sync_downloads_done">%1$d Lieder abgeglichen</string>
+    <string name="settings_sync_library_done">Mediathek abgeglichen: %1$d Lieder</string>
+    <string name="settings_sync_fail">Der Abgleich konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="settings_hideDonationButtonsMenu_title">Spendenbuttons im Menü ausblenden</string>
     <string name="settings_serverInfo_title">Server</string>
     <string name="settings_serverInfo_version">Version</string>

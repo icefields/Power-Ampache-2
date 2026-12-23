@@ -98,6 +98,16 @@
     <string name="settings_deleteDownloads_subtitle">Odstraní všechny stažené skladby.</string>
     <string name="settings_deleteDownloads_success">Veškerá vaše offline hudba byla odstraněna</string>
     <string name="settings_deleteDownloads_fail">Došlo k problému s odstraněním vaší offline hudby, pokud problém přetrvává, kontaktujte prosím vývojáře, aby chybu opravil.</string>
+    <string name="settings_sync_downloads_title">Synchronizovat staženou hudbu</string>
+    <string name="settings_sync_downloads_subtitle">Přidá hudbu, která už je ve vlastním umístění stahování, do vašich offline písní</string>
+    <string name="settings_sync_library_title">Synchronizovat celou knihovnu</string>
+    <string name="settings_sync_library_subtitle">Přečte každou píseň ze serveru do tohoto zařízení</string>
+    <string name="settings_sync_warning_title">Spustit synchronizaci?</string>
+    <string name="settings_sync_downloads_warning">Než budete pokračovat, zkontrolujte, že vlastní umístění stahování odkazuje na správnou složku. Může to chvíli trvat.\nBěhem synchronizace můžete aplikaci dál používat.</string>
+    <string name="settings_sync_library_warning">Toto synchronizuje celou vaši knihovnu: každou píseň, interpreta, album a playlist včetně písní v každém playlistu. Může to chvíli trvat.\nBěhem synchronizace můžete aplikaci dál používat.</string>
+    <string name="settings_sync_downloads_done">Synchronizováno: %1$d písní</string>
+    <string name="settings_sync_library_done">Knihovna synchronizována: %1$d písní</string>
+    <string name="settings_sync_fail">Synchronizace se nedokončila. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="settings_hideDonationButtonsMenu_title">Skrýt tlačítka pro dárcovství v nabídce</string>
     <string name="settings_serverInfo_title">Server</string>
     <string name="settings_serverInfo_version">Verze</string>

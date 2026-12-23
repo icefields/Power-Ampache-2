@@ -56,6 +56,20 @@ interface SongsRepository {
     suspend fun addToHistory(song: Song): Boolean
     suspend fun getSongsByGenre(genreId: Genre, fetchRemote: Boolean = true, offset: Int = 0): Flow<Resource<List<Song>>>
 
+    /**
+     * Reads every song of the server, page after page, and keeps them in the local cache.
+     * @return how many songs were read
+     */
+    @Throws(Exception::class) suspend fun syncLibrary(): Int
+
+    /**
+     * Adds to the downloaded songs every music file of the custom download location whose
+     * song is known: the songs already downloaded are skipped, the files without a song are left
+     * alone. The whole library is read first when a file has no song in the cache.
+     * @return how many files were added
+     */
+    @Throws(Exception::class) suspend fun syncDownloadedSongs(): Int
+
     suspend fun getPluginSongLyrics(songTitle: String, albumTitle: String, artistName: String): PluginSongLyrics
     suspend fun getPluginSongData(songId: String, songMbId: String, songTitle: String, albumTitle: String, artistName: String): PluginSongData
 }

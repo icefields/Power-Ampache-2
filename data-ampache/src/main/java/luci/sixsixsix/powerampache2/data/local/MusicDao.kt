@@ -49,6 +49,7 @@ import luci.sixsixsix.powerampache2.data.local.entities.RecommendedArtistEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SESSION_PRIMARY_KEY
 import luci.sixsixsix.powerampache2.data.local.entities.SessionEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SongEntity
+import luci.sixsixsix.powerampache2.data.local.entities.SongFilenameRow
 import luci.sixsixsix.powerampache2.data.local.entities.UserEntity
 import luci.sixsixsix.powerampache2.data.local.models.SongUrl
 import luci.sixsixsix.powerampache2.domain.models.AlbumSortOrder
@@ -223,6 +224,13 @@ interface MusicDao {
 
     @Query("""SELECT * FROM songentity WHERE LOWER(:songId) == LOWER(mediaId)""")
     suspend fun getSongById(songId: String): SongEntity?
+
+    /** the file name on the server of every cached song, with the song it belongs to */
+    @Query("SELECT mediaId, filename FROM songentity")
+    suspend fun getSongFilenames(): List<SongFilenameRow>
+
+    @Query("SELECT * FROM songentity WHERE LOWER(mediaId) IN (:songIds)")
+    suspend fun getSongsByIds(songIds: List<String>): List<SongEntity>
 
     @Query("""SELECT * FROM songentity WHERE LOWER(albumId) == LOWER(:albumId) order by disk, trackNumber, flag DESC, rating DESC, playCount DESC""")
     suspend fun getSongFromAlbum(albumId: String): List<SongEntity>

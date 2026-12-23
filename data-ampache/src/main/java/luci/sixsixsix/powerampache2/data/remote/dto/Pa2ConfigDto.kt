@@ -43,6 +43,8 @@ import luci.sixsixsix.powerampache2.common.REMOVE_DUPLICATE_SONGS
 import luci.sixsixsix.powerampache2.common.SETTINGS_IS_DOWNLOAD_SDCARD
 import luci.sixsixsix.powerampache2.common.SONGS_FLAGGED_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.SONGS_FREQUENT_LIMIT_FETCH
+import luci.sixsixsix.powerampache2.common.SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON
+import luci.sixsixsix.powerampache2.common.SHOW_SETTINGS_SYNC_LIBRARY_BUTTON
 import luci.sixsixsix.powerampache2.common.SONGS_HIGHEST_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.SONGS_RECENT_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.STATION_TAP_OPENS_DETAILS
@@ -144,7 +146,11 @@ data class Pa2ConfigDto(
     @SerializedName("stationTapOpensDetails")
     val stationTapOpensDetails: Boolean? = STATION_TAP_OPENS_DETAILS,
     @SerializedName("timelinePageSize")
-    val timelinePageSize: Int? = TIMELINE_PAGE_SIZE
+    val timelinePageSize: Int? = TIMELINE_PAGE_SIZE,
+    @SerializedName("showSettingsSyncDownloadsButton")
+    val showSettingsSyncDownloadsButton: Boolean? = SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON,
+    @SerializedName("showSettingsSyncLibraryButton")
+    val showSettingsSyncLibraryButton: Boolean? = SHOW_SETTINGS_SYNC_LIBRARY_BUTTON
 )
 
 /**
@@ -193,7 +199,9 @@ fun Pa2ConfigDto.toPa2Config(configProvider: ConfigProvider) = Pa2Config(
     forceRadioMenuVisibility = forceRadioMenuVisibility ?: FORCE_RADIO_MENU_VISIBILITY,
     stationTapOpensDetails = stationTapOpensDetails ?: STATION_TAP_OPENS_DETAILS,
     // a page of no entry would load nothing: the value of the application applies instead
-    timelinePageSize = timelinePageSize?.takeIf { it > 0 } ?: TIMELINE_PAGE_SIZE
+    timelinePageSize = timelinePageSize?.takeIf { it > 0 } ?: TIMELINE_PAGE_SIZE,
+    showSettingsSyncDownloadsButton = showSettingsSyncDownloadsButton ?: SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON,
+    showSettingsSyncLibraryButton = showSettingsSyncLibraryButton ?: SHOW_SETTINGS_SYNC_LIBRARY_BUTTON
 )
 
 /**

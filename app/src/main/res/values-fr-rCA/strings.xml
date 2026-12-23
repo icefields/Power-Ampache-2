@@ -98,6 +98,16 @@
     <string name="settings_deleteDownloads_subtitle">Ceci effacera toutes les chansons que vous aviez téléchargées</string>
     <string name="settings_deleteDownloads_success">Toutes vos musiques hors-ligne ont été effacées</string>
     <string name="settings_deleteDownloads_fail">Une erreur est survenue lors de l\'effacement de vos musiques hors-ligne. Si le problème persiste, essayez de contacter le développeur.</string>
+    <string name="settings_sync_downloads_title">Synchroniser la musique téléchargée</string>
+    <string name="settings_sync_downloads_subtitle">Ajoute à vos chansons hors ligne la musique déjà présente dans l’emplacement de téléchargement personnalisé</string>
+    <string name="settings_sync_library_title">Synchroniser toute la bibliothèque</string>
+    <string name="settings_sync_library_subtitle">Lit toutes les chansons du serveur sur cet appareil</string>
+    <string name="settings_sync_warning_title">Lancer la synchronisation ?</string>
+    <string name="settings_sync_downloads_warning">Avant de continuer, vérifiez que l’emplacement de téléchargement personnalisé pointe sur le bon dossier. Ça peut prendre longtemps.\nVous pouvez continuer à utiliser l’application pendant la synchronisation.</string>
+    <string name="settings_sync_library_warning">Ça synchronise toute votre bibliothèque : chaque chanson, artiste, album et liste de lecture, avec les chansons de chaque liste. Ça peut prendre longtemps.\nVous pouvez continuer à utiliser l’application pendant la synchronisation.</string>
+    <string name="settings_sync_downloads_done">%1$d chansons synchronisées</string>
+    <string name="settings_sync_library_done">Bibliothèque synchronisée : %1$d chansons</string>
+    <string name="settings_sync_fail">La synchronisation n’a pas pu se terminer. Vérifiez votre connexion et réessayez.</string>
     <string name="settings_hideDonationButtonsMenu_title">Cacher les boutons de donation dans le menu</string>
     <string name="settings_serverInfo_title">Serveur</string>
     <string name="settings_serverInfo_version">Version du serveur</string>
