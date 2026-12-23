@@ -37,10 +37,14 @@ class SongDownloadWorkerFactory @Inject constructor(
         appContext: Context,
         workerClassName: String,
         workerParameters: WorkerParameters
-    ): ListenableWorker = SongDownloadWorker(
-        downloadSongUseCase,
+    ): ListenableWorker? {
+        // a request of another kind of work gets no worker of download: the library builds its own
+        if (workerClassName != SongDownloadWorker::class.java.name) return null
+        return SongDownloadWorker(
+            downloadSongUseCase,
         downloadEpisodeUseCase,
-        appContext,
-        workerParameters
-    )
+            appContext,
+            workerParameters
+        )
+    }
 }

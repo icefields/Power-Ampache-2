@@ -21,8 +21,10 @@
  */
 package luci.sixsixsix.powerampache2.data
 
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,6 +54,9 @@ import luci.sixsixsix.powerampache2.data.local.entities.DownloadedSongEntity
 import luci.sixsixsix.powerampache2.data.local.entities.HistoryEntity
 import luci.sixsixsix.powerampache2.data.local.entities.SongEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toDownloadedSongEntity
+import luci.sixsixsix.powerampache2.data.local.filesWithSong
+import luci.sixsixsix.powerampache2.data.local.matchStoredFiles
+import luci.sixsixsix.powerampache2.domain.models.StoredSongFile
 import luci.sixsixsix.powerampache2.data.local.entities.toHistoryEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toSong
 import luci.sixsixsix.powerampache2.data.local.entities.toSongEntity
@@ -63,6 +68,7 @@ import luci.sixsixsix.powerampache2.data.remote.OfflineData.songsToScrobble
 import luci.sixsixsix.powerampache2.data.remote.ScrobbleData
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
+import luci.sixsixsix.powerampache2.data.remote.dto.validated
 import luci.sixsixsix.powerampache2.data.utils.PlayUri
 import luci.sixsixsix.powerampache2.di.LocalDataSource
 import luci.sixsixsix.powerampache2.di.OfflineModeDataSource
@@ -737,6 +743,98 @@ class SongsRepositoryImpl @Inject constructor(
     /**
      * Note: Only scrobble offline songs
      */
+    @Throws(Exception::class)
+    override suspend fun syncLibrary(): Int {
+        val startedAt = System.currentTimeMillis()
+        val auth = authToken()
+        var offset = 0
+        var count = 0
+        var firstIdOfTheLastPage: String? = null
+        // page after page until the server returns an empty page: a server may give fewer
+        // songs than asked for a page, so a short page is not the end
+        while (true) {
+            val songs = readLibraryPage(auth, offset)
+            if (songs.isEmpty()) break
+            // a server that ignores the offset gives the same first page again: stop there
+            val firstId = songs.first().mediaId
+            if (firstId == firstIdOfTheLastPage) {
+                Log.i(SYNC_LOG, "the server gives the same page again: the reading stops")
+                break
+            }
+            firstIdOfTheLastPage = firstId
+            cacheSongs(songs)
+            count += songs.size
+            offset += songs.size
+            Log.i(SYNC_LOG, "library: $count songs read, ${System.currentTimeMillis() - startedAt} ms")
+        }
+        Log.i(SYNC_LOG, "library read: $count songs in ${System.currentTimeMillis() - startedAt} ms")
+        return count
+    }
+
+    @Throws(Exception::class)
+    override suspend fun syncDownloadedSongs(): Int {
+        val startedAt = System.currentTimeMillis()
+        val credentials = getCurrentCredentials()
+        val files = storageManager.getCustomStorageSongFiles()
+        if (files.isEmpty()) {
+            Log.i(SYNC_LOG, "no music file found in the custom download location")
+            return 0
+        }
+        Log.i(SYNC_LOG, "files found in the custom download location: ${files.size}, ${System.currentTimeMillis() - startedAt} ms")
+        val downloaded = dao.getOfflineSongs().map { it.mediaId }.toHashSet()
+        // a file whose song is not in the cache yet: the whole library is read, once
+        if (filesWithSong(files, dao.getSongFilenames()) < files.size) {
+            try {
+                syncLibrary()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // the library could not be read to the end: the songs read before are used all the same
+                Log.i(SYNC_LOG, "the library could not be read to the end: ${e.javaClass.simpleName} ${e.message}")
+            }
+        }
+        val matches = matchStoredFiles(files, dao.getSongFilenames(), downloaded)
+        Log.i(SYNC_LOG, "files with a song on the server: ${matches.size}, already known as downloaded: ${downloaded.size}")
+        if (matches.isEmpty()) return 0
+        // by groups: a database accepts a limited number of values in a single question
+        val songs = matches.map { it.mediaId }.distinct().chunked(SYNC_SONGS_PER_QUERY)
+            .flatMap { ids -> dao.getSongsByIds(ids) }
+            .associateBy { it.mediaId.lowercase() }
+        val entities = matches.mapNotNull { match ->
+            val song = songs[match.mediaId.lowercase()]?.toSong() ?: return@mapNotNull null
+            song.toDownloadedSongEntity(
+                downloadedSongUri = match.file.uri,
+                downloadedImageUri = song.imageUrl,
+                owner = credentials.username,
+                serverUrl = credentials.serverUrl
+            )
+        }
+        dao.addDownloadedSongsIgnoreOnConflict(entities)
+        Log.i(SYNC_LOG, "songs added to the downloads: ${entities.size}, ${System.currentTimeMillis() - startedAt} ms")
+        return entities.size
+    }
+
+    /** One page of the library; a page that fails is asked again, a few times with a pause. */
+    private suspend fun readLibraryPage(auth: String, offset: Int): List<Song> {
+        var lastError: Exception? = null
+        repeat(SYNC_PAGE_ATTEMPTS) { attempt ->
+            try {
+                // the same request as the list of songs of the application: an empty filter, never
+                // a filter left out, which some servers refuse
+                return api.getSongs(authKey = auth, filter = "", limit = SYNC_LIBRARY_PAGE_SIZE, offset = offset)
+                    .validated().songs.orEmpty().map { it.toSong() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+                Log.i(SYNC_LOG, "page at $offset failed (${attempt + 1} of $SYNC_PAGE_ATTEMPTS): ${e.javaClass.simpleName} ${e.message}")
+                // a pause before the next try only
+                if (attempt < SYNC_PAGE_RETRY_DELAYS_MS.size) delay(SYNC_PAGE_RETRY_DELAYS_MS[attempt])
+            }
+        }
+        throw lastError ?: IllegalStateException("the page at $offset could not be read")
+    }
+
     override suspend fun scrobble(song: Song) = flow {
         emit(Resource.Loading(true))
         if (isSongAvailableOffline(song)) {
@@ -814,3 +912,23 @@ class SongsRepositoryImpl @Inject constructor(
         artistName = artistName
     )
 }
+
+/** The tag of the lines the synchronisations write in the log of the device. */
+const val SYNC_LOG = "PowerAmpacheSync"
+
+/** How many songs are asked from the database in one question during a synchronisation. */
+const val SYNC_SONGS_PER_QUERY = 500
+
+/**
+ * How many songs are asked from the server in one page during a synchronisation of the library.
+ * Kept below the biggest size of a page of the statistics: a long answer is more easily cut
+ * by a server or a proxy on its way.
+ */
+const val SYNC_LIBRARY_PAGE_SIZE = 1000
+
+/** How many albums are asked from the server in one page during a synchronisation of the library. */
+const val SYNC_COLLECTIONS_PAGE_SIZE = 500
+
+/** How many times a page is asked for before the reading gives up, and the pauses between two tries. */
+const val SYNC_PAGE_ATTEMPTS = 3
+val SYNC_PAGE_RETRY_DELAYS_MS = listOf(1_000L, 3_000L)

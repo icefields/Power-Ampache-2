@@ -38,6 +38,7 @@ import luci.sixsixsix.powerampache2.domain.MusicRepository
 import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.errors.FileWriteException
 import luci.sixsixsix.powerampache2.domain.models.PodcastEpisode
+import luci.sixsixsix.powerampache2.domain.models.StoredSongFile
 import luci.sixsixsix.powerampache2.domain.models.Song
 import luci.sixsixsix.powerampache2.domain.utils.SharedPreferencesManager
 import luci.sixsixsix.powerampache2.domain.utils.StorageManager
@@ -296,6 +297,34 @@ class StorageManagerImpl @Inject constructor(
         val fileName = if (lastSlashIndex != -1) fullPath.substring(lastSlashIndex + 1) else fullPath
         return fileName
     }
+
+    @Throws(Exception::class)
+    override suspend fun getCustomStorageSongFiles() = withContext(Dispatchers.IO) {
+        val rootUri = sharedPreferencesManager.customDownloadRootUri
+        if (!isStorageCustom(rootUri)) return@withContext listOf()
+        val root = DocumentFile.fromTreeUri(context, rootUri!!) ?: return@withContext listOf()
+        // in a custom location the files sit directly under the chosen folder, in the folders of
+        // their songs: their path after the root is the file name of the song on the server
+        songFilesIn(root, "")
+    }
+
+    /**
+     * The music files of a folder and of its subfolders, with their path after the chosen folder:
+     * this is the file name of the song on the server.
+     */
+    private fun songFilesIn(folder: DocumentFile, path: String): List<StoredSongFile> =
+        folder.listFiles().flatMap { file ->
+            val filePath = customLocationPath(path, file.name.orEmpty())
+            when {
+                // the episodes of podcasts are kept apart and have their own way of being found
+                file.isDirectory && file.name.equals(PODCASTS_DIR, ignoreCase = true) -> listOf()
+                file.isDirectory -> songFilesIn(file, filePath)
+                file.isFile && !file.isImage() -> listOf(StoredSongFile(relativePath = filePath, uri = file.uri.toString()))
+                else -> listOf()
+            }
+        }
+
+    private fun DocumentFile.isImage() = listOf("png", "jpg", "jpeg", "webp").any { name.orEmpty().endsWith(it, ignoreCase = true) }
 
     @Throws(Exception::class)
     override suspend fun deleteSong(song: Song): Boolean = withContext(Dispatchers.IO) {

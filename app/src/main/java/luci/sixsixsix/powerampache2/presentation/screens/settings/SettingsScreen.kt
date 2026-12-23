@@ -39,7 +39,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,6 +50,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,6 +73,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -90,6 +94,7 @@ import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButton
 import luci.sixsixsix.powerampache2.presentation.common.donate_btn.DonateButtonContent
 import luci.sixsixsix.powerampache2.presentation.destinations.AmpacheUserPreferencesScreenDestination
 import luci.sixsixsix.powerampache2.presentation.destinations.DebugLogsScreenDestination
+import luci.sixsixsix.powerampache2.domain.models.SyncMode
 import luci.sixsixsix.powerampache2.presentation.dialogs.EraseConfirmDialog
 import luci.sixsixsix.powerampache2.presentation.screens.settings.components.ChooseCustomDirDownloads
 import luci.sixsixsix.powerampache2.presentation.screens.settings.components.PlayerSettingsView
@@ -121,6 +126,7 @@ fun SettingsScreen(
     val user by settingsViewModel.userStateFlow.collectAsState()
     val serverInfo by settingsViewModel.serverInfoStateFlow.collectAsState(ServerInfo())
     val playerSettingsState by settingsViewModel.playerSettingsStateFlow.collectAsState()
+    val syncingSyncs by settingsViewModel.syncingSyncs.collectAsStateWithLifecycle()
 
     var showKillDialog by remember { mutableStateOf(false) }
 
@@ -191,6 +197,13 @@ fun SettingsScreen(
         },
         onDeleteDownloadsPress = {
             settingsViewModel.onEvent(SettingsEvent.DeleteDownloads)
+        },
+        onSyncDownloadsPress = {
+            settingsViewModel.onEvent(SettingsEvent.SyncDownloads)
+        },
+        syncingSyncs = syncingSyncs,
+        onSyncLibraryPress = {
+            settingsViewModel.onEvent(SettingsEvent.SyncLibrary)
         },
         onEqualizerPress = {
             // TODO navigate to equalizer screen
@@ -346,6 +359,9 @@ fun SettingsScreenContent(
     onEqualizerPress: () -> Unit,
     onCheckUpdatesNowPress: () -> Unit,
     onDeleteDownloadsPress: () -> Unit,
+    onSyncDownloadsPress: () -> Unit,
+    onSyncLibraryPress: () -> Unit,
+    syncingSyncs: Set<SyncMode> = emptySet(),
     onDebugLogsButtonPress: () -> Unit,
     onAmpachePreferencesButtonPress: () -> Unit,
     onBackBufferChange: (newValue: Int) -> Unit,
@@ -371,6 +387,21 @@ fun SettingsScreenContent(
     val paddingVerticalItem = dimensionResource(id = R.dimen.settings_padding_vertical_item)
 
     var showDeleteDownloadsDialog by remember { mutableStateOf(false) }
+    // one warning for both synchronisations: they can take a long time
+    var syncToStart by remember { mutableStateOf<SyncMode?>(null) }
+    syncToStart?.let { mode ->
+        EraseConfirmDialog(
+            onDismissRequest = {
+                syncToStart = null
+            },
+            onConfirmation = {
+                syncToStart = null
+                if (mode == SyncMode.DOWNLOADS) onSyncDownloadsPress() else onSyncLibraryPress()
+            },
+            dialogTitle = R.string.settings_sync_warning_title,
+            dialogText = if (mode == SyncMode.DOWNLOADS) R.string.settings_sync_downloads_warning else R.string.settings_sync_library_warning
+        )
+    }
     if (showDeleteDownloadsDialog){
         EraseConfirmDialog(
             onDismissRequest = {
@@ -449,20 +480,64 @@ fun SettingsScreenContent(
                     onCheckedChange = onDownloadFavouriteAfterPlayChange,
                     modifier = Modifier.padding(vertical = paddingVerticalItem, horizontal = paddingHorizontalItem)
                 )
-                // DELETE ALL DOWNLOADS
-                8 -> TextWithSubtitle(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            vertical = paddingVerticalItem * 2,
-                            horizontal = paddingHorizontalItem
-                        ),
-                    title = R.string.settings_deleteDownloads_title,
-                    trailingIcon = Icons.Outlined.DeleteOutline,
-                    onClick = {
-                        showDeleteDownloadsDialog = true
+                // DELETE ALL DOWNLOADS, THEN THE TWO SYNCHRONISATIONS
+                8 -> Column {
+                    TextWithSubtitle(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                vertical = paddingVerticalItem * 2,
+                                horizontal = paddingHorizontalItem
+                            ),
+                        title = R.string.settings_deleteDownloads_title,
+                        trailingIcon = Icons.Outlined.DeleteOutline,
+                        onClick = {
+                            showDeleteDownloadsDialog = true
+                        }
+                    )
+                    // the music already on the card: there is nothing to read without a custom location
+                    if (!currentFolderUriStr.isNullOrBlank() && Constants.config.showSettingsSyncDownloadsButton) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = paddingHorizontalItem, vertical = paddingVerticalItem)
+                        ) {
+                            // while the job runs: the spinner in place of the icon, the row dimmed, no dialog
+                            TextWithSubtitle(
+                                title = R.string.settings_sync_downloads_title,
+                                subtitle = R.string.settings_sync_downloads_subtitle,
+                                trailingIcon = if (SyncMode.DOWNLOADS in syncingSyncs) null else Icons.Outlined.CloudSync,
+                                enabled = SyncMode.DOWNLOADS !in syncingSyncs,
+                                onClick = {
+                                    if (SyncMode.DOWNLOADS !in syncingSyncs) syncToStart = SyncMode.DOWNLOADS
+                                }
+                            )
+                            if (SyncMode.DOWNLOADS in syncingSyncs) {
+                                SyncSpinner(modifier = Modifier.align(Alignment.CenterEnd))
+                            }
+                        }
                     }
-                )
+                    // the server can hide the button of the whole library
+                    if (Constants.config.showSettingsSyncLibraryButton) Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = paddingHorizontalItem, vertical = paddingVerticalItem)
+                    ) {
+                        // while the job runs: the spinner in place of the icon, the row dimmed, no dialog
+                        TextWithSubtitle(
+                            title = R.string.settings_sync_library_title,
+                            subtitle = R.string.settings_sync_library_subtitle,
+                            trailingIcon = if (SyncMode.LIBRARY in syncingSyncs) null else Icons.Outlined.Sync,
+                            enabled = SyncMode.LIBRARY !in syncingSyncs,
+                            onClick = {
+                                if (SyncMode.LIBRARY !in syncingSyncs) syncToStart = SyncMode.LIBRARY
+                            }
+                        )
+                        if (SyncMode.LIBRARY in syncingSyncs) {
+                            SyncSpinner(modifier = Modifier.align(Alignment.CenterEnd))
+                        }
+                    }
+                }
 
                 // PLAYER SETTINGS
                 9 -> PlayerSettingsView(
@@ -824,6 +899,8 @@ fun PreviewSettingsScreen() {
         onCheckUpdatesNowPress = { },
         onDebugLogsButtonPress = { },
         onDeleteDownloadsPress = { },
+        onSyncDownloadsPress = { },
+        onSyncLibraryPress = { },
         onAmpachePreferencesButtonPress = { },
         onEqualizerPress = {},
         onMonoValueChange = {},
@@ -862,5 +939,14 @@ fun PreviewSettingsScreen() {
         currentFolderUriStr = "",
         onChooseCustomDirDownloads = {},
         onClearCustomDirDownloads = {}
+    )
+}
+
+/** The small spinner that takes the place of the icon of a row while its synchronisation runs. */
+@Composable
+fun SyncSpinner(modifier: Modifier = Modifier) {
+    CircularProgressIndicator(
+        modifier = modifier.size(24.dp),
+        strokeWidth = 2.dp
     )
 }

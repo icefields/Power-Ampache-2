@@ -28,10 +28,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import luci.sixsixsix.powerampache2.data.common.Constants.NETWORK_REQUEST_LIMIT_ARTISTS
+import kotlin.Throws
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.data.local.MusicDatabase
-import luci.sixsixsix.powerampache2.data.local.datasource.AlbumsDbDataSourceImpl
 import luci.sixsixsix.powerampache2.data.local.entities.ArtistEntity
 import luci.sixsixsix.powerampache2.data.local.entities.toArtist
 import luci.sixsixsix.powerampache2.data.local.entities.toSong
@@ -85,6 +86,30 @@ class ArtistsRepositoryImpl @Inject constructor(
             else
                 artistsDbDataSource.recommendedFlow
         }
+
+    @Throws(Exception::class)
+    override suspend fun syncArtists(): Int {
+        val cred = getCurrentCredentials()
+        var offset = 0
+        var count = 0
+        // page after page of the size the page of the artists reads, until a short page
+        while (true) {
+            val artists = artistsRemoteDataSource.getArtists(
+                authToken(), query = "", offset = offset, fetchAlbumsWithArtist = Constants.config.fetchAlbumsWithArtist
+            ) { albums ->
+                CoroutineScope(Dispatchers.IO).launch {
+                    albumsDbDataSource.saveAlbumsToDb(username = cred.username, serverUrl = cred.serverUrl, albums)
+                }
+            }
+            if (artists.isEmpty()) break
+            saveArtistsToDb(artists)
+            count += artists.size
+            if (artists.size < NETWORK_REQUEST_LIMIT_ARTISTS) break
+            offset += artists.size
+        }
+        return count
+    }
+
 
     override suspend fun getArtist(
         artistId: String,

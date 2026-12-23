@@ -50,4 +50,11 @@ interface PlaylistsRepository {
     ): Flow<Resource<Any>>
     suspend fun getPlaylistShareLink(playlistId: String): Flow<Resource<String>>
     suspend fun ratePlaylist(playlistId: String, rate: Int): Flow<Resource<Any>>
+
+    /**
+     * Reads the playlists the way the page of the playlists does, then every song of each
+     * playlist. @return how many playlists were read
+     */
+    @Throws(Exception::class) suspend fun syncPlaylists(): Int
+
 }

@@ -106,6 +106,23 @@ class Pa2ConfigTest {
     }
 
     @Test
+    fun theTwoButtonsOfSyncShowByDefault() {
+        val config = config()
+        assertTrue(config.showSettingsSyncDownloadsButton)
+        assertTrue(config.showSettingsSyncLibraryButton)
+        assertTrue(SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON)
+        assertTrue(SHOW_SETTINGS_SYNC_LIBRARY_BUTTON)
+    }
+
+    @Test
+    fun aServerCanHideEachButtonApart() {
+        assertFalse(config().copy(showSettingsSyncDownloadsButton = false).showSettingsSyncDownloadsButton)
+        assertTrue(config().copy(showSettingsSyncDownloadsButton = false).showSettingsSyncLibraryButton)
+        assertFalse(config().copy(showSettingsSyncLibraryButton = false).showSettingsSyncLibraryButton)
+        assertTrue(config().copy(showSettingsSyncLibraryButton = false).showSettingsSyncDownloadsButton)
+    }
+
+    @Test
     fun theValuesOfTheMenuTheStationsAndTheTimelineGivenAreKept() {
         assertFalse(config().copy(forceRadioMenuVisibility = false).forceRadioMenuVisibility)
         assertTrue(config().copy(stationTapOpensDetails = true).stationTapOpensDetails)

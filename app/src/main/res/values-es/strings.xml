@@ -94,6 +94,16 @@
     <string name="settings_deleteDownloads_subtitle">Esto eliminará todos los archivos que descargaste</string>
     <string name="settings_deleteDownloads_success">Toda la música descargada ha sido borrada</string>
     <string name="settings_deleteDownloads_fail">Hubo un problema borrando la música descargada, si el problema persiste por favor contacta al desarrollador para repararlo</string>
+    <string name="settings_sync_downloads_title">Sincronizar la música descargada</string>
+    <string name="settings_sync_downloads_subtitle">Añade a tus canciones sin conexión la música que ya está en la ubicación de descarga personalizada</string>
+    <string name="settings_sync_library_title">Sincronizar toda la biblioteca</string>
+    <string name="settings_sync_library_subtitle">Lee todas las canciones del servidor en este dispositivo</string>
+    <string name="settings_sync_warning_title">¿Iniciar la sincronización?</string>
+    <string name="settings_sync_downloads_warning">Antes de continuar, asegúrate de que la ubicación de descarga personalizada sea la carpeta correcta. Esto puede tardar mucho.\nPuedes seguir usando la aplicación durante la sincronización.</string>
+    <string name="settings_sync_library_warning">Esto sincroniza toda tu biblioteca: todas las canciones, artistas, álbumes y listas de reproducción, con las canciones de cada lista. Puede tardar mucho.\nPuedes seguir usando la aplicación durante la sincronización.</string>
+    <string name="settings_sync_downloads_done">%1$d canciones sincronizadas</string>
+    <string name="settings_sync_library_done">Biblioteca sincronizada: %1$d canciones</string>
+    <string name="settings_sync_fail">La sincronización no pudo terminar. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="settings_hideDonationButtonsMenu_title">Ocultar los botones de donación del menú</string>
     <string name="settings_serverInfo_title">Servidor</string>
     <string name="settings_serverInfo_version">Versión</string>

@@ -94,6 +94,16 @@
     <string name="settings_deleteDownloads_subtitle">Questa azione eliminerà tutti i brani scaricati</string>
     <string name="settings_deleteDownloads_success">La tua musica offline è stata eliminata</string>
     <string name="settings_deleteDownloads_fail">Errore nell\'eliminazione di alcuni brani, se il problema persiste contatta lo sviluppatore</string>
+    <string name="settings_sync_downloads_title">Sincronizza la musica scaricata</string>
+    <string name="settings_sync_downloads_subtitle">Aggiunge alle tue canzoni offline la musica già presente nella posizione di download personalizzata</string>
+    <string name="settings_sync_library_title">Sincronizza l\'intera libreria</string>
+    <string name="settings_sync_library_subtitle">Legge ogni canzone del server su questo dispositivo</string>
+    <string name="settings_sync_warning_title">Avviare la sincronizzazione?</string>
+    <string name="settings_sync_downloads_warning">Prima di continuare, controlla che la posizione di download personalizzata sia la cartella giusta. Può richiedere molto tempo.\nPuoi continuare a usare l\'app durante la sincronizzazione.</string>
+    <string name="settings_sync_library_warning">Questa operazione sincronizza l\'intera libreria: ogni canzone, artista, album e playlist, con le canzoni di ogni playlist. Può richiedere molto tempo.\nPuoi continuare a usare l\'app durante la sincronizzazione.</string>
+    <string name="settings_sync_downloads_done">%1$d canzoni sincronizzate</string>
+    <string name="settings_sync_library_done">Libreria sincronizzata: %1$d canzoni</string>
+    <string name="settings_sync_fail">La sincronizzazione non è riuscita a terminare. Controlla la connessione e riprova.</string>
     <string name="settings_hideDonationButtonsMenu_title">Nascondi il pulsante per le donazioni nel menù</string>
     <string name="settings_serverInfo_title">Server</string>
     <string name="settings_serverInfo_version">Versione</string>

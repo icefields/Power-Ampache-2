@@ -100,6 +100,16 @@
     <string name="settings_deleteDownloads_subtitle">Удалить все загруженные треки с устройства?</string>
     <string name="settings_deleteDownloads_success">Загруженные треки были успешно удалены с устройства</string>
     <string name="settings_deleteDownloads_fail">При удалении загруженных на устройство файлов возникли проблемы. Если проблема не уходит, сообщите, пожалуйста, разработчику о Вашей проблеме (deleteDownloads_fail)</string>
+    <string name="settings_sync_downloads_title">Синхронизировать скачанную музыку</string>
+    <string name="settings_sync_downloads_subtitle">Добавляет музыку, уже находящуюся в выбранной папке загрузок, в ваши офлайн-песни</string>
+    <string name="settings_sync_library_title">Синхронизировать всю библиотеку</string>
+    <string name="settings_sync_library_subtitle">Читает все песни сервера на это устройство</string>
+    <string name="settings_sync_warning_title">Начать синхронизацию?</string>
+    <string name="settings_sync_downloads_warning">Прежде чем продолжить, убедитесь, что выбранная папка загрузок указывает на нужный каталог. Это может занять много времени.\nВо время синхронизации можно продолжать пользоваться приложением.</string>
+    <string name="settings_sync_library_warning">Это синхронизирует всю вашу библиотеку: все песни, исполнителей, альбомы и плейлисты вместе с песнями каждого плейлиста. Это может занять много времени.\nВо время синхронизации можно продолжать пользоваться приложением.</string>
+    <string name="settings_sync_downloads_done">Синхронизировано песен: %1$d</string>
+    <string name="settings_sync_library_done">Библиотека синхронизирована: %1$d песен</string>
+    <string name="settings_sync_fail">Синхронизацию не удалось завершить. Проверьте подключение и попробуйте снова.</string>
     <string name="settings_hideDonationButtonsMenu_title">Скрыть кнопку пожертвования из меню</string>
     <string name="settings_serverInfo_title">Сервер</string>
     <string name="settings_serverInfo_version">Версия</string>
