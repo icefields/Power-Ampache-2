@@ -227,7 +227,7 @@ interface MusicDao {
     @Query("""SELECT * FROM songentity WHERE LOWER(albumId) == LOWER(:albumId) order by disk, trackNumber, flag DESC, rating DESC, playCount DESC""")
     suspend fun getSongFromAlbum(albumId: String): List<SongEntity>
 
-    @Query("""SELECT * FROM songentity WHERE LOWER(artistId) == LOWER(:artistId) order by year, albumName, trackNumber, title""")
+    @Query("""SELECT * FROM songentity WHERE LOWER(artistId) == LOWER(:artistId) OR LOWER(json_extract(albumArtist, '$.id')) == LOWER(:artistId) order by year, albumName, trackNumber, title""")
     suspend fun getSongsFromArtist(artistId: String): List<SongEntity>
 
 // --- ARTISTS ---
