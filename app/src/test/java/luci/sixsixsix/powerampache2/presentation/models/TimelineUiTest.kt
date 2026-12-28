@@ -125,6 +125,14 @@ class TimelineUiTest {
     }
 
     @Test
+    fun theDayFollowsTheZoneGivenWhateverTheZoneOfTheMachine() {
+        // 20:00 UTC on the 30th of October is already the 31st in Taipei and still the 30th in Honolulu
+        val evening = LocalDateTime.of(2026, 10, 30, 20, 0).toEpochSecond(ZoneOffset.UTC)
+        assertEquals("Oct 31, 2026 4:00 AM", formatTimelineDateTime(evening, is24Hour = false, Locale.US, ZoneId.of("Asia/Taipei")))
+        assertEquals("Oct 30, 2026 10:00 AM", formatTimelineDateTime(evening, is24Hour = false, Locale.US, ZoneId.of("Pacific/Honolulu")))
+    }
+
+    @Test
     fun anUnknownDateGivesNoText() {
         assertEquals("", formatTimelineDateTime(0L, is24Hour = true))
         assertEquals("", formatTimelineDateTime(-1L, is24Hour = false))
