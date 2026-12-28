@@ -60,7 +60,7 @@ class ArtistsOfflineDataSourceImpl @Inject constructor(
         dao.getMostPlayedOfflineArtists().map { it.toArtist() }
 
     override suspend fun getSongsFromArtist(artistId: String): List<Song> =
-        dao.getOfflineSongsFromArtist(artistId).map { it.toSong() }
+        dao.getOfflineSongsOfArtist(artistId).map { it.toSong() }
 
     override suspend fun getRecommendedArtists(baseArtistId: String): List<Artist> =
         dao.getRecommendedOfflineArtists(baseArtistId).map { it.toArtist() }

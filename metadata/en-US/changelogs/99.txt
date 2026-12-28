@@ -7,3 +7,4 @@
 — [FIX] Creating a playlist no longer fails inside the app when the server refuses it: the message of the server is shown.
 — (contd) New unit tests for the configuration, its reading from the server, the polling of the timeline, the timeline events and the side menu (about 60 added), and corrected tests that were failing after the last changes.
 — (contd) Code refactoring and cleanup.
+— [FIX] Playing an artist, adding it to a playlist or downloading it now includes the songs of the albums that name it as album artist, online and offline; an artist without a song no longer closes the app.

@@ -238,6 +238,19 @@ interface MusicDao {
     @Query("""SELECT * FROM songentity WHERE LOWER(artistId) == LOWER(:artistId) order by year, albumName, trackNumber, title""")
     suspend fun getSongsFromArtist(artistId: String): List<SongEntity>
 
+    /**
+     * Every song of an artist: the songs whose artist it is and the songs of the albums whose
+     * album artist it is (issue #580).
+     *
+     * The album artist is kept as JSON in `albumArtist`; its id is looked for between the quotes
+     * of the key `id`, so the artist 1 does not take the songs of the artist 12. A text search
+     * is used and not a JSON function: it works on every version of Android (the JSON functions
+     * arrive with Android 14) and never fails on a value that is not JSON, which the converter
+     * writes when it cannot write the object.
+     */
+    @Query("""SELECT * FROM songentity WHERE LOWER(artistId) == LOWER(:artistId) OR albumArtist LIKE '%"id":"' || :artistId || '"%' order by year, albumName, trackNumber, title""")
+    suspend fun getSongsOfArtist(artistId: String): List<SongEntity>
+
 // --- ARTISTS ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertArtists(artists: List<ArtistEntity>)
@@ -466,15 +479,9 @@ interface MusicDao {
     @Query("""SELECT * FROM downloadedsongentity WHERE LOWER(:artistId) == LOWER(artistId) AND $multiUserCondition""")
     suspend fun getOfflineSongsFromArtist(artistId: String): List<DownloadedSongEntity>
 
-
-
-
-
-
-
-
-
-
+    /** The downloaded songs of an artist: its songs and the songs of the albums whose album artist it is (issue #580). */
+    @Query("""SELECT * FROM downloadedsongentity WHERE (LOWER(:artistId) == LOWER(artistId) OR albumArtist LIKE '%"id":"' || :artistId || '"%') AND $multiUserCondition""")
+    suspend fun getOfflineSongsOfArtist(artistId: String): List<DownloadedSongEntity>
 
     @Query("""SELECT song.*, ps.position FROM downloadedsongentity AS song
     INNER JOIN playlistsongentity AS ps ON song.mediaId = ps.songId
@@ -482,8 +489,6 @@ interface MusicDao {
     AND LOWER(song.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY'))
     ORDER BY ps.position""")
     suspend fun getOfflineSongsFromPlaylist(playlistId: String): List<DownloadedSongEntity>
-
-
 
     // ----
     @Query("""SELECT  song.*, songIds.position FROM downloadedsongentity as song, (SELECT * FROM playlistsongentity WHERE :playlistId == playlistId) as songIds WHERE song.mediaId == songIds.songId""")
