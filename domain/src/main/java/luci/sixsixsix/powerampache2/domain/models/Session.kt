@@ -24,6 +24,7 @@ package luci.sixsixsix.powerampache2.domain.models
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 @Parcelize
 data class Session(
@@ -50,5 +51,6 @@ data class Session(
     val users: Int,
     val videos: Int,
 ): Parcelable {
-    fun isTokenExpired(): Boolean = !LocalDateTime.now().isBefore(sessionExpire)
+    /** the dates of the session are in UTC */
+    fun isTokenExpired(): Boolean = !LocalDateTime.now(ZoneOffset.UTC).isBefore(sessionExpire)
 }
