@@ -4,6 +4,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import luci.sixsixsix.powerampache2.data.ModelFixtures
 import luci.sixsixsix.powerampache2.data.local.MusicDao
@@ -27,6 +28,8 @@ class ArtistsDbDataSourceTest {
     @Before
     fun setup() {
         every { db.dao } returns dao
+        // the data source starts the flow of the recommended artists in its constructor: answer it first
+        every { dao.getRecommendedArtists() } returns flowOf(emptyList())
         // the data source reads db.dao in its constructor: stub first, then build
         dataSource = ArtistsDbDataSourceImpl(db)
     }
