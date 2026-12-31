@@ -198,6 +198,9 @@ class TimelineViewModel @Inject constructor(
     /** a refresh that keeps the wall in place: nothing is shown while it runs and a failure is kept silent */
     private fun refreshQuietly() {
         if (isWallLoading || state.isFetchingMore) return
+        // a wall of several pages is left alone: a silent refresh keeps its first page only, and the
+        // entries loaded with "show more" would vanish while they are being read
+        if (state.activities.size > state.pageSize) return
         loadWall(since = 0L, quiet = true)
     }
 

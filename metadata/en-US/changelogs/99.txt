@@ -9,3 +9,4 @@
 — (contd) Code refactoring and cleanup.
 — [FIX] Playing an artist, adding it to a playlist or downloading it now includes the songs of the albums that name it as album artist, online and offline; an artist without a song no longer closes the app.
 — [FIX] Turning the phone no longer changes the song after a swipe on the album art of the player.
+— [FIX] Dates: a song seen in another time zone than the phone shows the right day on the timeline, and the end of the session is now read in UTC: a phone east of UTC no longer logs in again hours too early, and a phone west of UTC no longer keeps a session valid hours too long.

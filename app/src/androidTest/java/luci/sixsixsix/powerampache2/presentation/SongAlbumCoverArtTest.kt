@@ -2,7 +2,6 @@ package luci.sixsixsix.powerampache2.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -10,7 +9,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import luci.sixsixsix.powerampache2.presentation.screens_detail.song_detail.components.SongAlbumCoverArt
 import org.junit.Assert.assertEquals
@@ -34,7 +32,8 @@ class SongAlbumCoverArtTest {
 
     /** the art alone, with the two actions counted */
     private fun showArt(onSwipeLeft: () -> Unit, onSwipeRight: () -> Unit) = restoration.setContent {
-        Box(modifier = Modifier.size(400.dp, 400.dp)) {
+        // the swipe is sent to the whole window: the art must cover it, or the finger starts outside the strip
+        Box(modifier = Modifier.fillMaxSize()) {
             SongAlbumCoverArt(
                 modifier = Modifier.fillMaxSize(),
                 artUrl = null,
