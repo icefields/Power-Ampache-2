@@ -57,6 +57,12 @@ import luci.sixsixsix.powerampache2.domain.models.SortOrder
 
 internal const val multiUserCondition = " LOWER(multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY')) "
 
+/** The condition of the account, written with the name of the table of the playlists: a statement with a sub-query needs it qualified. */
+internal const val multiUserConditionOfPlaylists = " LOWER(playlistentity.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY')) "
+
+/** The condition of the account, written with the name of the table of the songs of the playlists. */
+internal const val multiUserConditionOfPlaylistSongs = " LOWER(playlistsongentity.multiUserId) == LOWER((SELECT multiUserId FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY')) "
+
 @Dao
 interface MusicDao {
     // TODO FIXME: this is initially null because the settings table is empty
@@ -109,7 +115,11 @@ interface MusicDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAlbums(albums: List<AlbumEntity>)
 
-    @Query("DELETE FROM albumentity")
+    /**
+     * Forgets the albums not linked to a downloaded song of the same account: an album with a
+     * downloaded song stays, so the lists of the offline mode keep it.
+     */
+    @Query("""DELETE FROM albumentity WHERE NOT EXISTS (SELECT 1 FROM downloadedsongentity d WHERE LOWER(d.albumId) == LOWER(albumentity.id) AND LOWER(d.multiUserId) == LOWER(albumentity.multiUserId))""")
     suspend fun clearAlbums()
 
     @Query("DELETE FROM albumentity WHERE LOWER(artistId) == LOWER(:artistId)")
@@ -191,7 +201,11 @@ interface MusicDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSongs(companyListingEntities: List<SongEntity>)
 
-    @Query("DELETE FROM songentity")
+    /**
+     * Forgets the songs not downloaded by the same account: a downloaded song keeps its row,
+     * which the lists of the offline mode read for its name, its artist and its album.
+     */
+    @Query("""DELETE FROM songentity WHERE NOT EXISTS (SELECT 1 FROM downloadedsongentity d WHERE LOWER(d.mediaId) == LOWER(songentity.mediaId) AND LOWER(d.multiUserId) == LOWER(songentity.multiUserId))""")
     suspend fun clearSongs()
 
     @Query("""SELECT * FROM songentity WHERE (
@@ -255,7 +269,11 @@ interface MusicDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertArtists(artists: List<ArtistEntity>)
 
-    @Query("DELETE FROM artistentity")
+    /**
+     * Forgets the artists not linked to a downloaded song of the same account: an artist with a
+     * downloaded song stays, as artist of the song or as album artist.
+     */
+    @Query("""DELETE FROM artistentity WHERE NOT EXISTS (SELECT 1 FROM downloadedsongentity d WHERE (LOWER(d.artistId) == LOWER(artistentity.id) OR d.albumArtist LIKE '%"id":"' || artistentity.id || '"%') AND LOWER(d.multiUserId) == LOWER(artistentity.multiUserId))""")
     suspend fun clearArtists()
 
     @Query("""SELECT * FROM artistentity WHERE ( 
@@ -363,7 +381,11 @@ interface MusicDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylistSongs(companyListingEntities: List<PlaylistSongEntity>)
 
-    @Query("DELETE FROM playlistentity WHERE $multiUserCondition")
+    /**
+     * Forgets the playlists of the account without a downloaded song: a playlist with a downloaded
+     * song stays, so the offline mode still lists it.
+     */
+    @Query("""DELETE FROM playlistentity WHERE $multiUserConditionOfPlaylists AND NOT EXISTS (SELECT 1 FROM playlistsongentity ps JOIN downloadedsongentity d ON LOWER(d.mediaId) == LOWER(ps.songId) AND LOWER(d.multiUserId) == LOWER(ps.multiUserId) WHERE LOWER(ps.playlistId) == LOWER(playlistentity.id) AND LOWER(ps.multiUserId) == LOWER(playlistentity.multiUserId))""")
     suspend fun clearPlaylists()
 
     @Query("DELETE FROM playlistentity WHERE LOWER(id) == LOWER(:playlistId) AND $multiUserCondition")
@@ -376,7 +398,11 @@ interface MusicDao {
             LOWER(owner) != LOWER((SELECT username FROM credentialsentity WHERE primaryKey == '$CREDENTIALS_PRIMARY_KEY'))""")
     suspend fun deleteNonUserAdminPlaylist()
 
-    @Query("DELETE FROM playlistsongentity WHERE $multiUserCondition")
+    /**
+     * Forgets the songs of the playlists of the account that are not downloaded: an entry whose
+     * song is downloaded stays, so a playlist kept above still opens in the offline mode.
+     */
+    @Query("""DELETE FROM playlistsongentity WHERE $multiUserConditionOfPlaylistSongs AND NOT EXISTS (SELECT 1 FROM downloadedsongentity d WHERE LOWER(d.mediaId) == LOWER(playlistsongentity.songId) AND LOWER(d.multiUserId) == LOWER(playlistsongentity.multiUserId))""")
     suspend fun clearPlaylistSongs()
 
     @Query("DELETE FROM playlistsongentity WHERE LOWER(playlistId) == LOWER(:playlistId) AND $multiUserCondition")
@@ -734,7 +760,11 @@ interface MusicDao {
             ORDER BY lastPlayed DESC LIMIT :limit""")
     fun getOfflineSongHistoryFlow(limit: Int = Constants.config.songsRecentFetchLimit): Flow<List<DownloadedSongEntity>>
 
-    @Query("DELETE FROM historyentity")
+    /**
+     * Forgets the history of the account except the downloaded songs: the lines of a downloaded
+     * song stay, so the "recent" lists of the offline mode keep it.
+     */
+    @Query("""DELETE FROM historyentity WHERE NOT EXISTS (SELECT 1 FROM downloadedsongentity d WHERE LOWER(d.mediaId) == LOWER(historyentity.mediaId) AND LOWER(d.multiUserId) == LOWER(historyentity.multiUserId))""")
     suspend fun clearHistory()
 
     fun getAlbumsSortedQuery(column: AlbumSortOrder, order: SortOrder) =
@@ -747,7 +777,7 @@ interface MusicDao {
         clearSongs()
         clearPlaylists()
         clearPlaylistSongs()
-        clearGenres()
+        // genres are not cleared: they are a short list, and no reliable link ties one to a song
         clearHistory()
     }
 
