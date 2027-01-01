@@ -41,6 +41,9 @@ const val TIMELINE_POLLING_INTERVAL_SECS = 60
 const val FORCE_RADIO_MENU_VISIBILITY = true
 // a tap on a station opens its details; off, a tap plays the station
 const val STATION_TAP_OPENS_DETAILS = false
+// the two buttons of synchronisation in the settings: a server can hide them
+const val SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON = true
+const val SHOW_SETTINGS_SYNC_LIBRARY_BUTTON = true
 
 const val CLEAR_LIBRARY_ON_CATALOG_CLEAN = true
 const val FETCH_ALBUMS_WITH_ARTISTS = true
@@ -144,7 +147,12 @@ data class Pa2Config(
     // a tap on a station opens its details; off, a tap plays the station. A long press always opens them
     val stationTapOpensDetails: Boolean = STATION_TAP_OPENS_DETAILS,
     // entries in a page of the timeline
-    val timelinePageSize: Int = TIMELINE_PAGE_SIZE
+    val timelinePageSize: Int = TIMELINE_PAGE_SIZE,
+
+    // the button that syncs the music already in the custom download location
+    val showSettingsSyncDownloadsButton: Boolean = SHOW_SETTINGS_SYNC_DOWNLOADS_BUTTON,
+    // the button that syncs the whole library
+    val showSettingsSyncLibraryButton: Boolean = SHOW_SETTINGS_SYNC_LIBRARY_BUTTON
 ) {
     // read every time, so that they always match the message, also after a copy of the config
     val isIntroMessageLocal: Boolean get() = introMessage == INTRO_MESSAGE_LOCAL_ASSET

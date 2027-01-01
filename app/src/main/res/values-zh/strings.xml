@@ -108,6 +108,16 @@
     <string name="settings_deleteDownloads_subtitle">这将删除您下载的所有歌曲</string>
     <string name="settings_deleteDownloads_success">您的所有离线音乐已删除</string>
     <string name="settings_deleteDownloads_fail">删除您的离线音乐时出现问题，如果问题仍然存在，请联系开发者修复错误</string>
+    <string name="settings_sync_downloads_title">同步已下载的音乐</string>
+    <string name="settings_sync_downloads_subtitle">把自定义下载位置中已有的音乐添加到您的离线歌曲</string>
+    <string name="settings_sync_library_title">同步整个媒体库</string>
+    <string name="settings_sync_library_subtitle">把服务器上的全部歌曲读取到本设备</string>
+    <string name="settings_sync_warning_title">开始同步？</string>
+    <string name="settings_sync_downloads_warning">继续之前，请确认自定义下载位置指向正确的文件夹。这可能需要很长时间。\n同步期间您可以继续使用应用。</string>
+    <string name="settings_sync_library_warning">这会同步您的整个媒体库：全部歌曲、艺术家、专辑和播放列表，以及每个播放列表中的歌曲。这可能需要很长时间。\n同步期间您可以继续使用应用。</string>
+    <string name="settings_sync_downloads_done">已同步 %1$d 首歌曲</string>
+    <string name="settings_sync_library_done">媒体库已同步：%1$d 首歌曲</string>
+    <string name="settings_sync_fail">同步未能完成。请检查网络连接后重试。</string>
     <string name="settings_hideDonationButtonsMenu_title">隐藏菜单中的捐赠按钮</string>
     <string name="settings_ampachePreferences_title">Ampache 设置</string>
     <string name="settings_ampachePreferences_subtitle">您的 Ampache 服务器设置</string>

@@ -1,6 +1,7 @@
 package luci.sixsixsix.powerampache2.domain.utils
 
 import luci.sixsixsix.powerampache2.domain.models.PodcastEpisode
+import luci.sixsixsix.powerampache2.domain.models.StoredSongFile
 import luci.sixsixsix.powerampache2.domain.models.Song
 import java.io.File
 import java.io.InputStream
@@ -26,4 +27,10 @@ interface StorageManager {
     @Throws(Exception::class) suspend fun deleteSong(song: Song): Boolean
     @Throws(Exception::class) suspend fun deleteAll(): Boolean
     @Throws(Exception::class) suspend fun getAllSongsFromInternalStorages(): List<File>
+
+    /**
+     * The music files kept in the custom download location, every folder of account included.
+     * Empty when no custom location is set.
+     */
+    @Throws(Exception::class) suspend fun getCustomStorageSongFiles(): List<StoredSongFile>
 }

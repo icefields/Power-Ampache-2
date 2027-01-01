@@ -24,6 +24,8 @@ package luci.sixsixsix.powerampache2.data.mapping
 import androidx.room.TypeConverter
 import luci.sixsixsix.powerampache2.domain.mappers.DateMapper
 import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 class AmpacheDateMapper: DateMapper {
@@ -40,7 +42,10 @@ class AmpacheDateMapper: DateMapper {
      * val pattern = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssO")//("YYYY-MM-DD'T'hh:mm:ss'T'ZD")
      */
     override fun isoStringToLocalDateTime(timestamp: String): LocalDateTime = try {
-        LocalDateTime.parse(timestamp, DateTimeFormatter.ISO_ZONED_DATE_TIME)
+        // always UTC, so that saved dates stay comparable when the zone of the device or the server changes
+        ZonedDateTime.parse(timestamp, DateTimeFormatter.ISO_ZONED_DATE_TIME)
+            .withZoneSameInstant(ZoneOffset.UTC)
+            .toLocalDateTime()
     } catch (e: Exception) {
         e.printStackTrace()
         LocalDateTime.MIN

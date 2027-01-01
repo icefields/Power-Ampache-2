@@ -63,7 +63,7 @@ class ArtistsDbDataSourceImpl @Inject constructor(
         dao.getMostPlayedArtists().map { it.toArtist() }
 
     override suspend fun getSongsFromArtist(artistId: String): List<Song> =
-        dao.getSongsFromArtist(artistId).map { it.toSong() }
+        dao.getSongsOfArtist(artistId).map { it.toSong() }
 
     override suspend fun getRecommendedArtists(baseArtistId: String): List<Artist> =
         dao.getRecommendedArtists(baseArtistId).map { it.toArtist() }

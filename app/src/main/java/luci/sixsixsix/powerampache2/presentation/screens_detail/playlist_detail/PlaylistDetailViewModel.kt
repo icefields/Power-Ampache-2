@@ -397,7 +397,12 @@ class PlaylistDetailViewModel @Inject constructor(
                             result.data?.toSongUI {
                                 isSongAvailableOfflineUseCase(it)
                             }?.let { songs ->
-                                state = state.copy(songs = songs, totalTime = songs.toDurationString())
+                                // the songs already saved are shown at once: the spinner waits only while there is nothing to show
+                                state = state.copy(
+                                    songs = songs,
+                                    totalTime = songs.toDurationString(),
+                                    isLoading = songs.isEmpty()
+                                )
                                 L("PlaylistDetailViewModel.getFlaggedSongs size ${state.songs.size}")
                             }
                             L( "PlaylistDetailViewModel.getFlaggedSongs size of network array ${result.networkData?.size}")

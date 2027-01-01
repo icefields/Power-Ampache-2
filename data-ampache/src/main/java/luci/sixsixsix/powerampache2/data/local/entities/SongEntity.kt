@@ -181,3 +181,9 @@ fun Song.toSongEntity(username: String, serverUrl: String) = SongEntity(
     multiUserId = multiuserDbKey(username, serverUrl),
     searchTitle = title.normalizeForSearch()
 )
+
+/** The file name on the server of a cached song and the song it belongs to. */
+data class SongFilenameRow(
+    val mediaId: String,
+    val filename: String
+)

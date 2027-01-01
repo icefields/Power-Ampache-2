@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlin.Throws
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.common.Resource
 import luci.sixsixsix.powerampache2.data.common.Constants.ADMIN_USERNAME
@@ -87,6 +88,29 @@ class PlaylistsRepositoryImpl @Inject constructor(
     }
 
     override fun getPlaylistFlow(id: String) = playlistsDbDataSource.getPlaylist(id)
+
+    @Throws(Exception::class)
+    override suspend fun syncPlaylists(): Int {
+        // the list of the playlists, read the way the page of the playlists reads it on a refresh
+        var count = 0
+        getPlaylists(fetchRemote = true, query = "", offset = 0).collect { result ->
+            if (result is Resource.Success) count = result.data?.size ?: count
+        }
+        val cred = getCurrentCredentials()
+        for (playlist in playlistsDbDataSource.getPlaylists("")) {
+            // every song of the playlist, not only the first ones the page of the playlist shows
+            // every song: no page limit, which is what a limit of zero asks the server
+            val songs = api.getSongsFromPlaylist(authToken(), limit = 0, albumId = playlist.id)
+                .validated().songs.orEmpty().map { it.toSong() }
+            dao.clearPlaylistSongs(playlist.id)
+            dao.insertPlaylistSongs(
+                PlaylistSongEntity.newEntries(songs = songs, playlistId = playlist.id, username = cred.username, serverUrl = cred.serverUrl)
+            )
+            cacheSongs(songs)
+        }
+        return count
+    }
+
 
     override suspend fun getPlaylists(
         fetchRemote: Boolean,

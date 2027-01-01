@@ -95,6 +95,16 @@
     <string name="settings_deleteDownloads_subtitle">ダウンロードしたすべての曲が削除されます。</string>
     <string name="settings_deleteDownloads_success">すべてのオフライン曲が削除されました。</string>
     <string name="settings_deleteDownloads_fail">オフライン曲が削除できません。問題が解決しない場合、開発者に連絡してください。</string>
+    <string name="settings_sync_downloads_title">ダウンロードした音楽を同期</string>
+    <string name="settings_sync_downloads_subtitle">カスタムの保存場所にすでにある音楽をオフラインの曲に追加します</string>
+    <string name="settings_sync_library_title">ライブラリ全体を同期</string>
+    <string name="settings_sync_library_subtitle">サーバーの曲をすべてこの端末に読み込みます</string>
+    <string name="settings_sync_warning_title">同期を開始しますか？</string>
+    <string name="settings_sync_downloads_warning">続行する前に、カスタムの保存場所が正しいフォルダーに設定されていることを確認してください。時間がかかることがあります。\n同期中もアプリを使い続けられます。</string>
+    <string name="settings_sync_library_warning">ライブラリ全体を同期します。すべての曲、アーティスト、アルバム、プレイリストと、各プレイリストの曲が含まれます。時間がかかることがあります。\n同期中もアプリを使い続けられます。</string>
+    <string name="settings_sync_downloads_done">%1$d曲を同期しました</string>
+    <string name="settings_sync_library_done">ライブラリを同期しました: %1$d曲</string>
+    <string name="settings_sync_fail">同期を完了できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="settings_hideDonationButtonsMenu_title">アプリへの寄付ボタンを表示しない</string>
     <string name="settings_serverInfo_title">サーバー</string>
     <string name="settings_serverInfo_version">バージョン</string>

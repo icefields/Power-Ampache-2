@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -335,7 +336,8 @@ fun SongAlbumCoverArt(
     onSwipeRight: () -> Unit,
     isImageScaleFit: Boolean = true
 ) {
-    var currentPage by remember { mutableIntStateOf(1500) }
+    // kept through the turn of the screen, like the page of the strip: after it, the two still agree (issue #582)
+    var currentPage by rememberSaveable { mutableIntStateOf(1500) }
     val pagerState = rememberPagerState(
         initialPage = currentPage,
         pageCount = { 3000 }

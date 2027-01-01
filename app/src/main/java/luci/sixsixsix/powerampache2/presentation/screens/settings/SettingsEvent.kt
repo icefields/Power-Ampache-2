@@ -38,6 +38,8 @@ sealed class SettingsEvent {
     data class OnAutomaticUpdateValueChange(val isAutoUpdate: Boolean): SettingsEvent()
     data object UpdateNow: SettingsEvent()
     data object DeleteDownloads: SettingsEvent()
+    data object SyncDownloads: SettingsEvent()
+    data object SyncLibrary: SettingsEvent()
     data class OnStreamingQualityChange(val newValue: StreamingQuality): SettingsEvent()
     data class OnThemeChange(val newValue: PowerAmpTheme): SettingsEvent()
     data class OnDownloadFavouriteAfterPlayChange(val isDownloadFavourite: Boolean): SettingsEvent()

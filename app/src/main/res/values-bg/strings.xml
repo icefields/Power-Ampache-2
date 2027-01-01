@@ -108,6 +108,16 @@
     <string name="settings_deleteDownloads_subtitle">Това ще изтрие всички песни, които сте изтеглили</string>
     <string name="settings_deleteDownloads_success">Цялата ви офлайн музика беше изтрита</string>
     <string name="settings_deleteDownloads_fail">Възникна проблем при изтриването на офлайн музиката ви. Ако проблемът продължава, моля, свържете се с разработчика, за да бъде отстранена грешката</string>
+    <string name="settings_sync_downloads_title">Синхронизиране на изтеглената музика</string>
+    <string name="settings_sync_downloads_subtitle">Добавя музиката, която вече е в избраното място за изтегляне, към песните ви офлайн</string>
+    <string name="settings_sync_library_title">Синхронизиране на цялата библиотека</string>
+    <string name="settings_sync_library_subtitle">Прочита всяка песен от сървъра в това устройство</string>
+    <string name="settings_sync_warning_title">Да започне ли синхронизирането?</string>
+    <string name="settings_sync_downloads_warning">Преди да продължите, уверете се, че избраното място за изтегляне сочи правилната папка. Това може да отнеме много време.\nМожете да ползвате приложението, докато тече синхронизирането.</string>
+    <string name="settings_sync_library_warning">Това синхронизира цялата ви библиотека: всяка песен, изпълнител, албум и плейлист, с песните на всеки плейлист. Може да отнеме много време.\nМожете да ползвате приложението, докато тече синхронизирането.</string>
+    <string name="settings_sync_downloads_done">%1$d песни са синхронизирани</string>
+    <string name="settings_sync_library_done">Библиотеката е синхронизирана: %1$d песни</string>
+    <string name="settings_sync_fail">Синхронизирането не можа да завърши. Проверете връзката си и опитайте отново.</string>
     <string name="settings_hideDonationButtonsMenu_title">Скриване на бутоните за дарение в менюто</string>
     <string name="settings_ampachePreferences_title">Настройки на Ampache</string>
     <string name="settings_ampachePreferences_subtitle">Настройки за вашия Ampache сървър</string>

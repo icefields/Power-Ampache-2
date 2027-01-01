@@ -219,6 +219,8 @@ class Pa2ConfigDtoTest {
         assertEquals(true, config.forceRadioMenuVisibility)
         assertEquals(false, config.stationTapOpensDetails)
         assertEquals(50, config.timelinePageSize)
+        assertEquals(true, config.showSettingsSyncDownloadsButton)
+        assertEquals(true, config.showSettingsSyncLibraryButton)
     }
 
     @Test
@@ -362,5 +364,15 @@ class Pa2ConfigDtoTest {
         assertEquals(50, read("""{"timelinePageSize": 0}""").toPa2Config(provider).timelinePageSize)
         assertEquals(50, read("""{"timelinePageSize": -10}""").toPa2Config(provider).timelinePageSize)
         assertEquals(0, read("""{"timelinePageSize": 0}""").timelinePageSize)
+    }
+
+    @Test
+    fun theTwoButtonsOfSyncShowUnlessTheServerHidesOne() {
+        assertTrue(read("{}").toPa2Config(provider).showSettingsSyncDownloadsButton)
+        assertTrue(read("{}").toPa2Config(provider).showSettingsSyncLibraryButton)
+        assertFalse(read("""{"showSettingsSyncDownloadsButton": false}""").toPa2Config(provider).showSettingsSyncDownloadsButton)
+        assertTrue(read("""{"showSettingsSyncDownloadsButton": false}""").toPa2Config(provider).showSettingsSyncLibraryButton)
+        assertFalse(read("""{"showSettingsSyncLibraryButton": false}""").toPa2Config(provider).showSettingsSyncLibraryButton)
+        assertTrue(read("""{"showSettingsSyncLibraryButton": false}""").toPa2Config(provider).showSettingsSyncDownloadsButton)
     }
 }

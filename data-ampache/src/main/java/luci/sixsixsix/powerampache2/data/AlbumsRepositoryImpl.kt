@@ -21,12 +21,15 @@
  */
 package luci.sixsixsix.powerampache2.data
 
+import android.util.Log
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import luci.sixsixsix.powerampache2.data.SYNC_COLLECTIONS_PAGE_SIZE
+import kotlin.Throws
 import kotlinx.coroutines.flow.map
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.common.Resource
@@ -82,6 +85,35 @@ class AlbumsRepositoryImpl @Inject constructor(
 
     private fun removeDuplicates(albums: List<Album>) =
         if (Constants.config.removeDuplicateAlbums) albums.removeAlbumDuplicates() else albums
+
+    @Throws(Exception::class)
+    override suspend fun syncAlbums(): Int {
+        val cred = getCurrentCredentials()
+        var offset = 0
+        var count = 0
+        var firstIdOfTheLastPage: String? = null
+        // page after page, until a short page
+        while (true) {
+            val albums = albumsRemoteDataSource.getAlbums(
+                authToken(), query = "", offset = offset, limit = SYNC_COLLECTIONS_PAGE_SIZE,
+                sort = AlbumSortOrder.NAME, order = SortOrder.ASC
+            )
+            if (albums.isEmpty()) break
+            // a server that ignores the offset gives the same first page again: stop there
+            val firstId = albums.first().id
+            if (firstId == firstIdOfTheLastPage) {
+                Log.i(SYNC_LOG, "the server gives the same page of albums again: the reading stops")
+                break
+            }
+            firstIdOfTheLastPage = firstId
+            albumsDbDataSource.saveAlbumsToDb(username = cred.username, serverUrl = cred.serverUrl, albums)
+            count += albums.size
+            if (albums.size < SYNC_COLLECTIONS_PAGE_SIZE) break
+            offset += albums.size
+        }
+        return count
+    }
+
 
     override suspend fun getAlbums(
         fetchRemote: Boolean,
