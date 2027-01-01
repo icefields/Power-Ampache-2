@@ -58,8 +58,8 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 100
-        versionName = "1.01-94"
-        val versionQuote = "This version is powered by Blue Jays back 2 back"
+        versionName = "1.02-00"
+        val versionQuote = "This version is powered by peace"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
