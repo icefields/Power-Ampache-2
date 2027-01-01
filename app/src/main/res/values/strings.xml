@@ -108,6 +108,16 @@
     <string name="settings_deleteDownloads_subtitle">This will delete all the songs you downloaded</string>
     <string name="settings_deleteDownloads_success">All your offline music has been deleted</string>
     <string name="settings_deleteDownloads_fail">There was an issue deleting your offline music, if the problem persists please contact the developer to fix the bug</string>
+    <string name="settings_sync_downloads_title">Sync downloaded music</string>
+    <string name="settings_sync_downloads_subtitle">Adds the music already in the custom download location to your offline songs</string>
+    <string name="settings_sync_library_title">Sync entire library</string>
+    <string name="settings_sync_library_subtitle">Reads every song of the server into this device</string>
+    <string name="settings_sync_warning_title">Start the sync?</string>
+    <string name="settings_sync_downloads_warning">Before you continue, make sure the custom download location is set to the right folder. This can take a long time.\nYou can continue using the app during the sync.</string>
+    <string name="settings_sync_library_warning">This syncs your whole library: every song, artist, album and playlist, with the songs of each playlist. It can take a long time.\nYou can continue using the app during the sync.</string>
+    <string name="settings_sync_downloads_done">%1$d songs synced</string>
+    <string name="settings_sync_library_done">Library synced: %1$d songs</string>
+    <string name="settings_sync_fail">The sync could not finish. Check your connection and try again.</string>
     <string name="settings_hideDonationButtonsMenu_title">Hide Donation Buttons on Menu</string>
     <string name="settings_ampachePreferences_title">Ampache Preferences</string>
     <string name="settings_ampachePreferences_subtitle">Preferences for your Ampache Server</string>

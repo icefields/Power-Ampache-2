@@ -108,6 +108,16 @@
     <string name="settings_deleteDownloads_subtitle">這會刪除您下載的所有歌曲</string>
     <string name="settings_deleteDownloads_success">您所有的離線音樂都已刪除</string>
     <string name="settings_deleteDownloads_fail">刪除離線音樂時發生問題，如果問題持續發生，請聯絡開發者修正這個錯誤</string>
+    <string name="settings_sync_downloads_title">同步已下載的音樂</string>
+    <string name="settings_sync_downloads_subtitle">把自訂下載位置中已有的音樂加入您的離線歌曲</string>
+    <string name="settings_sync_library_title">同步整個媒體庫</string>
+    <string name="settings_sync_library_subtitle">把伺服器上的全部歌曲讀取到本裝置</string>
+    <string name="settings_sync_warning_title">開始同步？</string>
+    <string name="settings_sync_downloads_warning">繼續之前，請確認自訂下載位置指向正確的資料夾。這可能需要很長的時間。\n同步期間您可以繼續使用應用程式。</string>
+    <string name="settings_sync_library_warning">這會同步您的整個媒體庫：全部歌曲、藝人、專輯和播放清單，以及每個播放清單中的歌曲。這可能需要很長的時間。\n同步期間您可以繼續使用應用程式。</string>
+    <string name="settings_sync_downloads_done">已同步 %1$d 首歌曲</string>
+    <string name="settings_sync_library_done">媒體庫已同步：%1$d 首歌曲</string>
+    <string name="settings_sync_fail">同步無法完成。請檢查網路連線後再試一次。</string>
     <string name="settings_hideDonationButtonsMenu_title">隱藏選單中的贊助按鈕</string>
     <string name="settings_ampachePreferences_title">Ampache 偏好設定</string>
     <string name="settings_ampachePreferences_subtitle">您的 Ampache 伺服器偏好設定</string>

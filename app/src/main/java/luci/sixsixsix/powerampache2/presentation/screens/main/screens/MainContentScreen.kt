@@ -88,6 +88,7 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import luci.sixsixsix.powerampache2.BuildConfig
 import luci.sixsixsix.powerampache2.R
+import luci.sixsixsix.powerampache2.domain.common.Constants
 import luci.sixsixsix.powerampache2.domain.models.User
 import luci.sixsixsix.powerampache2.presentation.common.CircleBackButton
 import luci.sixsixsix.powerampache2.presentation.common.DownloadProgressView
@@ -195,6 +196,7 @@ fun MainContentScreen(
                     // the timeline and the stations need the server: both are hidden in offline mode
                     showTimeline = serverInfo?.isNextcloud != true && !offlineModeState,
                     liveStreamCount = if (serverInfo?.isNextcloud == true) 0 else session?.liveStreams ?: 0,
+                    forceRadioMenuVisibility = Constants.config.forceRadioMenuVisibility,
                     isOffline = offlineModeState
                 ),
                 currentItem = MainContentMenuItem.toMainContentMenuItem(currentScreen),

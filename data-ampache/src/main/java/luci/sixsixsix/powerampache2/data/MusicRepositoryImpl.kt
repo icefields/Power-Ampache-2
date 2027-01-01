@@ -55,10 +55,12 @@ import luci.sixsixsix.powerampache2.data.local.entities.toUser
 import luci.sixsixsix.powerampache2.data.local.models.UserWithCredentials
 import luci.sixsixsix.powerampache2.data.local.models.toUser
 import luci.sixsixsix.powerampache2.data.remote.MainNetwork
+import luci.sixsixsix.powerampache2.data.remote.dto.genreList
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toGenre
 import luci.sixsixsix.powerampache2.data.remote.dto.toPa2Config
 import luci.sixsixsix.powerampache2.data.remote.dto.toServerInfo
+import luci.sixsixsix.powerampache2.data.remote.dto.validated
 import luci.sixsixsix.powerampache2.data.remote.dto.toSession
 import luci.sixsixsix.powerampache2.domain.MusicRepository
 import luci.sixsixsix.powerampache2.domain.common.isIpAddress
@@ -393,9 +395,9 @@ class MusicRepositoryImpl @Inject constructor(
         } catch (e: Exception) { Int.MAX_VALUE } // set to max value in case of errors to force the newest api
 
         val response = if (serverVersion >= 5) {
-            api.getGenres(authKey = auth).genres!!.map { it.toGenre() }
+            api.getGenres(authKey = auth).validated().genreList().map { it.toGenre() }
         } else {
-            api.getTags(authKey = auth).tags!!.map { it.toGenre() }
+            api.getTags(authKey = auth).validated().genreList().map { it.toGenre() }
         }
 
         if (CLEAR_TABLE_AFTER_FETCH) {
@@ -412,12 +414,12 @@ class MusicRepositoryImpl @Inject constructor(
     override suspend fun logout(): Flow<Resource<Boolean>> = flow {
         emit(Resource.Loading(true))
 
-        // first clear db then logout to guarantee data is cleared even if the call fails
-        // clear credentials after api call, since the api uses base url from credentials
-        dao.clearCredentials()
-        clearSession()
+        // first the cache of the account, while its login is still known: the clearing of the playlists looks for it
         dao.clearCachedData()
         dao.clearUser()
+        // then the login and the session are forgotten; no call to the server is made any more, so nothing needs them
+        dao.clearCredentials()
+        clearSession()
 
         emit(Resource.Success(true))
 

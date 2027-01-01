@@ -57,4 +57,8 @@ interface AlbumsRepository {
         albumTitle: String,
         artistName: String
     ): PluginAlbumData?
+
+    /** Reads every album of the server, page after page, and keeps them in the local cache. @return how many were read */
+    @Throws(Exception::class) suspend fun syncAlbums(): Int
+
 }

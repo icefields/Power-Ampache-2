@@ -49,5 +49,8 @@ interface ArtistsRepository {
 
     // PLUGIN
     suspend fun getPluginArtistData(artistId: String, artistMbId: String, artistName: String): PluginArtistData?
-}
 
+    /** Reads every artist of the server, page after page, and keeps them in the local cache. @return how many were read */
+    @Throws(Exception::class) suspend fun syncArtists(): Int
+
+}

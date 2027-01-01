@@ -67,7 +67,9 @@ import luci.sixsixsix.powerampache2.domain.usecase.settings.SleepTimerEndTimesta
 import luci.sixsixsix.powerampache2.domain.usecase.settings.SleepTimerSetWaitSongEndUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.settings.SleepTimerWaitSongEnd
 import luci.sixsixsix.powerampache2.domain.usecase.settings.ToggleOfflineModeUseCase
+import luci.sixsixsix.powerampache2.domain.models.SyncMode
 import luci.sixsixsix.powerampache2.domain.utils.AlarmScheduler
+import luci.sixsixsix.powerampache2.domain.utils.WorkerHelper
 import luci.sixsixsix.powerampache2.domain.utils.SharedPreferencesManager
 import java.time.Instant
 import java.time.ZoneId
@@ -98,7 +100,8 @@ class SettingsViewModel @Inject constructor(
     serverInfoStateFlowUseCase: ServerInfoStateFlowUseCase,
     private val errorHandler: ErrorHandler,
     private val sharedPreferencesManager: SharedPreferencesManager,
-    private val alarmScheduler: AlarmScheduler
+    private val alarmScheduler: AlarmScheduler,
+    private val workerHelper: WorkerHelper,
 ) : ViewModel() {
 
     var state by savedStateHandle.saveable {
@@ -314,6 +317,8 @@ class SettingsViewModel @Inject constructor(
             }
             is SettingsEvent.OnThemeChange -> setTheme(event.newValue)
             SettingsEvent.DeleteDownloads -> deleteAllDownloads()
+            SettingsEvent.SyncDownloads -> startSync(SyncMode.DOWNLOADS)
+            SettingsEvent.SyncLibrary -> startSync(SyncMode.LIBRARY)
             is SettingsEvent.OnMonoValueChange -> viewModelScope.launch {
                 saveLocalSettingsUseCase(
                     getLocalSettingsUseCase(userStateFlow.value?.username)
@@ -425,6 +430,15 @@ class SettingsViewModel @Inject constructor(
         return formatter.format(localTime)
     }
 
+
+    /** the synchronisation runs as a job in the background: the screen can be turned off */
+    private fun startSync(mode: SyncMode) = viewModelScope.launch {
+        workerHelper.startSyncWorker(mode)
+    }
+
+    /** the synchronisations running or waiting for the network, for the spinner of their rows */
+    val syncingSyncs = workerHelper.runningSyncs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptySet())
 
     private fun deleteAllDownloads() = viewModelScope.launch {
         deleteAllDownloadedSongs().collect { result -> when(result) {

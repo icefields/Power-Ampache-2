@@ -21,7 +21,9 @@
  */
 package luci.sixsixsix.powerampache2.presentation.screens.timeline
 
+import luci.sixsixsix.powerampache2.common.TIMELINE_POLLING_INTERVAL_SECS
 import luci.sixsixsix.powerampache2.domain.models.TIMELINE_HOME_SCOPE
+import luci.sixsixsix.powerampache2.domain.models.TIMELINE_PAGE_SIZE
 import luci.sixsixsix.powerampache2.domain.models.TimelineActivity
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
@@ -51,6 +53,11 @@ data class TimelineState(
     /** the picture of a user by their id: the wall and the lists only carry the name. Blank = no picture */
     val userPictures: Map<String, String> = emptyMap(),
     val errorMessage: String = "",
+
+    // seconds between two refreshes while the page is on screen; 0 or less: none
+    val pollingIntervalSecs: Int = TIMELINE_POLLING_INTERVAL_SECS,
+    // entries in a page of the wall
+    val pageSize: Int = TIMELINE_PAGE_SIZE,
 ) {
     /** whether the current user follows the user of this page; not asked on the page of the current user */
     val isFollowing: Boolean?
