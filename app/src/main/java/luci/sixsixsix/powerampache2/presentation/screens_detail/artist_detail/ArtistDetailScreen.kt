@@ -266,7 +266,10 @@ fun ArtistDetailScreen(
                                         // fetch songs, then play
                                         if (!isGlobalShuffleOn) {
                                             // add next to the list and skip to the top of the album (which is next)
-                                            mainViewModel.onEvent(MainEvent.AddSongsToQueueAndPlay(songs[0], songs))
+                                            // an artist without a song that can be played starts nothing, instead of crashing
+                                            songs.firstOrNull()?.let { song ->
+                                                mainViewModel.onEvent(MainEvent.AddSongsToQueueAndPlay(song, songs))
+                                            }
                                         } else {
                                             mainViewModel.onEvent(MainEvent.AddSongsToQueueAndPlayShuffled(songs))
                                         }

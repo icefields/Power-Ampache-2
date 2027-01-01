@@ -61,18 +61,30 @@ class ArtistsRepositorySyncTest {
         coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
     }
 
-    private fun artists(count: Int) = List(count) { mockk<Artist>(relaxed = true) }
+    private fun artists(count: Int, firstNumber: Int = 0): List<Artist> =
+        // real artists with distinct ids: the reading stops when a page starts with the artist the last page started with
+        (firstNumber until firstNumber + count).map { Artist(id = "ar-$it", name = "Artist $it") }
 
     @Test
     fun theArtistsAreReadPageAfterPageUntilAShortPage() = runTest {
         coEvery { remote.getArtists(any(), any(), any(), any(), any()) } returnsMany listOf(
-            artists(NETWORK_REQUEST_LIMIT_ARTISTS), artists(30), artists(5)
+            artists(NETWORK_REQUEST_LIMIT_ARTISTS), artists(30, 30), artists(5, 60)
         )
         assertEquals(65, repository.syncArtists())
         coVerify(exactly = 1) { remote.getArtists("token1", "", 0, any(), any()) }
         coVerify(exactly = 1) { remote.getArtists("token1", "", 30, any(), any()) }
         coVerify(exactly = 1) { remote.getArtists("token1", "", 60, any(), any()) }
         coVerify(exactly = 3) { artistsDb.saveArtistsToDb(any(), any(), any()) }
+    }
+
+    @Test
+    fun aServerThatGivesTheSamePageAgainDoesNotReadForever() = runTest {
+        val samePage = artists(NETWORK_REQUEST_LIMIT_ARTISTS)
+        coEvery { remote.getArtists(any(), any(), any(), any(), any()) } returnsMany listOf(samePage, samePage, samePage)
+        assertEquals(30, repository.syncArtists())
+        // the page given again is neither counted nor saved again
+        coVerify(exactly = 2) { remote.getArtists(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 1) { artistsDb.saveArtistsToDb(any(), any(), any()) }
     }
 
     @Test

@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -29,6 +30,7 @@ import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.FlaggedPlaylist
 import luci.sixsixsix.powerampache2.domain.models.FrequentPlaylist
 import luci.sixsixsix.powerampache2.domain.models.HighestPlaylist
+import luci.sixsixsix.powerampache2.domain.models.MusicAttribute
 import luci.sixsixsix.powerampache2.domain.models.Playlist
 import luci.sixsixsix.powerampache2.domain.models.RecentPlaylist
 import luci.sixsixsix.powerampache2.domain.models.Song
@@ -55,6 +57,8 @@ import luci.sixsixsix.powerampache2.presentation.models.SongUI
 import luci.sixsixsix.powerampache2.presentation.models.toSongUI
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -166,6 +170,47 @@ class PlaylistDetailViewModelTest {
 
         coVerify(exactly = 1) { flaggedSongsUseCase() }
         coVerify(exactly = 0) { recentSongsUseCase(); frequentSongsUseCase(); highestSongsUseCase() }
+    }
+
+    /** a song as the repository gives them */
+    private fun song(id: String) = Song(
+        mediaId = id, title = "song $id", artist = MusicAttribute("9", "Artist"),
+        album = MusicAttribute.emptyInstance(), albumArtist = MusicAttribute.emptyInstance(),
+        genre = listOf(), songUrl = "", imageUrl = "", time = 125,
+        averageRating = 0f, preciseRating = 0f, rating = 0f
+    )
+
+    @Test
+    fun aFlaggedListAlreadySavedIsShownBeforeTheAnswerOfTheServer() = runTest {
+        makeViewModelWithPlaylist()
+        // the list already saved, then the answer of the server that never comes in this test
+        coEvery { flaggedSongsUseCase() } returns flow {
+            emit(Resource.Loading(true))
+            emit(Resource.Success(data = listOf(song("a"))))
+        }
+
+        vm.onEvent(PlaylistDetailEvent.Fetch(FlaggedPlaylist()))
+        advanceUntilIdle()
+
+        assertEquals(1, vm.state.songs.size)
+        // the spinner does not wait for the server: there is already something to show
+        assertFalse(vm.state.isLoading)
+    }
+
+    @Test
+    fun anEmptySavedFlaggedListKeepsTheSpinnerUntilTheServerAnswers() = runTest {
+        makeViewModelWithPlaylist()
+        coEvery { flaggedSongsUseCase() } returns flow {
+            emit(Resource.Loading(true))
+            emit(Resource.Success(data = emptyList()))
+        }
+
+        vm.onEvent(PlaylistDetailEvent.Fetch(FlaggedPlaylist()))
+        advanceUntilIdle()
+
+        assertTrue(vm.state.songs.isEmpty())
+        // nothing to show yet: the spinner stays until the answer of the server
+        assertTrue(vm.state.isLoading)
     }
 
     @Test
