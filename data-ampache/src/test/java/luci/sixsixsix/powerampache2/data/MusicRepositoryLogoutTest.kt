@@ -29,23 +29,17 @@ class MusicRepositoryLogoutTest {
     private val dao = mockk<MusicDao>(relaxed = true)
     private lateinit var repository: MusicRepositoryImpl
 
-    /** the state of the login of the account at each step of the logout */
-    private val loginAtEachStep = mutableListOf<String?>()
+    /** the steps of the logout, in the order the application makes them */
+    private val steps = mutableListOf<String>()
 
     @Before
     fun setup() {
         val db = mockk<MusicDatabase>()
         every { db.dao } returns dao
-        coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
-        coEvery { dao.clearCachedData() } answers {
-            loginAtEachStep += "cache cleared while the login is ${if (dao.getCredentials() == null) "forgotten" else "known"}"
-        }
-        coEvery { dao.clearUser() } returns Unit
-        coEvery { dao.clearCredentials() } answers {
-            loginAtEachStep += "login forgotten"
-            coEvery { dao.getCredentials() } returns null
-        }
-        coEvery { dao.clearSession() } returns Unit
+        coEvery { dao.clearCachedData() } answers { steps += "cache cleared" }
+        coEvery { dao.clearUser() } answers { steps += "user cleared" }
+        coEvery { dao.clearCredentials() } answers { steps += "login forgotten" }
+        coEvery { dao.clearSession() } answers { steps += "session forgotten" }
         repository = MusicRepositoryImpl(
             api = mockk<MainNetwork>(relaxed = true),
             dateMapper = mockk<DateMapper>(relaxed = true),
@@ -57,11 +51,11 @@ class MusicRepositoryLogoutTest {
     }
 
     @Test
-    fun theCacheIsClearedWhileTheLoginIsStillKnown() = runTest {
+    fun theCacheIsClearedBeforeTheLoginIsForgotten() = runTest {
         repository.logout().toList()
         assertEquals(
-            listOf("cache cleared while the login is known", "login forgotten"),
-            loginAtEachStep
+            listOf("cache cleared", "user cleared", "login forgotten", "session forgotten"),
+            steps
         )
     }
 
