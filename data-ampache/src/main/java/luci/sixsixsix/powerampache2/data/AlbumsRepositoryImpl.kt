@@ -21,6 +21,7 @@
  */
 package luci.sixsixsix.powerampache2.data
 
+import android.util.Log
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -90,6 +91,7 @@ class AlbumsRepositoryImpl @Inject constructor(
         val cred = getCurrentCredentials()
         var offset = 0
         var count = 0
+        var firstIdOfTheLastPage: String? = null
         // page after page, until a short page
         while (true) {
             val albums = albumsRemoteDataSource.getAlbums(
@@ -97,6 +99,13 @@ class AlbumsRepositoryImpl @Inject constructor(
                 sort = AlbumSortOrder.NAME, order = SortOrder.ASC
             )
             if (albums.isEmpty()) break
+            // a server that ignores the offset gives the same first page again: stop there
+            val firstId = albums.first().id
+            if (firstId == firstIdOfTheLastPage) {
+                Log.i(SYNC_LOG, "the server gives the same page of albums again: the reading stops")
+                break
+            }
+            firstIdOfTheLastPage = firstId
             albumsDbDataSource.saveAlbumsToDb(username = cred.username, serverUrl = cred.serverUrl, albums)
             count += albums.size
             if (albums.size < SYNC_COLLECTIONS_PAGE_SIZE) break

@@ -15,6 +15,7 @@ import luci.sixsixsix.powerampache2.data.remote.MainNetwork
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
 import luci.sixsixsix.powerampache2.domain.models.PodcastEpisode
 import luci.sixsixsix.powerampache2.domain.models.Song
+import luci.sixsixsix.powerampache2.domain.models.StoredSongFile
 import luci.sixsixsix.powerampache2.domain.utils.StorageManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -158,5 +159,7 @@ class DeleteAllDownloadedSongsTest {
             return wipeResult
         }
         override suspend fun getAllSongsFromInternalStorages(): List<File> = emptyList()
+        // the sync of downloaded music is not exercised here: no file is found
+        override suspend fun getCustomStorageSongFiles(): List<StoredSongFile> = emptyList()
     }
 }

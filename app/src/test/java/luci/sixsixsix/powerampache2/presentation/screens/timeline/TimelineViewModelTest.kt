@@ -413,6 +413,24 @@ class TimelineViewModelTest {
     }
 
     @Test
+    fun aWallOfSeveralPagesIsLeftAloneByTheSilentRefresh() = runTest {
+        // two pages on the wall: the first one and the entries added with "show more"
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf((1..200).map { entry("$it", it.toLong()) })
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.activities.size > viewModel.state.pageSize)
+        // the first load ran with the real clock: the fake one starts from the present
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.PageShown)
+        viewModel.onEvent(TimelineEvent.Poll)
+        // only the first load asked the server: a silent refresh would keep the first page alone
+        coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
     fun aRefreshAskedByThePersonShowsTheSpinner() = runTest {
         val gate = CompletableDeferred<Unit>()
         coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returnsMany listOf(

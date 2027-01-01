@@ -57,18 +57,30 @@ class AlbumsRepositorySyncTest {
         coEvery { dao.getCredentials() } returns ModelFixtures.credentials()
     }
 
-    private fun albums(count: Int) = List(count) { mockk<Album>(relaxed = true) }
+    private fun albums(count: Int, firstNumber: Int = 0): List<Album> =
+        // real albums with distinct ids: the reading stops when a page starts with the album the last page started with
+        (firstNumber until firstNumber + count).map { Album(id = "al-$it") }
 
     @Test
     fun theAlbumsAreReadPageAfterPageUntilAShortPage() = runTest {
         coEvery { remote.getAlbums(any(), any(), any(), any(), any(), any()) } returnsMany listOf(
-            albums(SYNC_COLLECTIONS_PAGE_SIZE), albums(SYNC_COLLECTIONS_PAGE_SIZE), albums(7)
+            albums(SYNC_COLLECTIONS_PAGE_SIZE), albums(SYNC_COLLECTIONS_PAGE_SIZE, 500), albums(7, 1000)
         )
         assertEquals(1007, repository.syncAlbums())
         coVerify(exactly = 1) { remote.getAlbums("token1", "", 0, SYNC_COLLECTIONS_PAGE_SIZE, AlbumSortOrder.NAME, SortOrder.ASC) }
         coVerify(exactly = 1) { remote.getAlbums("token1", "", 500, SYNC_COLLECTIONS_PAGE_SIZE, AlbumSortOrder.NAME, SortOrder.ASC) }
         coVerify(exactly = 1) { remote.getAlbums("token1", "", 1000, SYNC_COLLECTIONS_PAGE_SIZE, AlbumSortOrder.NAME, SortOrder.ASC) }
         coVerify(exactly = 3) { albumsDb.saveAlbumsToDb(any(), any(), any()) }
+    }
+
+    @Test
+    fun aServerThatGivesTheSamePageAgainDoesNotReadForever() = runTest {
+        val samePage = albums(SYNC_COLLECTIONS_PAGE_SIZE)
+        coEvery { remote.getAlbums(any(), any(), any(), any(), any(), any()) } returnsMany listOf(samePage, samePage, samePage)
+        assertEquals(SYNC_COLLECTIONS_PAGE_SIZE, repository.syncAlbums())
+        // the page given again is neither counted nor saved again
+        coVerify(exactly = 2) { remote.getAlbums(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 1) { albumsDb.saveAlbumsToDb(any(), any(), any()) }
     }
 
     @Test
