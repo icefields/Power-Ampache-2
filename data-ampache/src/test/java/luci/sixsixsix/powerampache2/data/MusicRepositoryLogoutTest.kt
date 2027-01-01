@@ -62,7 +62,9 @@ class MusicRepositoryLogoutTest {
     @Test
     fun theLogoutEndsWellAndClearsTheCacheOnce() = runTest {
         val results = repository.logout().toList()
-        assertTrue(results.last() is Resource.Success)
+        // one success, then the end of the loading
+        assertEquals(1, results.count { it is Resource.Success })
+        assertTrue(results.last() is Resource.Loading)
         coVerify(exactly = 1) { dao.clearCachedData() }
         coVerify(exactly = 1) { dao.clearCredentials() }
         coVerify(exactly = 1) { dao.clearSession() }
