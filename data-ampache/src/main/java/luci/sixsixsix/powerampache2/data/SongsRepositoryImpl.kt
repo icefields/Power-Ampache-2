@@ -379,11 +379,14 @@ class SongsRepositoryImpl @Inject constructor(
         if (!isOfflineModeEnabled()) flow {
             emit(Resource.Loading(true))
 
-            // Only recent and frequent grab data from db TODO: remove limit
+            // recent, frequent and the liked songs are read from the saved ones first
             if (statFilter == MainNetwork.StatFilter.recent) {
                 emit(Resource.Success(data = dao.getSongHistory().map { it.toSong() }, networkData = null))
             } else if (statFilter == MainNetwork.StatFilter.frequent) {
                 emit(Resource.Success(data = dao.getMostPlayedSongs().map { it.toSong() }, networkData = null))
+            } else if (statFilter == MainNetwork.StatFilter.flagged) {
+                // the liked songs already saved are shown at once, in the order of the list of the liked songs
+                emit(Resource.Success(data = dao.getFlaggedSongs().map { it.toSong() }.sortedWith(likedSongsOrder), networkData = null))
             }
 
             if (!fetchRemote) {
@@ -415,6 +418,10 @@ class SongsRepositoryImpl @Inject constructor(
                                 data = dao.getMostPlayedSongs().ifEmpty {
                                     dao.getMostPlayedSongsLocal() }.map { it.toSong() },
                                 networkData = songs))
+                    }
+                    MainNetwork.StatFilter.flagged -> {
+                        // the answer of the server takes the order of the saved list: the list stays in place
+                        emit(Resource.Success(data = songs.sortedWith(likedSongsOrder), networkData = songs))
                     }
                     else -> {
                         emit(Resource.Success(data = songs, networkData = songs))
@@ -915,6 +922,13 @@ class SongsRepositoryImpl @Inject constructor(
 
 /** The tag of the lines the synchronisations write in the log of the device. */
 const val SYNC_LOG = "PowerAmpacheSync"
+
+/**
+ * The order of the list of the liked songs: by title whatever the case, then by id. The saved list
+ * and the answer of the server both follow it, so the list stays in place when the answer arrives.
+ */
+private val likedSongsOrder: Comparator<Song> =
+    compareBy<Song> { it.title.lowercase() }.thenBy { it.mediaId }
 
 /** How many songs are asked from the database in one question during a synchronisation. */
 const val SYNC_SONGS_PER_QUERY = 500

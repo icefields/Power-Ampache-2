@@ -514,6 +514,13 @@ interface MusicDao {
     @Query("""SELECT * FROM downloadedsongentity WHERE flag == 1 AND $multiUserCondition LIMIT 444""")
     suspend fun getLikedOfflineSongs(): List<DownloadedSongEntity>
 
+    /**
+     * The songs the current account likes, among the ones already saved from the server. They are
+     * shown at once, before the answer of the server.
+     */
+    @Query("""SELECT * FROM songentity WHERE flag == 1 AND $multiUserCondition ORDER BY title COLLATE NOCASE, mediaId""")
+    suspend fun getFlaggedSongs(): List<SongEntity>
+
     @Query("""SELECT * FROM downloadedsongentity WHERE rating > 0 AND $multiUserCondition order by rating DESC""")
     suspend fun getHighestRatedOfflineSongs(): List<DownloadedSongEntity>
 
