@@ -73,6 +73,8 @@ class TimelineViewModel @Inject constructor(
     /** the time of the clock, replaced in the tests */
     internal var now: () -> Long = System::currentTimeMillis
     private var lastLoadAtMillis = 0L
+    /** whether "show more" added entries to the wall since it was last read from the start */
+    private var isWallExtended = false
     private var isWallLoading = false
 
     var state by mutableStateOf(
@@ -198,9 +200,9 @@ class TimelineViewModel @Inject constructor(
     /** a refresh that keeps the wall in place: nothing is shown while it runs and a failure is kept silent */
     private fun refreshQuietly() {
         if (isWallLoading || state.isFetchingMore) return
-        // a wall of several pages is left alone: a silent refresh keeps its first page only, and the
+        // a wall read with "show more" is left alone: a silent refresh keeps its first page only, and the
         // entries loaded with "show more" would vanish while they are being read
-        if (state.activities.size > state.pageSize) return
+        if (isWallExtended) return
         loadWall(since = 0L, quiet = true)
     }
 
@@ -213,6 +215,9 @@ class TimelineViewModel @Inject constructor(
                 when (result) {
                     is Resource.Success -> {
                         lastLoadAtMillis = now()
+                        // "show more" that adds entries makes a wall of several pages; a reading from the start makes one page again
+                        if (since > 0L) isWallExtended = isWallExtended || (result.data?.size ?: 0) != sizeBefore
+                        else isWallExtended = false
                         // a page that adds nothing is the end of the wall
                         state = state.copy(
                             isLoading = false,
