@@ -23,6 +23,8 @@
 
 package luci.sixsixsix.powerampache2.presentation.screens.timeline
 
+import luci.sixsixsix.powerampache2.common.TIMELINE_POLLING_INTERVAL_SECS
+import luci.sixsixsix.powerampache2.domain.models.TIMELINE_PAGE_SIZE
 import luci.sixsixsix.powerampache2.domain.models.TimelineUser
 import luci.sixsixsix.powerampache2.domain.models.User
 import org.junit.Assert.assertEquals
@@ -80,5 +82,26 @@ class TimelineStateTest {
         assertTrue(
             TimelineState(scope = "ann", isOwnPage = false, user = User(serverUrl = "https://ampache.example.com", id = "7", username = "ann"), sessionUsername = "me").canFollowOnThisPage()
         )
+    }
+
+    @Test
+    fun thePageIsPolledEverySixtySecondsByDefault() {
+        assertEquals(TIMELINE_POLLING_INTERVAL_SECS, TimelineState().pollingIntervalSecs)
+        assertEquals(60, TimelineState().pollingIntervalSecs)
+    }
+
+    @Test
+    fun theIntervalFollowsTheConfigurationOfTheApp() {
+        val state = TimelineState(pollingIntervalSecs = 0)
+        assertEquals(0, state.pollingIntervalSecs)
+        assertEquals(45, state.copy(pollingIntervalSecs = 45).pollingIntervalSecs)
+        assertEquals(0, state.copy(activities = emptyList()).pollingIntervalSecs)
+    }
+
+    @Test
+    fun aPageOfTheWallHasFiftyEntriesByDefault() {
+        assertEquals(TIMELINE_PAGE_SIZE, TimelineState().pageSize)
+        assertEquals(50, TimelineState().pageSize)
+        assertEquals(25, TimelineState().copy(pageSize = 25).pageSize)
     }
 }

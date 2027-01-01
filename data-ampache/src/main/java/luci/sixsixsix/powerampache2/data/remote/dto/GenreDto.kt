@@ -50,6 +50,12 @@ data class GenresResponse(
     @SerializedName("tag") val tags: List<GenreDto>?, // for servers 3 and 4
 ) : AmpacheBaseResponse()
 
+/**
+ * The genres of the answer: `genre` on servers 5 and newer, `tag` on servers 3 and 4.
+ * A server that answers without a list has none.
+ */
+fun GenresResponse.genreList(): List<GenreDto> = genres ?: tags ?: listOf()
+
 fun GenreDto.toGenre() = Genre(
     id = id,
     name = name,

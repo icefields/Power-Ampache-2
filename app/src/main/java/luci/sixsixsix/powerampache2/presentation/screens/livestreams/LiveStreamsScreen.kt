@@ -47,13 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
-/**
- * true: a tap on a row opens the details of the station and the play button plays it.
- * false: a tap on a row plays it.
- * Holding a row always opens the details.
- */
-internal const val TAP_OPENS_DETAILS = false
-
 /** the page of the radio stations of the server */
 @Composable
 fun LiveStreamsScreen(
@@ -85,7 +78,7 @@ fun LiveStreamsScreen(
                 LiveStreamItem(
                     stream = item,
                     onClick = {
-                        if (TAP_OPENS_DETAILS) detailsOf = item
+                        if (state.stationTapOpensDetails) detailsOf = item
                         else mainViewModel.onEvent(MainEvent.PlaySong(item))
                     },
                     // holding a row always shows the details

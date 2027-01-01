@@ -39,6 +39,7 @@ import luci.sixsixsix.powerampache2.data.remote.dto.SongsResponse
 import luci.sixsixsix.powerampache2.data.remote.dto.toError
 import luci.sixsixsix.powerampache2.data.remote.dto.toPlaylist
 import luci.sixsixsix.powerampache2.data.remote.dto.toSong
+import luci.sixsixsix.powerampache2.data.remote.dto.validated
 import luci.sixsixsix.powerampache2.di.LocalDataSource
 import luci.sixsixsix.powerampache2.di.OfflineModeDataSource
 import luci.sixsixsix.powerampache2.di.RemoteDataSource
@@ -733,7 +734,7 @@ class PlaylistsRepositoryImpl @Inject constructor(
             authKey = authToken(),
             name = name,
             playlistType = playlistType
-        ).toPlaylist() // TODO no error check
+        ).validated().toPlaylist() // a refused creation has no playlist to build
 
         val playlistEdited = try {
             editPlaylistNewApi(playlist = playlist, songsToAdd)
@@ -793,7 +794,7 @@ class PlaylistsRepositoryImpl @Inject constructor(
             authKey = authToken(),
             name = name,
             playlistType = playlistType
-        ).toPlaylist() // TODO no error check
+        ).validated().toPlaylist() // a refused creation has no playlist to build
 
         return editPlaylistNewApi(playlist, songsToAdd)
     }

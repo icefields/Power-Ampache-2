@@ -27,6 +27,12 @@ sealed interface TimelineEvent {
     /** starts the wall over from the server */
     data object Refresh : TimelineEvent
 
+    /** the page is on screen again */
+    data object PageShown : TimelineEvent
+
+    /** a quiet refresh while the page stays on screen: no spinner and no message */
+    data object Poll : TimelineEvent
+
     /** asks the server for the entries older than the ones on screen */
     data object LoadMore : TimelineEvent
 

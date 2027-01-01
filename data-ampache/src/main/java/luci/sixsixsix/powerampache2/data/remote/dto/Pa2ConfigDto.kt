@@ -27,6 +27,7 @@ import luci.sixsixsix.powerampache2.common.API_RECORD_PLAY_ENABLE
 import luci.sixsixsix.powerampache2.common.CLEAR_LIBRARY_ON_CATALOG_CLEAN
 import luci.sixsixsix.powerampache2.common.ENABLE_EXT_DIR_DOWNLOADS
 import luci.sixsixsix.powerampache2.common.FETCH_ALBUMS_WITH_ARTISTS
+import luci.sixsixsix.powerampache2.common.FORCE_RADIO_MENU_VISIBILITY
 import luci.sixsixsix.powerampache2.common.FORCE_SKIP_NETWORK_ERROR
 import luci.sixsixsix.powerampache2.common.INTRO_MESSAGE_DEFAULT
 import luci.sixsixsix.powerampache2.common.INTRO_MESSAGE_REMOTE_VERSION
@@ -44,6 +45,9 @@ import luci.sixsixsix.powerampache2.common.SONGS_FLAGGED_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.SONGS_FREQUENT_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.SONGS_HIGHEST_LIMIT_FETCH
 import luci.sixsixsix.powerampache2.common.SONGS_RECENT_LIMIT_FETCH
+import luci.sixsixsix.powerampache2.common.STATION_TAP_OPENS_DETAILS
+import luci.sixsixsix.powerampache2.common.TIMELINE_POLLING_INTERVAL_SECS
+import luci.sixsixsix.powerampache2.domain.models.TIMELINE_PAGE_SIZE
 import luci.sixsixsix.powerampache2.domain.utils.ConfigProvider
 
 data class Pa2ConfigDto(
@@ -133,6 +137,14 @@ data class Pa2ConfigDto(
     val performOfflineSongsSanityCheck: Boolean? = null,
     @SerializedName("forceOfflineSongsSanityCheck")
     val forceOfflineSongsSanityCheck: Boolean? = null,
+    @SerializedName("timelinePollingIntervalSecs")
+    val timelinePollingIntervalSecs: Int? = 60,
+    @SerializedName("forceRadioMenuVisibility")
+    val forceRadioMenuVisibility: Boolean? = FORCE_RADIO_MENU_VISIBILITY,
+    @SerializedName("stationTapOpensDetails")
+    val stationTapOpensDetails: Boolean? = STATION_TAP_OPENS_DETAILS,
+    @SerializedName("timelinePageSize")
+    val timelinePageSize: Int? = TIMELINE_PAGE_SIZE
 )
 
 /**
@@ -175,7 +187,13 @@ fun Pa2ConfigDto.toPa2Config(configProvider: ConfigProvider) = Pa2Config(
     showSettingsExportDbButton = showSettingsExportDbButton == true,
     enableExternalDirDownloads = enableExternalDirDownloads ?: ENABLE_EXT_DIR_DOWNLOADS,
     performOfflineSongsSanityCheck = performOfflineSongsSanityCheck ?: true,
-    forceOfflineSongsSanityCheck = forceOfflineSongsSanityCheck == true
+    forceOfflineSongsSanityCheck = forceOfflineSongsSanityCheck == true,
+    timelinePollingIntervalSecs = timelinePollingIntervalSecs ?: TIMELINE_POLLING_INTERVAL_SECS,
+    timelinePollingEnabled = (timelinePollingIntervalSecs ?: TIMELINE_POLLING_INTERVAL_SECS) > 0,
+    forceRadioMenuVisibility = forceRadioMenuVisibility ?: FORCE_RADIO_MENU_VISIBILITY,
+    stationTapOpensDetails = stationTapOpensDetails ?: STATION_TAP_OPENS_DETAILS,
+    // a page of no entry would load nothing: the value of the application applies instead
+    timelinePageSize = timelinePageSize?.takeIf { it > 0 } ?: TIMELINE_PAGE_SIZE
 )
 
 /**
