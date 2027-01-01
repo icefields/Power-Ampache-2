@@ -414,12 +414,12 @@ class MusicRepositoryImpl @Inject constructor(
     override suspend fun logout(): Flow<Resource<Boolean>> = flow {
         emit(Resource.Loading(true))
 
-        // first clear db then logout to guarantee data is cleared even if the call fails
-        // clear credentials after api call, since the api uses base url from credentials
-        dao.clearCredentials()
-        clearSession()
+        // first the cache of the account, while its login is still known: the clearing of the playlists looks for it
         dao.clearCachedData()
         dao.clearUser()
+        // then the login and the session are forgotten; no call to the server is made any more, so nothing needs them
+        dao.clearCredentials()
+        clearSession()
 
         emit(Resource.Success(true))
 

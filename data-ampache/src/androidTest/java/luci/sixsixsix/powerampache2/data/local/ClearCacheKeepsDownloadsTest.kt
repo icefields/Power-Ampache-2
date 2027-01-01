@@ -153,4 +153,12 @@ class ClearCacheKeepsDownloadsTest {
         dao.clearCachedData()
         assertEquals(setOf("s1", "s2", "x1"), rowsOf("SELECT mediaId FROM downloadedsongentity"))
     }
+
+    @Test
+    fun thePlaylistsAreClearedOnlyWhileTheLoginOfTheAccountIsStillKnown() = runTest {
+        // the clearing of the playlists looks for the login: once it is forgotten, the playlist without a download stays
+        dao.clearCredentials()
+        dao.clearCachedData()
+        assertEquals(setOf("p1", "p2"), rowsOf("SELECT id FROM playlistentity"))
+    }
 }
