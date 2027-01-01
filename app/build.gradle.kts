@@ -57,8 +57,8 @@ android {
         applicationId = "luci.sixsixsix.powerampache2"
         minSdk = 28
         targetSdk = 36
-        versionCode = 99
-        versionName = "1.01-93"
+        versionCode = 100
+        versionName = "1.01-94"
         val versionQuote = "This version is powered by Blue Jays back 2 back"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

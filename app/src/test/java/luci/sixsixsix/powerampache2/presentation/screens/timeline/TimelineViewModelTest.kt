@@ -413,8 +413,8 @@ class TimelineViewModelTest {
     }
 
     @Test
-    fun aWallOfSeveralPagesIsLeftAloneByTheSilentRefresh() = runTest {
-        // two pages on the wall: the first one and the entries added with "show more"
+    fun aSavedWallLargerThanAPageIsStillRefreshedQuietly() = runTest {
+        // the saved wall holds more than one page of old entries: that is not a wall read with "show more"
         coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf((1..200).map { entry("$it", it.toLong()) })
         coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900))
         val viewModel = viewModel()
@@ -425,9 +425,53 @@ class TimelineViewModelTest {
         viewModel.now = { clock }
         clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
         viewModel.onEvent(TimelineEvent.PageShown)
+        advanceUntilIdle()
         viewModel.onEvent(TimelineEvent.Poll)
-        // only the first load asked the server: a silent refresh would keep the first page alone
+        advanceUntilIdle()
+        // the first load, the refresh on return and the poll all asked the server
+        coVerify(exactly = 3) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+    }
+
+    @Test
+    fun aWallReadWithShowMoreIsLeftAloneByTheSilentRefresh() = runTest {
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf(listOf(entry("1", 900), entry("2", 800)))
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900), entry("2", 800))
+        // "show more" adds two older entries
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 800L) } returns wall(entry("1", 900), entry("2", 800), entry("3", 700), entry("4", 600))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TimelineEvent.LoadMore)
+        advanceUntilIdle()
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.PageShown)
+        viewModel.onEvent(TimelineEvent.Poll)
+        advanceUntilIdle()
+        // the first load and "show more" asked the server; the quiet refreshes did not
         coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
+        coVerify(exactly = 1) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 800L) }
+    }
+
+    @Test
+    fun aRefreshFromTheStartMakesTheQuietRefreshesWorkAgain() = runTest {
+        coEvery { getActivitiesFlow(TIMELINE_HOME_SCOPE) } returns flowOf(listOf(entry("1", 900), entry("2", 800)))
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) } returns wall(entry("1", 900), entry("2", 800))
+        coEvery { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 800L) } returns wall(entry("1", 900), entry("2", 800), entry("3", 700), entry("4", 600))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TimelineEvent.LoadMore)
+        advanceUntilIdle()
+        // the user refreshes the page himself: the wall is read from the start again
+        viewModel.onEvent(TimelineEvent.Refresh)
+        advanceUntilIdle()
+        var clock = System.currentTimeMillis()
+        viewModel.now = { clock }
+        clock += ON_OPEN_REFRESH_MIN_AGE_MILLIS
+        viewModel.onEvent(TimelineEvent.Poll)
+        advanceUntilIdle()
+        // the first load, the refresh and the poll asked the server
+        coVerify(exactly = 3) { getActivities(TIMELINE_HOME_SCOPE, "", true, any(), 0L) }
     }
 
     @Test

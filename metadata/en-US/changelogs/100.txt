@@ -1,0 +1,2 @@
+— [FIX] Timeline: the wall refreshes again on its own. Since the previous version, the refresh when coming back to the page and the refresh every minute stopped working after the first refresh, as soon as new entries had been saved. Both work again; "show more" entries are still kept in place.
+— Everything else is the same as version 1.01-93.
