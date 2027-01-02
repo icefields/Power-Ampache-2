@@ -36,6 +36,8 @@ interface MusicRepository {
 
     suspend fun ping(): Resource<Pair<ServerInfo, Session?>>
     suspend fun autoLogin(): Flow<Resource<Session>>
+    /** puts a session back when its row is missing and a login is still saved; true when it was put back */
+    suspend fun restoreSession(session: Session): Boolean
     suspend fun logout(): Flow<Resource<Boolean>>
     suspend fun authorize(username:String, password:String, serverUrl: String, authToken: String, force: Boolean = true): Flow<Resource<Session>>
     suspend fun getUsername(): String?

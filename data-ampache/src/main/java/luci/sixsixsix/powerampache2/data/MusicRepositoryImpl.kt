@@ -273,6 +273,14 @@ class MusicRepositoryImpl @Inject constructor(
         )
     } ?: authorize("", "", "", "", true)
 
+    override suspend fun restoreSession(session: Session): Boolean {
+        // a session that exists is newer than the one given, and a login that was forgotten
+        // (a logout; its empty re-login saves a blank login) must stay forgotten: nothing is put back
+        val credentials = getCredentials()
+        if (getSession() != null || credentials == null || (credentials.username.isBlank() && credentials.authToken.isBlank())) return false
+        setSession(session)
+        return true
+    }
 
     override suspend fun authorize(
         username: String,
