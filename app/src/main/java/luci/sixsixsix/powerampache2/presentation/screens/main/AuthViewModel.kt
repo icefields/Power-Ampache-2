@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import luci.sixsixsix.mrlog.L
 import luci.sixsixsix.powerampache2.R
 import luci.sixsixsix.powerampache2.common.Resource
@@ -47,7 +48,10 @@ import luci.sixsixsix.powerampache2.common.disableSSLCertificateVerify
 import luci.sixsixsix.powerampache2.domain.MusicRepository
 import luci.sixsixsix.powerampache2.domain.common.sha256
 import luci.sixsixsix.powerampache2.domain.errors.ErrorHandler
+import luci.sixsixsix.powerampache2.domain.errors.MusicException
+import luci.sixsixsix.powerampache2.domain.models.Session
 import luci.sixsixsix.powerampache2.domain.usecase.PingUseCase
+import luci.sixsixsix.powerampache2.domain.usecase.RestoreSessionUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.SessionFlowUseCase
 import luci.sixsixsix.powerampache2.domain.usecase.UserFlowUseCase
 import luci.sixsixsix.powerampache2.domain.utils.AlarmScheduler
@@ -63,6 +67,7 @@ class AuthViewModel @Inject constructor(
     private val errorHandler: ErrorHandler,
     private val sharedPreferencesManager: SharedPreferencesManager,
     private val pingUseCase: PingUseCase,
+    private val restoreSessionUseCase: RestoreSessionUseCase,
     pingScheduler: AlarmScheduler,
     @ApplicationContext private val application: Context,
     savedStateHandle: SavedStateHandle
@@ -71,6 +76,9 @@ class AuthViewModel @Inject constructor(
 
     private val _isLoginCompletedStateFlow = MutableStateFlow(false)
     val isLoginCompletedStateFlow: StateFlow<Boolean> = _isLoginCompletedStateFlow
+
+    /** the last session the app had: a re-login Ampache did not refuse puts it back */
+    private var lastSession: Session? = null
 
     var isAllowAllCerts = sharedPreferencesManager.isAllowAllCertificatesFlow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), sharedPreferencesManager.isAllowAllCertificates)
         private set
@@ -105,6 +113,7 @@ class AuthViewModel @Inject constructor(
                     pingScheduler.cancel()
                     autologin()  // autologin will log back in if credentials are correct
                 } else {
+                    lastSession = session
                     // save the session to restore afterwards as the init value for the session state flow
                     state = state.copy(savedSession = session)
                     pingScheduler.schedule()
@@ -182,8 +191,14 @@ class AuthViewModel @Inject constructor(
                 errorHandler.updateErrorLogMessage("")
                 _isLoginCompletedStateFlow.value = true
             }
-            is Resource.Error -> state =
-                state.copy(isLoading = false, isAutologin = false)
+            is Resource.Error -> {
+                // a re-login Ampache did not refuse (the call could not reach it, or something
+                // else answered) keeps the account: the last session is put back, the home
+                // loads from the cache as after a ping that timed out, and the next ping logs
+                // in again
+                if (!isLoginRefused(result.exception)) lastSession?.let { restoreSessionUseCase(it) }
+                state = state.copy(isLoading = false, isAutologin = false)
+            }
             is Resource.Loading ->
                 state = state.copy(isLoading = result.isLoading
                         && (sessionStateFlow.value == null),
@@ -191,6 +206,16 @@ class AuthViewModel @Inject constructor(
                 )
         }
     }
+
+    /**
+     * Ampache itself refused the login: an error object in its answer (MusicException), or one
+     * of the HTTP codes it gives a refused request (400, 401 and 403). Anything else refused
+     * nothing: the call did not reach Ampache (AmpacheInterceptor answers a failed connection
+     * with a 404 of its own) or something in between answered in its place.
+     */
+    private fun isLoginRefused(exception: Throwable?): Boolean =
+        exception == null || exception is MusicException ||
+            (exception is HttpException && exception.code() in REFUSED_HTTP_CODES)
 
     private fun signUp(
         username: String,
@@ -257,3 +282,6 @@ class AuthViewModel @Inject constructor(
         }
     }
 }
+
+/** the HTTP codes Ampache gives a request it refuses (Api::getHttpCode): 400, 401 and 403 */
+private val REFUSED_HTTP_CODES = setOf(400, 401, 403)
